@@ -6,12 +6,17 @@ import {
 } from "../schemas";
 import { buildDecision } from "./buildDecision";
 import { validateDecisionEvidence } from "./evidenceValidator";
-import { evaluatePolicy } from "./policyEngine";
+import { evaluatePolicy, type DecisionTrace } from "./policyEngine";
 
 export interface CalibrationRouterInput {
   request: EvaluateRequest;
   analysis: AnalyzeCaseResult;
   proofAnalysis?: ProofAnalysisResult;
+}
+
+export interface CalibrationRouterResult {
+  output: EvaluateOutput;
+  decision_trace?: DecisionTrace;
 }
 
 /**
@@ -56,11 +61,19 @@ export function buildAnalysisUnavailableFallback(
 export function routeCalibration(
   input: CalibrationRouterInput
 ): EvaluateOutput {
+  return routeCalibrationWithTrace(input).output;
+}
+
+export function routeCalibrationWithTrace(
+  input: CalibrationRouterInput
+): CalibrationRouterResult {
   if (!input.analysis.ok) {
-    return buildAnalysisUnavailableFallback(
-      input.request.case_id,
-      input.analysis.error.code
-    );
+    return {
+      output: buildAnalysisUnavailableFallback(
+        input.request.case_id,
+        input.analysis.error.code
+      ),
+    };
   }
 
   const extraction = input.analysis.extraction;
@@ -90,11 +103,14 @@ export function routeCalibration(
         }
       : policyDecision;
 
-  return buildDecision({
-    case_id: input.request.case_id,
-    policyDecision: normalizedPolicyDecision,
-    validatedEvidenceIds: validatedEvidence.evidence_ids,
-    validatedTrackedFacts: validatedEvidence.tracked_facts,
-    persuasionFlags: extraction.persuasion_flags,
-  });
+  return {
+    output: buildDecision({
+      case_id: input.request.case_id,
+      policyDecision: normalizedPolicyDecision,
+      validatedEvidenceIds: validatedEvidence.evidence_ids,
+      validatedTrackedFacts: validatedEvidence.tracked_facts,
+      persuasionFlags: extraction.persuasion_flags,
+    }),
+    decision_trace: policyDecision.decision_trace,
+  };
 }

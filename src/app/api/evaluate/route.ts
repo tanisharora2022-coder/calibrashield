@@ -31,6 +31,14 @@ export async function POST(request: Request) {
       JSON.stringify(result.proof_analysis).slice(0, 4_000)
     );
   }
+  if (result.status === 200 && result.decision_trace) {
+    headers["X-CalibraShield-Trace"] = encodeURIComponent(
+      JSON.stringify({
+        ...result.decision_trace,
+        stage_timings_ms: result.stage_timings_ms,
+      }).slice(0, 4_000)
+    );
+  }
 
   return NextResponse.json(result.body, {
     status: result.status,

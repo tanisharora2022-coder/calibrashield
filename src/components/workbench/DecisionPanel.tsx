@@ -4,8 +4,10 @@ import { useState } from "react";
 import {
   AlertOctagon,
   AlertTriangle,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Clock,
   Code2,
   FileWarning,
   Inbox,
@@ -14,6 +16,7 @@ import {
   LayoutDashboard,
   ShieldCheck,
   TerminalSquare,
+  XCircle,
 } from "lucide-react";
 import { DecisionBadge } from "@/components/ui/DecisionBadge";
 import { EvidenceChip } from "@/components/ui/EvidenceChip";
@@ -26,6 +29,7 @@ import {
   type ProcessingStageStates,
 } from "@/components/workbench/ProcessingSteps";
 import { ProofAnalysisCard } from "@/components/workbench/ProofAnalysisCard";
+import type { DecisionTracePayload } from "@/lib/api/evaluate";
 import type { EvaluateOutput, ProofAnalysisResult } from "@/lib/schemas";
 
 export interface EvaluationErrorState {
@@ -42,6 +46,7 @@ export interface DecisionPanelProps {
   error: EvaluationErrorState | null;
   decision: EvaluateOutput | null;
   proofAnalysis: ProofAnalysisResult | null;
+  decisionTrace: DecisionTracePayload | null;
   rawCustomerMessage: string | null;
   scrubbedMessage: string | null;
   highlightedEvidenceIds: readonly string[];
@@ -59,6 +64,7 @@ export function DecisionPanel({
   error,
   decision,
   proofAnalysis,
+  decisionTrace,
   rawCustomerMessage,
   scrubbedMessage,
   highlightedEvidenceIds,
@@ -257,7 +263,66 @@ export function DecisionPanel({
             </div>
           </SectionCard>
 
-          {/* 2. Uploaded Receipt / Proof Forensics Card */}
+          {/* 2. Compact Rule-Check Timeline, Policy Binding & Stage Timing */}
+          {decisionTrace && (
+            <SectionCard
+              title="Rule-Check Timeline & Next Action"
+              subtitle={`Policy ${decisionTrace.policy_id} (v${decisionTrace.policy_version} · ${decisionTrace.policy_family})`}
+              action={
+                decisionTrace.stage_timings_ms ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 font-mono text-[11px] text-zinc-600">
+                    <Clock className="h-3 w-3" aria-hidden="true" />
+                    <span>
+                      {decisionTrace.stage_timings_ms.total_ms}ms (AI{" "}
+                      {decisionTrace.stage_timings_ms.extraction_ms}ms · Engine{" "}
+                      {decisionTrace.stage_timings_ms.policy_ms}ms)
+                    </span>
+                  </span>
+                ) : null
+              }
+            >
+              <div className="space-y-3">
+                <ol className="space-y-1.5">
+                  {decisionTrace.rule_checks.map((check, idx) => (
+                    <li
+                      key={`${check.step}-${idx}`}
+                      className="flex items-start gap-2 rounded-lg border border-zinc-100 bg-zinc-50/70 px-3 py-2 text-xs"
+                    >
+                      {check.status === "passed" ? (
+                        <CheckCircle2
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600"
+                          aria-hidden="true"
+                        />
+                      ) : check.status === "blocked" ? (
+                        <AlertTriangle
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <XCircle
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <div>
+                        <span className="font-semibold text-zinc-900">
+                          {check.step}:{" "}
+                        </span>
+                        <span className="text-zinc-700">{check.detail}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+
+                <p className="rounded-xl border border-purple-200/70 bg-purple-50/60 px-3 py-2 text-xs text-purple-950">
+                  <span className="font-semibold">Next Action: </span>
+                  {decisionTrace.recommended_next_action}
+                </p>
+              </div>
+            </SectionCard>
+          )}
+
+          {/* 3. Uploaded Receipt / Proof Forensics Card */}
           {proofAnalysis && <ProofAnalysisCard analysis={proofAnalysis} />}
 
           {/* 3. Evidence IDs & Missing Fields */}

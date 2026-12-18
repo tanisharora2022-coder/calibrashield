@@ -1,14 +1,25 @@
 export {
   validateDecisionEvidence,
+  verifyFactValueAgainstSource,
   type EvidenceValidationInput,
   type ValidatedEvidenceResult,
 } from "./evidenceValidator";
 
 export {
   evaluatePolicy,
+  type DecisionTrace,
   type PolicyDecisionResult,
   type PolicyEngineInput,
+  type RuleCheckTraceItem,
 } from "./policyEngine";
+
+export {
+  extractAuthoritativeStructuredFacts,
+  resolvePolicyBinding,
+  type DeterministicExtractedFact,
+  type PolicyBinding,
+  type PolicyFamily,
+} from "./policyBinding";
 
 export {
   buildDecision,
@@ -19,10 +30,14 @@ export {
 export {
   buildAnalysisUnavailableFallback,
   routeCalibration,
+  routeCalibrationWithTrace,
   type CalibrationRouterInput,
+  type CalibrationRouterResult,
 } from "./calibrationRouter";
 
 export {
   executeEvaluatePipeline,
+  type EvaluatePipelineOptions,
   type EvaluatePipelineResponse,
+  type StageTimingsMs,
 } from "./evaluatePipeline";

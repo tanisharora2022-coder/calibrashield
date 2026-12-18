@@ -11,7 +11,15 @@ import {
   type EvaluateOutput,
 } from "../schemas";
 import { detectDuplicateIds } from "../utils/ids";
-import { routeCalibration } from "./calibrationRouter";
+import { routeCalibrationWithTrace } from "./calibrationRouter";
+import type { DecisionTrace } from "./policyEngine";
+
+export interface StageTimingsMs {
+  validation_ms: number;
+  extraction_ms: number;
+  policy_ms: number;
+  total_ms: number;
+}
 
 export type EvaluatePipelineResponse =
   | {
@@ -19,6 +27,8 @@ export type EvaluatePipelineResponse =
       body: EvaluateOutput;
       scrubbed_message?: string;
       proof_analysis?: ProofAnalysisResult;
+      decision_trace?: DecisionTrace;
+      stage_timings_ms?: StageTimingsMs;
     }
   | {
       status: 400;
@@ -50,6 +60,8 @@ export async function executeEvaluatePipeline(
   rawPayload: unknown,
   aiOptions?: EvaluatePipelineOptions
 ): Promise<EvaluatePipelineResponse> {
+  const startTotal = performance.now();
+  const startValidation = performance.now();
   const parsed = EvaluateRequestSchema.safeParse(rawPayload);
   if (!parsed.success) {
     return {
@@ -78,8 +90,10 @@ export async function executeEvaluatePipeline(
       },
     };
   }
+  const validationMs = Math.round(performance.now() - startValidation);
 
   try {
+    const startExtraction = performance.now();
     const [analysis, proofOutcome] = await Promise.all([
       analyzeCase(requestData, aiOptions),
       requestData.proof_attachment
@@ -89,16 +103,20 @@ export async function executeEvaluatePipeline(
           })
         : Promise.resolve(null),
     ]);
+    const extractionMs = Math.round(performance.now() - startExtraction);
 
     const proofAnalysis =
       proofOutcome && proofOutcome.ok ? proofOutcome.data : undefined;
 
-    const calibrated = routeCalibration({
+    const startPolicy = performance.now();
+    const calibrated = routeCalibrationWithTrace({
       request: requestData,
       analysis,
       proofAnalysis,
     });
-    const validatedOutput = EvaluateOutputSchema.parse(calibrated);
+    const validatedOutput = EvaluateOutputSchema.parse(calibrated.output);
+    const policyMs = Math.round(performance.now() - startPolicy);
+    const totalMs = Math.round(performance.now() - startTotal);
 
     return {
       status: 200,
@@ -107,6 +125,15 @@ export async function executeEvaluatePipeline(
         ? { scrubbed_message: analysis.extraction.scrubbed_message }
         : {}),
       ...(proofAnalysis ? { proof_analysis: proofAnalysis } : {}),
+      ...(calibrated.decision_trace
+        ? { decision_trace: calibrated.decision_trace }
+        : {}),
+      stage_timings_ms: {
+        validation_ms: validationMs,
+        extraction_ms: extractionMs,
+        policy_ms: policyMs,
+        total_ms: totalMs,
+      },
     };
   } catch {
     return {

@@ -1,3 +1,7 @@
+import type {
+  DecisionTrace,
+  StageTimingsMs,
+} from "../engine";
 import {
   EvaluateOutputSchema,
   ProofAnalysisResultSchema,
@@ -5,6 +9,10 @@ import {
   type EvaluateRequest,
   type ProofAnalysisResult,
 } from "../schemas";
+
+export interface DecisionTracePayload extends DecisionTrace {
+  stage_timings_ms?: StageTimingsMs;
+}
 
 export interface EvaluateApiError {
   kind:
@@ -25,6 +33,7 @@ export type EvaluateApiResult =
       data: EvaluateOutput;
       scrubbedMessage: string | null;
       proofAnalysis: ProofAnalysisResult | null;
+      decisionTrace: DecisionTracePayload | null;
     }
   | {
       ok: false;
@@ -156,11 +165,24 @@ export async function evaluateCaseApi(
       }
     }
 
+    const rawTraceHeader = response.headers.get("X-CalibraShield-Trace");
+    let decisionTrace: DecisionTracePayload | null = null;
+    if (rawTraceHeader) {
+      try {
+        decisionTrace = JSON.parse(
+          decodeURIComponent(rawTraceHeader)
+        ) as DecisionTracePayload;
+      } catch {
+        decisionTrace = null;
+      }
+    }
+
     return {
       ok: true,
       data: validated.data,
       scrubbedMessage,
       proofAnalysis,
+      decisionTrace,
     };
   } catch {
     if (timedOut) {

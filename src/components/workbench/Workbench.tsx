@@ -7,12 +7,16 @@ import {
 } from "@/components/workbench/DecisionPanel";
 import { Header } from "@/components/workbench/Header";
 import { InputPanel } from "@/components/workbench/InputPanel";
+import { PairedComparisonStrip } from "@/components/workbench/PairedComparisonStrip";
 import type { ProcessingStageStates } from "@/components/workbench/ProcessingSteps";
 import {
   SessionMetricsBar,
   type SessionMetrics,
 } from "@/components/workbench/SessionMetricsBar";
-import { evaluateCaseApi } from "@/lib/api/evaluate";
+import {
+  evaluateCaseApi,
+  type DecisionTracePayload,
+} from "@/lib/api/evaluate";
 import {
   COMPARISON_GROUPS,
   getScenariosByGroup,
@@ -42,6 +46,7 @@ const INITIAL_METRICS: SessionMetrics = {
   reject: 0,
   request_info: 0,
   escalate: 0,
+  timeouts: 0,
 };
 
 export function Workbench() {
@@ -69,6 +74,8 @@ export function Workbench() {
   const [decision, setDecision] = useState<EvaluateOutput | null>(null);
   const [proofAnalysis, setProofAnalysis] =
     useState<ProofAnalysisResult | null>(null);
+  const [decisionTrace, setDecisionTrace] =
+    useState<DecisionTracePayload | null>(null);
   const [evaluatedRawMessage, setEvaluatedRawMessage] = useState<string | null>(
     null
   );
@@ -100,6 +107,7 @@ export function Workbench() {
     setError(null);
     setDecision(null);
     setProofAnalysis(null);
+    setDecisionTrace(null);
     setScrubbedMessage(null);
     setEvaluatedRawMessage(null);
     setStages(IDLE_STAGES);
@@ -294,6 +302,7 @@ export function Workbench() {
     setError(null);
     setDecision(null);
     setProofAnalysis(null);
+    setDecisionTrace(null);
     setScrubbedMessage(null);
     setHighlightedEvidenceIds([]);
     setLastHighlightedId(null);
@@ -346,6 +355,12 @@ export function Workbench() {
         message: result.error.message,
         details: result.error.details,
       });
+      if (result.error.kind === "timeout") {
+        setSessionMetrics((prev) => ({
+          ...prev,
+          timeouts: prev.timeouts + 1,
+        }));
+      }
       return;
     }
 
@@ -357,6 +372,7 @@ export function Workbench() {
     });
     setScrubbedMessage(result.scrubbedMessage);
     setProofAnalysis(result.proofAnalysis);
+    setDecisionTrace(result.decisionTrace);
     setDecision(result.data);
 
     setSessionMetrics((prev) => ({
@@ -419,7 +435,18 @@ export function Workbench() {
         id="workbench"
         className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-5 px-4 py-5 sm:px-6"
       >
-        {advancedMode && <SessionMetricsBar metrics={sessionMetrics} />}
+        <SessionMetricsBar metrics={sessionMetrics} />
+
+        {activeGroupMeta && groupVariants.length >= 2 && (
+          <PairedComparisonStrip
+            groupLabel={activeGroupMeta.label}
+            customerMessage={groupVariants[0].customer_message}
+            variants={groupVariants}
+            activeScenarioId={activeScenario?.id ?? null}
+            disabled={isEvaluating}
+            onSelectVariant={handleSelectVariant}
+          />
+        )}
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Left Input Panel (~40% on desktop: 5 of 12 columns) */}
@@ -459,6 +486,7 @@ export function Workbench() {
               error={error}
               decision={decision}
               proofAnalysis={proofAnalysis}
+              decisionTrace={decisionTrace}
               rawCustomerMessage={
                 evaluatedRawMessage ?? activeRequest?.customer_message ?? null
               }

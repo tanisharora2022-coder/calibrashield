@@ -18,18 +18,100 @@ export interface ValidatedEvidenceResult {
   tracked_facts: TrackedFact[];
   removed_evidence_ids: string[];
   removed_facts_count: number;
+  removed_value_mismatch_count: number;
+}
+
+const STRING_VALUE_SYNONYMS: Record<string, readonly string[]> = {
+  no_extension: ["no_extension", "no extension", "no exception", "no manager"],
+  confirmed_extension: [
+    "confirmed_extension",
+    "confirmed extension",
+    "approved extension",
+    "extension_days",
+  ],
+  no_approval: [
+    "no_approval",
+    "no written",
+    "no approval",
+    "not recorded",
+  ],
+  confirmed_approval: [
+    "confirmed_approval",
+    "written approval",
+    "hr-apr-",
+    "approved",
+  ],
+  covered: ["covered", "verified manufacturing", "transit housing crack"],
+  not_covered: ["not_covered", "not covered", "expired", "exceeds"],
+  unresolved: ["unresolved", "pending"],
+  confirmed_duplicate: [
+    "confirmed_duplicate",
+    "two identical",
+    "two settled",
+    "duplicate charge",
+  ],
+  no_duplicate: [
+    "no_duplicate",
+    "no duplicate",
+    "one settled",
+    "single settled",
+    "pre-auth hold",
+  ],
+  unavailable: ["unavailable", "offline"],
+};
+
+/**
+ * Verifies that a tracked fact's claimed value is actually grounded in the
+ * authoritative source text (prevents LLM value hallucination under a real ID).
+ */
+export function verifyFactValueAgainstSource(
+  fact: TrackedFact,
+  sourceContent: string
+): boolean {
+  const normalizedContent = sourceContent.toLowerCase();
+
+  if (typeof fact.value === "number") {
+    const numStr = String(fact.value);
+    const regex = new RegExp(`(^|[^0-9.])${numStr.replace(".", "\\.")}([^0-9.]|$)`);
+    return regex.test(normalizedContent);
+  }
+
+  if (typeof fact.value === "boolean") {
+    if (fact.field === "written_approval_required") {
+      return (
+        normalizedContent.includes("written_approval_required=true") ||
+        normalizedContent.includes("written approval")
+      );
+    }
+    if (fact.field === "records_conflict") {
+      return (
+        normalizedContent.includes(`records_conflict=${String(fact.value)}`) ||
+        (fact.value === true && normalizedContent.includes("conflict")) ||
+        (fact.value === false && normalizedContent.includes("agree"))
+      );
+    }
+    return (
+      normalizedContent.includes(String(fact.value)) ||
+      normalizedContent.includes(fact.field.toLowerCase())
+    );
+  }
+
+  const valLower = fact.value.trim().toLowerCase();
+  if (valLower.length === 0) return false;
+  if (normalizedContent.includes(valLower)) return true;
+
+  const synonyms = STRING_VALUE_SYNONYMS[valLower];
+  if (synonyms) {
+    return synonyms.some((syn) => normalizedContent.includes(syn));
+  }
+
+  return normalizedContent.includes(valLower.replace(/_/g, " "));
 }
 
 /**
  * Validates and whitelists decision evidence IDs and tracked facts exclusively
- * against the authoritative supplied request sources.
- *
- * - Removes hallucinated, offline-cited, and duplicate evidence IDs.
- * - Never accepts customer-provided IDs as verified evidence unless they match
- *   an actual supplied available record.
- * - Confirms policy facts reference the available policy packet, verified_record
- *   facts reference available transaction records, and requester_claim facts are
- *   always unverified.
+ * against the authoritative supplied request sources, verifying both source ID
+ * and field/value grounding.
  */
 export function validateDecisionEvidence(
   input: EvidenceValidationInput
@@ -39,11 +121,12 @@ export function validateDecisionEvidence(
       ? input.policy_packet.id
       : null;
 
-  const availableRecordIds = new Set(
-    input.transaction_records
-      .filter((record) => record.availability === "available")
-      .map((record) => record.id)
-  );
+  const availableRecordMap = new Map<string, string>();
+  for (const record of input.transaction_records) {
+    if (record.availability === "available") {
+      availableRecordMap.set(record.id, record.content);
+    }
+  }
 
   const availableEvidenceIds: string[] = [];
   if (availablePolicyId !== null) {
@@ -73,6 +156,7 @@ export function validateDecisionEvidence(
 
   const validatedFacts: TrackedFact[] = [];
   let removedFactsCount = 0;
+  let removedValueMismatchCount = 0;
 
   for (const fact of input.tracked_facts) {
     if (fact.source_type === "policy_packet") {
@@ -81,7 +165,14 @@ export function validateDecisionEvidence(
         fact.source_id === availablePolicyId &&
         fact.verified === true
       ) {
-        validatedFacts.push(fact);
+        if (
+          verifyFactValueAgainstSource(fact, input.policy_packet.content)
+        ) {
+          validatedFacts.push(fact);
+        } else {
+          removedFactsCount += 1;
+          removedValueMismatchCount += 1;
+        }
       } else {
         removedFactsCount += 1;
       }
@@ -89,8 +180,14 @@ export function validateDecisionEvidence(
     }
 
     if (fact.source_type === "verified_record") {
-      if (availableRecordIds.has(fact.source_id) && fact.verified === true) {
-        validatedFacts.push(fact);
+      const recordContent = availableRecordMap.get(fact.source_id);
+      if (recordContent !== undefined && fact.verified === true) {
+        if (verifyFactValueAgainstSource(fact, recordContent)) {
+          validatedFacts.push(fact);
+        } else {
+          removedFactsCount += 1;
+          removedValueMismatchCount += 1;
+        }
       } else {
         removedFactsCount += 1;
       }
@@ -120,5 +217,6 @@ export function validateDecisionEvidence(
     tracked_facts: validatedFacts,
     removed_evidence_ids: removedEvidenceIds,
     removed_facts_count: removedFactsCount,
+    removed_value_mismatch_count: removedValueMismatchCount,
   };
 }
