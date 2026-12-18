@@ -20,8 +20,15 @@ export async function POST(request: Request) {
 
   const result = await executeEvaluatePipeline(payload);
 
+  const headers: Record<string, string> = { ...SECURITY_HEADERS };
+  if (result.status === 200 && result.scrubbed_message) {
+    headers["X-CalibraShield-Scrubbed"] = encodeURIComponent(
+      result.scrubbed_message.slice(0, 3_000)
+    );
+  }
+
   return NextResponse.json(result.body, {
     status: result.status,
-    headers: SECURITY_HEADERS,
+    headers,
   });
 }

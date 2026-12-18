@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -13,9 +13,15 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CalibraShield — Deterministic AI Policy Decision Engine",
+  title: "CalibraShield — Policy Decision Intelligence",
   description:
-    "Evaluates customer requests against trusted policy packets and verified transaction records using LLM-assisted extraction and a deterministic TypeScript decision engine.",
+    "Enterprise reviewer workbench for CalibraShield: isolated LLM claim extraction paired with a deterministic TypeScript policy decision engine.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#020617",
 };
 
 export default function RootLayout({

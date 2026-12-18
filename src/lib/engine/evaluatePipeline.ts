@@ -11,6 +11,7 @@ export type EvaluatePipelineResponse =
   | {
       status: 200;
       body: EvaluateOutput;
+      scrubbed_message?: string;
     }
   | {
       status: 400;
@@ -77,6 +78,9 @@ export async function executeEvaluatePipeline(
     return {
       status: 200,
       body: validatedOutput,
+      ...(analysis.ok
+        ? { scrubbed_message: analysis.extraction.scrubbed_message }
+        : {}),
     };
   } catch {
     return {
