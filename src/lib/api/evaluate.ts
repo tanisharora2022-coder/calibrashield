@@ -40,7 +40,7 @@ export type EvaluateApiResult =
       error: EvaluateApiError;
     };
 
-export const DEFAULT_EVALUATE_TIMEOUT_MS = 25_000;
+export const DEFAULT_EVALUATE_TIMEOUT_MS = 35_000;
 
 /**
  * Browser-safe API client for POST /api/evaluate.

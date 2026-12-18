@@ -108,7 +108,7 @@ export type ProviderExecutionResult<T> =
       error: AIExtractionError;
     };
 
-export const DEFAULT_AI_TIMEOUT_MS = 15_000;
+export const DEFAULT_AI_TIMEOUT_MS = 9_000;
 export const MAX_ALLOWED_RETRIES = 1;
 
 export function assertServerEnvironment(): void {
