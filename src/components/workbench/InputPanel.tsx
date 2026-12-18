@@ -169,9 +169,7 @@ export function InputPanel({
               <div
                 role="radiogroup"
                 aria-label="Case variant"
-                className={`grid gap-2 ${
-                  groupVariants.length === 3 ? "grid-cols-3" : "grid-cols-2"
-                }`}
+                className="flex flex-col gap-2"
               >
                 {groupVariants.map((variant) => {
                   const isActive = variant.id === activeScenario?.id;
@@ -183,14 +181,19 @@ export function InputPanel({
                       aria-checked={isActive}
                       disabled={isEvaluating}
                       onClick={() => onSelectVariant(variant)}
-                      className={`rounded-xl border px-2.5 py-2 text-left text-xs font-medium transition-all ${
+                      className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs transition-all ${
                         isActive
-                          ? "aura-cta border-transparent text-white shadow-[0_4px_14px_rgba(192,38,211,0.28)]"
-                          : "border-purple-200/80 bg-white text-zinc-700 hover:border-purple-400 hover:bg-purple-50/40"
+                          ? "aura-cta border-transparent font-semibold text-white shadow-[0_4px_14px_rgba(192,38,211,0.28)]"
+                          : "border-purple-200/80 bg-white font-medium text-zinc-700 hover:border-purple-400 hover:bg-purple-50/40"
                       }`}
                     >
-                      <span className="block truncate">
-                        {variant.variant_label}
+                      <span>{variant.variant_label}</span>
+                      <span
+                        className={`font-mono text-[10px] ${
+                          isActive ? "text-purple-100" : "text-zinc-400"
+                        }`}
+                      >
+                        {variant.case_id}
                       </span>
                     </button>
                   );

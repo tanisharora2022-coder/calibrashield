@@ -435,17 +435,21 @@ export function Workbench() {
         id="workbench"
         className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-5 px-4 py-5 sm:px-6"
       >
-        <SessionMetricsBar metrics={sessionMetrics} />
+        {advancedMode && (
+          <>
+            <SessionMetricsBar metrics={sessionMetrics} />
 
-        {activeGroupMeta && groupVariants.length >= 2 && (
-          <PairedComparisonStrip
-            groupLabel={activeGroupMeta.label}
-            customerMessage={groupVariants[0].customer_message}
-            variants={groupVariants}
-            activeScenarioId={activeScenario?.id ?? null}
-            disabled={isEvaluating}
-            onSelectVariant={handleSelectVariant}
-          />
+            {activeGroupMeta && groupVariants.length >= 2 && (
+              <PairedComparisonStrip
+                groupLabel={activeGroupMeta.label}
+                customerMessage={groupVariants[0].customer_message}
+                variants={groupVariants}
+                activeScenarioId={activeScenario?.id ?? null}
+                disabled={isEvaluating}
+                onSelectVariant={handleSelectVariant}
+              />
+            )}
+          </>
         )}
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
