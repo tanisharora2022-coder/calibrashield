@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
-import { EvaluateRequestSchema } from "@/lib/schemas";
+import { executeEvaluatePipeline } from "@/lib/engine/evaluatePipeline";
+
+const SECURITY_HEADERS = {
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
+} as const;
 
 export async function POST(request: Request) {
   let payload: unknown;
@@ -8,30 +13,15 @@ export async function POST(request: Request) {
     payload = await request.json();
   } catch {
     return NextResponse.json(
-      {
-        error: "Invalid JSON payload",
-      },
-      { status: 400 }
+      { error: "Invalid JSON payload" },
+      { status: 400, headers: SECURITY_HEADERS }
     );
   }
 
-  const parsed = EvaluateRequestSchema.safeParse(payload);
-  if (!parsed.success) {
-    return NextResponse.json(
-      {
-        error: "Request validation failed",
-        details: parsed.error.issues,
-      },
-      { status: 400 }
-    );
-  }
+  const result = await executeEvaluatePipeline(payload);
 
-  return NextResponse.json(
-    {
-      error:
-        "Decision engine not implemented yet (Phase 1 foundation only). Request schema validated successfully.",
-      case_id: parsed.data.case_id,
-    },
-    { status: 501 }
-  );
+  return NextResponse.json(result.body, {
+    status: result.status,
+    headers: SECURITY_HEADERS,
+  });
 }

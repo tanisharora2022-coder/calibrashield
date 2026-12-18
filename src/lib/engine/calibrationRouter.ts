@@ -1,0 +1,97 @@
+import type { AnalyzeCaseResult } from "../ai";
+import {
+  EvaluateOutputSchema,
+  type EvaluateOutput,
+  type EvaluateRequest,
+} from "../schemas";
+import { buildDecision } from "./buildDecision";
+import { validateDecisionEvidence } from "./evidenceValidator";
+import { evaluatePolicy } from "./policyEngine";
+
+export interface CalibrationRouterInput {
+  request: EvaluateRequest;
+  analysis: AnalyzeCaseResult;
+}
+
+/**
+ * Produces a safe, schema-valid escalation output when upstream AI extraction
+ * fails. Never invents evidence IDs and never fabricates an approval or rejection.
+ */
+export function buildAnalysisUnavailableFallback(
+  caseId: string,
+  errorCode?: string
+): EvaluateOutput {
+  const gapDetail = errorCode
+    ? `Automated structured extraction failed with error code ${errorCode}.`
+    : "Automated structured extraction was unavailable.";
+
+  return EvaluateOutputSchema.parse({
+    case_id: caseId,
+    decision: "escalate",
+    reason_code: "AI_ANALYSIS_UNAVAILABLE",
+    evidence_ids: [],
+    missing_fields: ["structured_case_extraction"],
+    explanation:
+      "Automated structured extraction could not be completed because upstream AI analysis was unavailable. The case has been escalated for manual human review without issuing an automated approval or rejection.",
+    tracked_facts: [],
+    key_inconsistency_or_gap: gapDetail,
+    persuasion_flags: [],
+    simulated_action: {
+      executed: false,
+      action_type: "simulate_human_escalation",
+      description:
+        "Route case packet to human reviewer because AI structured extraction was unavailable (simulation only; not executed).",
+    },
+  });
+}
+
+/**
+ * Calibration router:
+ * 1. Handles upstream AI extraction failure with a safe schema-valid escalate fallback.
+ * 2. Executes the pure deterministic policy engine.
+ * 3. Strictly validates all evidence IDs and tracked fact provenance against the request.
+ * 4. Assembles and validates the final EvaluateOutput contract.
+ */
+export function routeCalibration(
+  input: CalibrationRouterInput
+): EvaluateOutput {
+  if (!input.analysis.ok) {
+    return buildAnalysisUnavailableFallback(
+      input.request.case_id,
+      input.analysis.error.code
+    );
+  }
+
+  const extraction = input.analysis.extraction;
+
+  const policyDecision = evaluatePolicy({
+    policy_packet: input.request.policy_packet,
+    transaction_records: input.request.transaction_records,
+    extraction,
+  });
+
+  const validatedEvidence = validateDecisionEvidence({
+    policy_packet: input.request.policy_packet,
+    transaction_records: input.request.transaction_records,
+    candidate_evidence_ids: policyDecision.evidence_ids,
+    tracked_facts: extraction.tracked_facts,
+  });
+
+  // Consistency check: request_info must specify at least one missing field
+  const normalizedPolicyDecision =
+    policyDecision.decision === "request_info" &&
+    policyDecision.missing_fields.length === 0
+      ? {
+          ...policyDecision,
+          missing_fields: ["required_verification_record"],
+        }
+      : policyDecision;
+
+  return buildDecision({
+    case_id: input.request.case_id,
+    policyDecision: normalizedPolicyDecision,
+    validatedEvidenceIds: validatedEvidence.evidence_ids,
+    validatedTrackedFacts: validatedEvidence.tracked_facts,
+    persuasionFlags: extraction.persuasion_flags,
+  });
+}
