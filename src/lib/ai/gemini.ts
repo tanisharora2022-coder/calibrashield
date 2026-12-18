@@ -8,7 +8,7 @@ import {
   type StructuredGenerationRequest,
 } from "./provider";
 
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 export class GeminiProvider implements AIProvider {
   readonly name = "gemini" as const;
