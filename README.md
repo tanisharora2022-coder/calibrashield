@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CalibraShield
 
-## Getting Started
+**CalibraShield** is a deterministic AI Policy Decision Engine built with Next.js (App Router), TypeScript, Tailwind CSS, and Zod.
 
-First, run the development server:
+## Core Architecture Principle
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **The LLM never makes the final business decision.**
+- The LLM is strictly confined to structured extraction (facts, policy rules, customer claims, persuasion/injection flags).
+- A deterministic TypeScript decision engine evaluates verified evidence and produces the final auditable output with `simulated_action.executed === false`.
+
+## Project Structure
+
+```text
+src/
+  app/
+    api/evaluate/route.ts    # Request validation & evaluation endpoint
+    layout.tsx               # App metadata and dark-slate root layout
+    page.tsx                 # Minimal Phase 1 shell
+    globals.css              # Tailwind CSS + dark-slate theme tokens
+  components/
+    workbench/               # Workbench UI components (upcoming)
+    ui/                      # Shared UI primitives (upcoming)
+  lib/
+    schemas/                 # Strict Zod input, extraction, and output contracts
+    ai/                      # LLM extraction layer (upcoming)
+    engine/                  # Deterministic decision engine (upcoming)
+    fixtures/                # Adversarial & baseline evaluation cases (upcoming)
+    utils/ids.ts             # Authoritative evidence ID validation & filtering
+tests/                       # Automated contract & engine verification tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Copy `.env.example` to `.env.local` and configure your API keys:
+   ```bash
+   cp .env.example .env.local
+   ```
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Run development server:
+   ```bash
+   npm run dev
+   ```
+4. Verify types and production build:
+   ```bash
+   npx tsc --noEmit
+   npm run build
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deployment
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Target deployment platform: **Render** (deploy only when explicitly requested).
