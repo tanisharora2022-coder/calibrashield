@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BookOpen, ExternalLink, ShieldCheck } from "lucide-react";
+import { ArrowRight, BookOpen, ExternalLink, ShieldCheck } from "lucide-react";
 import { StatusPill } from "@/components/ui/StatusPill";
 
 type ApiHealthState = "checking" | "operational" | "unreachable";
@@ -84,30 +84,30 @@ export function Header({ benchmarkCount }: HeaderProps) {
           };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-700/80 bg-slate-900 text-sky-400">
-            <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-          </div>
+    <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
+        {/* Left Brand Wordmark */}
+        <a
+          href="#top"
+          className="flex min-w-0 items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+        >
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-900 bg-zinc-950 text-white">
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+          </span>
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h1 className="truncate text-sm font-semibold tracking-tight text-slate-50 sm:text-base">
-                CalibraShield
-              </h1>
-              <span className="hidden rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-slate-400 sm:inline-block">
-                Deterministic Engine
-              </span>
-            </div>
-            <p className="truncate text-xs text-slate-400">
+            <span className="block truncate text-sm font-bold tracking-tight text-zinc-950 sm:text-base">
+              CalibraShield
+            </span>
+            <span className="block truncate text-[11px] text-zinc-500">
               Policy Decision Intelligence
-            </p>
+            </span>
           </div>
-        </div>
+        </a>
 
+        {/* Center Editorial Links + Live Status */}
         <nav
-          aria-label="System status and documentation"
-          className="flex flex-wrap items-center gap-2"
+          aria-label="System status and navigation"
+          className="flex flex-wrap items-center gap-2 sm:gap-3"
         >
           <StatusPill
             label={healthPill.label}
@@ -122,13 +122,11 @@ export function Header({ benchmarkCount }: HeaderProps) {
             ariaLabel={`${benchmarkCount} benchmark scenarios loaded`}
           />
 
-          <div className="hidden h-4 w-px bg-slate-800 sm:block" aria-hidden="true" />
-
           <Link
             href="/prompts"
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-slate-900/80 px-2.5 py-1 text-xs font-medium text-slate-300 transition-colors hover:border-slate-700 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
           >
-            <BookOpen className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
             <span>PROMPTS.md</span>
           </Link>
 
@@ -136,10 +134,19 @@ export function Header({ benchmarkCount }: HeaderProps) {
             href={GITHUB_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-slate-900/80 px-2.5 py-1 text-xs font-medium text-slate-300 transition-colors hover:border-slate-700 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
           >
             <span>GitHub</span>
-            <ExternalLink className="h-3 w-3 text-slate-400" aria-hidden="true" />
+            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+          </a>
+
+          {/* Signature Editorial Pill Outline CTA */}
+          <a
+            href="#workbench"
+            className="hidden items-center gap-2 rounded-full border border-zinc-900 bg-white px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-950 transition-colors hover:bg-zinc-950 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 md:inline-flex"
+          >
+            <span>Open Workbench</span>
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>
         </nav>
       </div>

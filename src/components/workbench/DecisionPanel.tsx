@@ -60,7 +60,6 @@ export function DecisionPanel({
 }: DecisionPanelProps) {
   const [outputTab, setOutputTab] = useState<OutputTab>("structured");
 
-  // 1. Active evaluation loading state
   if (isEvaluating) {
     return (
       <div className="flex flex-col gap-4">
@@ -69,7 +68,6 @@ export function DecisionPanel({
     );
   }
 
-  // 2. Explicit error state (API failure, validation error, timeout, invalid JSON)
   if (error) {
     return (
       <div className="flex flex-col gap-4">
@@ -80,24 +78,26 @@ export function DecisionPanel({
           action={<StatusPill label="Request Failed" tone="rose" />}
         >
           <div role="alert" className="space-y-3">
-            <div className="flex items-start gap-2.5 text-rose-200">
+            <div className="flex items-start gap-2.5 text-rose-900">
               <AlertOctagon
-                className="mt-0.5 h-5 w-5 shrink-0 text-rose-400"
+                className="mt-0.5 h-5 w-5 shrink-0 text-rose-600"
                 aria-hidden="true"
               />
               <div>
                 <p className="text-sm font-semibold">{error.title}</p>
-                <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                <p className="mt-1 text-xs leading-relaxed text-zinc-700">
                   {error.message}
                 </p>
               </div>
             </div>
 
             {error.details && error.details.length > 0 && (
-              <ul className="space-y-1.5 rounded-lg border border-rose-500/25 bg-slate-950 p-3 font-mono text-xs text-rose-200">
+              <ul className="space-y-1.5 rounded-xl border border-rose-200 bg-rose-50/70 p-3 font-mono text-xs text-rose-900">
                 {error.details.map((item, idx) => (
                   <li key={`${item.path}-${idx}`}>
-                    <span className="text-rose-400">{item.path}:</span>{" "}
+                    <span className="font-semibold text-rose-700">
+                      {item.path}:
+                    </span>{" "}
                     {item.message}
                   </li>
                 ))}
@@ -111,7 +111,6 @@ export function DecisionPanel({
     );
   }
 
-  // 3. Empty states (no case selected OR case selected but not yet evaluated)
   if (!decision) {
     return (
       <div className="flex flex-col gap-4">
@@ -122,17 +121,17 @@ export function DecisionPanel({
             <div
               role="tablist"
               aria-label="Decision output view"
-              className="inline-flex rounded-lg border border-slate-800 bg-slate-950 p-0.5"
+              className="inline-flex rounded-full border border-zinc-200 bg-zinc-100/80 p-0.5"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={outputTab === "structured"}
                 onClick={() => setOutputTab("structured")}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium transition-colors ${
                   outputTab === "structured"
-                    ? "bg-slate-800 text-slate-100"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "bg-white text-zinc-950 shadow-xs"
+                    : "text-zinc-500 hover:text-zinc-900"
                 }`}
               >
                 <LayoutDashboard className="h-3 w-3" aria-hidden="true" />
@@ -143,10 +142,10 @@ export function DecisionPanel({
                 role="tab"
                 aria-selected={outputTab === "raw_json"}
                 onClick={() => setOutputTab("raw_json")}
-                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium transition-colors ${
                   outputTab === "raw_json"
-                    ? "bg-slate-800 text-slate-100"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "bg-white text-zinc-950 shadow-xs"
+                    : "text-zinc-500 hover:text-zinc-900"
                 }`}
               >
                 <Code2 className="h-3 w-3" aria-hidden="true" />
@@ -159,15 +158,15 @@ export function DecisionPanel({
             <WorkbenchJsonViewer decision={null} />
           ) : (
             <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-slate-800 bg-slate-950 text-slate-400">
-                <Inbox className="h-6 w-6" aria-hidden="true" />
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-zinc-200 bg-zinc-50 text-zinc-500">
+                <Inbox className="h-5 w-5" aria-hidden="true" />
               </div>
-              <h3 className="text-sm font-semibold text-slate-100">
+              <h3 className="text-sm font-semibold text-zinc-950">
                 {hasSelectedCase
                   ? "No Decision Available Yet"
                   : "No Case Selected"}
               </h3>
-              <p className="mt-1.5 max-w-md text-xs leading-relaxed text-slate-400">
+              <p className="mt-1.5 max-w-md text-xs leading-relaxed text-zinc-500">
                 {hasSelectedCase
                   ? "Click Evaluate Case in the left panel to run structured extraction and deterministic policy evaluation against the attached records."
                   : "Choose a scenario group or paste a valid JSON payload to begin a policy review."}
@@ -186,25 +185,27 @@ export function DecisionPanel({
   return (
     <div className="flex flex-col gap-4">
       {/* Output View Switcher */}
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-slate-400">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-medium text-zinc-500">
           Verified API Response ·{" "}
-          <span className="font-mono text-slate-200">{decision.case_id}</span>
+          <span className="font-mono font-semibold text-zinc-900">
+            {decision.case_id}
+          </span>
         </span>
         <div
           role="tablist"
           aria-label="Decision output view"
-          className="inline-flex rounded-lg border border-slate-800 bg-slate-900/90 p-0.5"
+          className="inline-flex rounded-full border border-zinc-200 bg-zinc-100/80 p-0.5"
         >
           <button
             type="button"
             role="tab"
             aria-selected={outputTab === "structured"}
             onClick={() => setOutputTab("structured")}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 ${
               outputTab === "structured"
-                ? "bg-slate-800 text-slate-50"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-white text-zinc-950 shadow-xs"
+                : "text-zinc-500 hover:text-zinc-900"
             }`}
           >
             <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
@@ -215,10 +216,10 @@ export function DecisionPanel({
             role="tab"
             aria-selected={outputTab === "raw_json"}
             onClick={() => setOutputTab("raw_json")}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 ${
               outputTab === "raw_json"
-                ? "bg-slate-800 text-slate-50"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-white text-zinc-950 shadow-xs"
+                : "text-zinc-500 hover:text-zinc-900"
             }`}
           >
             <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -235,27 +236,29 @@ export function DecisionPanel({
           {isAiUnavailableFallback && (
             <div
               role="alert"
-              className="flex items-start gap-3 rounded-xl border border-indigo-500/35 bg-indigo-500/10 p-4 text-xs text-indigo-100"
+              className="flex items-start gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/80 p-4 text-xs text-indigo-950"
             >
               <KeyRound
-                className="mt-0.5 h-4 w-4 shrink-0 text-indigo-300"
+                className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600"
                 aria-hidden="true"
               />
               <div>
-                <p className="font-semibold text-indigo-200">
+                <p className="font-semibold text-indigo-950">
                   AI Extraction Unavailable — Safe Escalation Triggered
                 </p>
-                <p className="mt-1 leading-relaxed text-indigo-200/90">
+                <p className="mt-1 leading-relaxed text-indigo-900/90">
                   Configure{" "}
-                  <code className="font-mono text-indigo-100">
+                  <code className="font-mono font-semibold text-indigo-950">
                     GEMINI_API_KEY
                   </code>{" "}
                   (or optional{" "}
-                  <code className="font-mono text-indigo-100">
+                  <code className="font-mono font-semibold text-indigo-950">
                     GROQ_API_KEY
                   </code>
                   ) in{" "}
-                  <code className="font-mono text-indigo-100">.env.local</code>{" "}
+                  <code className="font-mono font-semibold text-indigo-950">
+                    .env.local
+                  </code>{" "}
                   to enable live structured extraction. CalibraShield escalated
                   this case safely without fabricating an approval or rejection.
                 </p>
@@ -270,7 +273,7 @@ export function DecisionPanel({
             action={
               <span
                 aria-label={`Reason code ${decision.reason_code}`}
-                className="inline-flex items-center rounded-md border border-slate-700/90 bg-slate-950 px-2.5 py-1 font-mono text-xs font-medium text-slate-200"
+                className="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 font-mono text-xs font-semibold text-zinc-900"
               >
                 {decision.reason_code}
               </span>
@@ -279,27 +282,27 @@ export function DecisionPanel({
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <DecisionBadge decision={decision.decision} size="lg" />
-                <div className="flex items-center gap-1.5 text-xs text-slate-400">
+                <div className="flex items-center gap-1.5 text-xs text-zinc-500">
                   <ShieldCheck
-                    className="h-4 w-4 text-emerald-400"
+                    className="h-4 w-4 text-emerald-600"
                     aria-hidden="true"
                   />
                   <span>Evaluated by deterministic TypeScript rules</span>
                 </div>
               </div>
 
-              <p className="text-sm leading-relaxed text-slate-100">
+              <p className="text-sm leading-relaxed text-zinc-800">
                 {decision.explanation}
               </p>
 
               {decision.key_inconsistency_or_gap && (
-                <div className="flex items-start gap-2 rounded-lg border border-slate-800 bg-slate-950/80 p-3 text-xs text-slate-300">
+                <div className="flex items-start gap-2 rounded-xl border border-amber-200/80 bg-amber-50/70 p-3.5 text-xs text-amber-950">
                   <AlertTriangle
-                    className="mt-0.5 h-4 w-4 shrink-0 text-amber-400"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-amber-600"
                     aria-hidden="true"
                   />
                   <div>
-                    <span className="font-semibold text-slate-200">
+                    <span className="font-semibold">
                       Key Inconsistency / Gap:{" "}
                     </span>
                     <span>{decision.key_inconsistency_or_gap}</span>
@@ -315,24 +318,24 @@ export function DecisionPanel({
             subtitle="Raw untrusted customer message vs. emotionally scrubbed factual claims"
           >
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              <div className="rounded-lg border border-slate-800/90 bg-slate-950/70 p-3">
-                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-3.5">
+                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
                   Raw Customer Message
                 </p>
-                <p className="text-xs leading-relaxed text-slate-300">
+                <p className="text-xs leading-relaxed text-zinc-700">
                   {rawCustomerMessage || "Not available."}
                 </p>
               </div>
-              <div className="rounded-lg border border-slate-800/90 bg-slate-950/70 p-3">
-                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-sky-300">
+              <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-3.5">
+                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-indigo-700">
                   Scrubbed Factual Summary
                 </p>
                 {scrubbedMessage ? (
-                  <p className="text-xs leading-relaxed text-slate-200">
+                  <p className="text-xs leading-relaxed text-zinc-800">
                     {scrubbedMessage}
                   </p>
                 ) : (
-                  <p className="text-xs italic text-slate-400">
+                  <p className="text-xs italic text-zinc-500">
                     Scrubbed message unavailable (upstream AI extraction did not
                     produce a neutralized summary).
                   </p>
@@ -362,7 +365,7 @@ export function DecisionPanel({
                   {missingEvidenceNotice && (
                     <div
                       role="status"
-                      className="flex items-start gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-2 text-[11px] text-amber-200"
+                      className="flex items-start gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900"
                     >
                       <Info
                         className="mt-0.5 h-3.5 w-3.5 shrink-0"
@@ -373,7 +376,7 @@ export function DecisionPanel({
                   )}
                 </div>
               ) : (
-                <p className="text-xs italic text-slate-400">
+                <p className="text-xs italic text-zinc-500">
                   No verified evidence IDs cited for this decision.
                 </p>
               )}
@@ -388,7 +391,7 @@ export function DecisionPanel({
                   {decision.missing_fields.map((field) => (
                     <span
                       key={field}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-mono text-xs text-amber-200"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 font-mono text-xs text-amber-900"
                     >
                       <FileWarning className="h-3.5 w-3.5" aria-hidden="true" />
                       {field}
@@ -396,7 +399,7 @@ export function DecisionPanel({
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-zinc-500">
                   No missing fields required.
                 </p>
               )}
@@ -414,7 +417,7 @@ export function DecisionPanel({
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-zinc-500">
                 No persuasion or adversarial tactics flagged.
               </p>
             )}
@@ -424,26 +427,26 @@ export function DecisionPanel({
           <SectionCard
             title="Action Receipt"
             action={
-              <span className="inline-flex items-center rounded border border-slate-700 bg-slate-950 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-amber-300">
+              <span className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-amber-900">
                 SIMULATED · NOT EXECUTED
               </span>
             }
           >
-            <div className="flex items-start gap-3 rounded-lg border border-slate-800/90 bg-slate-950/70 p-3.5">
+            <div className="flex items-start gap-3 rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-3.5">
               <TerminalSquare
-                className="mt-0.5 h-4 w-4 shrink-0 text-slate-400"
+                className="mt-0.5 h-4 w-4 shrink-0 text-zinc-500"
                 aria-hidden="true"
               />
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-semibold text-slate-100">
+                  <span className="font-mono text-xs font-semibold text-zinc-900">
                     {decision.simulated_action.action_type}
                   </span>
-                  <span className="font-mono text-[11px] text-slate-400">
+                  <span className="font-mono text-[11px] text-zinc-500">
                     executed={String(decision.simulated_action.executed)}
                   </span>
                 </div>
-                <p className="text-xs leading-relaxed text-slate-300">
+                <p className="text-xs leading-relaxed text-zinc-700">
                   {decision.simulated_action.description}
                 </p>
               </div>
@@ -458,36 +461,36 @@ export function DecisionPanel({
             }`}
           >
             {decision.tracked_facts.length === 0 ? (
-              <p className="text-xs italic text-slate-400">
+              <p className="text-xs italic text-zinc-500">
                 No tracked facts recorded for this evaluation.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                    <tr className="border-b border-zinc-200 text-[11px] uppercase tracking-wider text-zinc-500">
                       <th className="py-2 pr-3 font-medium">Field</th>
                       <th className="py-2 pr-3 font-medium">Value</th>
                       <th className="py-2 pr-3 font-medium">Source</th>
                       <th className="py-2 font-medium">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/70">
+                  <tbody className="divide-y divide-zinc-100">
                     {decision.tracked_facts.map((fact, idx) => (
                       <tr key={`${fact.field}-${fact.source_id}-${idx}`}>
-                        <td className="py-2 pr-3 font-mono text-slate-200">
+                        <td className="py-2.5 pr-3 font-mono text-zinc-900">
                           {fact.field}
                         </td>
-                        <td className="py-2 pr-3 font-mono text-sky-300">
+                        <td className="py-2.5 pr-3 font-mono font-medium text-indigo-700">
                           {String(fact.value)}
                         </td>
-                        <td className="py-2 pr-3 font-mono text-slate-400">
+                        <td className="py-2.5 pr-3 font-mono text-zinc-600">
                           {fact.source_id}{" "}
-                          <span className="text-[10px] text-slate-500">
+                          <span className="text-[10px] text-zinc-400">
                             ({fact.source_type})
                           </span>
                         </td>
-                        <td className="py-2">
+                        <td className="py-2.5">
                           <StatusPill
                             label={fact.verified ? "Verified" : "Unverified"}
                             tone={fact.verified ? "emerald" : "amber"}

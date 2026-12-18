@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  ArrowRight,
   Code2,
   Database,
   FileText,
-  Play,
   SlidersHorizontal,
 } from "lucide-react";
 import { SectionCard } from "@/components/ui/SectionCard";
@@ -64,7 +64,6 @@ export function InputPanel({
   const [pulsingId, setPulsingId] = useState<string | null>(null);
   const evidenceRefs = useRef<Map<string, HTMLElement>>(new Map());
 
-  // Scroll the newly clicked evidence record into view and briefly animate its border
   useEffect(() => {
     if (!lastHighlightedId || highlightPulseKey === 0) return;
 
@@ -125,7 +124,7 @@ export function InputPanel({
           activeRequest ? (
             <span
               aria-label={`Active case ID ${activeRequest.case_id}`}
-              className="inline-flex items-center rounded-md border border-slate-700/80 bg-slate-950 px-2 py-1 font-mono text-[11px] font-medium text-sky-300"
+              className="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-zinc-800"
             >
               {activeRequest.case_id}
             </span>
@@ -144,17 +143,17 @@ export function InputPanel({
           <div
             role="tablist"
             aria-label="Input editor mode"
-            className="grid grid-cols-2 gap-1 rounded-lg border border-slate-800 bg-slate-950 p-1"
+            className="grid grid-cols-2 gap-1 rounded-full border border-zinc-200 bg-zinc-100/80 p-1"
           >
             <button
               type="button"
               role="tab"
               aria-selected={activeTab === "structured"}
               onClick={() => setActiveTab("structured")}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 ${
                 activeTab === "structured"
-                  ? "bg-slate-800 text-slate-50 shadow-xs"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-white text-zinc-950 shadow-xs"
+                  : "text-zinc-500 hover:text-zinc-900"
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -165,10 +164,10 @@ export function InputPanel({
               role="tab"
               aria-selected={activeTab === "raw_json"}
               onClick={() => setActiveTab("raw_json")}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 ${
                 activeTab === "raw_json"
-                  ? "bg-slate-800 text-slate-50 shadow-xs"
-                  : "text-slate-400 hover:text-slate-200"
+                  ? "bg-white text-zinc-950 shadow-xs"
+                  : "text-zinc-500 hover:text-zinc-900"
               }`}
             >
               <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -199,7 +198,7 @@ export function InputPanel({
                 onChange={(e) => onCustomerMessageChange(e.target.value)}
                 disabled={isEvaluating}
                 placeholder="Enter customer request message..."
-                className="w-full resize-y rounded-lg border border-slate-800 bg-slate-950 p-3 text-sm leading-relaxed text-slate-100 placeholder:text-slate-500 focus-visible:border-sky-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:opacity-60"
+                className="w-full resize-y rounded-xl border border-zinc-200 bg-zinc-50/70 p-3.5 text-sm leading-relaxed text-zinc-900 placeholder:text-zinc-400 focus-visible:border-zinc-900 focus-visible:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:opacity-60"
               />
             </SectionCard>
 
@@ -225,18 +224,18 @@ export function InputPanel({
               <div
                 ref={registerEvidenceRef(activeRequest.policy_packet.id)}
                 data-evidence-id={activeRequest.policy_packet.id}
-                className={`space-y-2.5 rounded-lg border p-3 transition-all duration-300 ${
+                className={`space-y-2.5 rounded-xl border p-3.5 transition-all duration-300 ${
                   highlightedSet.has(activeRequest.policy_packet.id)
-                    ? `border-sky-400 bg-sky-500/10 ring-2 ring-sky-400/50 ${
+                    ? `border-zinc-950 bg-fuchsia-50/60 ring-2 ring-fuchsia-300/80 ${
                         pulsingId === activeRequest.policy_packet.id
                           ? "motion-safe:animate-pulse"
                           : ""
                       }`
-                    : "border-slate-800/90 bg-slate-950/70"
+                    : "border-zinc-200/80 bg-zinc-50/60"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-2 font-mono text-xs font-medium text-sky-300">
+                  <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-indigo-800">
                     <FileText
                       className="h-3.5 w-3.5 shrink-0"
                       aria-hidden="true"
@@ -248,11 +247,11 @@ export function InputPanel({
                   )}
                 </div>
                 {activeRequest.policy_packet.availability === "available" ? (
-                  <p className="text-xs leading-relaxed text-slate-300">
+                  <p className="text-xs leading-relaxed text-zinc-700">
                     {activeRequest.policy_packet.content}
                   </p>
                 ) : (
-                  <p className="text-xs italic text-amber-200/90">
+                  <p className="text-xs italic text-amber-800">
                     Policy packet source is offline. Content unavailable.
                   </p>
                 )}
@@ -267,7 +266,7 @@ export function InputPanel({
               } attached`}
             >
               {activeRequest.transaction_records.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-slate-800 p-4 text-center text-xs text-slate-400">
+                <p className="rounded-xl border border-dashed border-zinc-300 p-4 text-center text-xs text-zinc-500">
                   No transaction records attached to this case.
                 </p>
               ) : (
@@ -282,16 +281,16 @@ export function InputPanel({
                         key={record.id}
                         ref={registerEvidenceRef(record.id)}
                         data-evidence-id={record.id}
-                        className={`rounded-lg border p-3 transition-all duration-300 ${
+                        className={`rounded-xl border p-3.5 transition-all duration-300 ${
                           isHighlighted
-                            ? `border-sky-400 bg-sky-500/10 ring-2 ring-sky-400/50 ${
+                            ? `border-zinc-950 bg-fuchsia-50/60 ring-2 ring-fuchsia-300/80 ${
                                 isPulsing ? "motion-safe:animate-pulse" : ""
                               }`
-                            : "border-slate-800/90 bg-slate-950/70"
+                            : "border-zinc-200/80 bg-zinc-50/60"
                         }`}
                       >
                         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-emerald-300">
+                          <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-emerald-800">
                             <Database
                               className="h-3.5 w-3.5 shrink-0"
                               aria-hidden="true"
@@ -313,11 +312,11 @@ export function InputPanel({
                           </div>
                         </div>
                         {isAvailable ? (
-                          <p className="text-xs leading-relaxed text-slate-300">
+                          <p className="text-xs leading-relaxed text-zinc-700">
                             {record.content}
                           </p>
                         ) : (
-                          <p className="text-xs italic text-amber-200/90">
+                          <p className="text-xs italic text-amber-800">
                             Source offline — unavailable data (never treated as
                             negative evidence).
                           </p>
@@ -331,10 +330,10 @@ export function InputPanel({
           </>
         ) : (
           <SectionCard title="Structured Inspector">
-            <p className="py-6 text-center text-xs text-slate-400">
+            <p className="py-6 text-center text-xs text-zinc-500">
               No case is currently selected. Choose a scenario group above or
               switch to the{" "}
-              <span className="font-medium text-slate-200">Raw JSON</span> tab
+              <span className="font-semibold text-zinc-900">Raw JSON</span> tab
               to paste a custom request payload.
             </p>
           </SectionCard>
@@ -351,16 +350,16 @@ export function InputPanel({
         />
       )}
 
-      {/* Primary Evaluate CTA */}
+      {/* Signature Editorial Primary Evaluate Pill CTA */}
       <button
         type="button"
         onClick={onEvaluate}
         disabled={!canEvaluate}
         aria-label="Evaluate case against deterministic policy engine"
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-sky-500/40 bg-sky-500 px-4 py-3 text-sm font-semibold text-slate-950 shadow-sm transition-colors hover:bg-sky-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 disabled:cursor-not-allowed disabled:border-slate-700 disabled:bg-slate-800 disabled:text-slate-400 disabled:opacity-50"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-zinc-950 bg-zinc-950 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.1em] text-white shadow-sm transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:border-zinc-200 disabled:bg-zinc-100 disabled:text-zinc-400"
       >
-        <Play className="h-4 w-4 fill-current" aria-hidden="true" />
         <span>{isEvaluating ? "Evaluating Case…" : "Evaluate Case"}</span>
+        <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </button>
     </div>
   );

@@ -23,25 +23,25 @@ const DECISION_STYLES: Record<
   approve: {
     label: "APPROVE",
     container:
-      "border-emerald-500/30 bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-500/20",
+      "border-emerald-300 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200/80",
     icon: CheckCircle2,
   },
   reject: {
     label: "REJECT",
     container:
-      "border-rose-500/30 bg-rose-500/10 text-rose-300 ring-1 ring-rose-500/20",
+      "border-rose-300 bg-rose-50 text-rose-800 ring-1 ring-rose-200/80",
     icon: XCircle,
   },
   request_info: {
     label: "REQUEST INFO",
     container:
-      "border-amber-500/30 bg-amber-500/10 text-amber-300 ring-1 ring-amber-500/20",
+      "border-amber-300 bg-amber-50 text-amber-900 ring-1 ring-amber-200/80",
     icon: HelpCircle,
   },
   escalate: {
     label: "ESCALATE",
     container:
-      "border-indigo-500/30 bg-indigo-500/10 text-indigo-300 ring-1 ring-indigo-500/20",
+      "border-indigo-300 bg-indigo-50 text-indigo-800 ring-1 ring-indigo-200/80",
     icon: AlertTriangle,
   },
 };
@@ -56,10 +56,10 @@ export function DecisionBadge({
 
   const sizeClasses =
     size === "lg"
-      ? "gap-2.5 rounded-xl border px-4 py-2 text-sm font-semibold tracking-wider"
-      : "gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold tracking-wider";
+      ? "gap-2.5 rounded-full border px-5 py-2 text-sm font-semibold tracking-wider"
+      : "gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-wider";
 
-  const iconClasses = size === "lg" ? "h-5 w-5" : "h-3.5 w-3.5";
+  const iconClasses = size === "lg" ? "h-4.5 w-4.5" : "h-3.5 w-3.5";
 
   return (
     <span

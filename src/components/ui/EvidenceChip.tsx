@@ -20,12 +20,12 @@ export function EvidenceChip({
   const Icon = inferredKind === "policy" ? FileCheck2 : Database;
 
   const toneClasses = isHighlighted
-    ? "border-sky-400 bg-sky-500/25 text-sky-100 ring-2 ring-sky-400/50"
+    ? "border-zinc-950 bg-zinc-950 text-white ring-2 ring-fuchsia-300/80"
     : inferredKind === "policy"
-      ? "border-sky-500/30 bg-sky-500/10 text-sky-200 hover:border-sky-400/60 hover:bg-sky-500/20"
-      : "border-emerald-500/25 bg-emerald-500/10 text-emerald-200 hover:border-emerald-400/60 hover:bg-emerald-500/20";
+      ? "border-indigo-200 bg-indigo-50/80 text-indigo-900 hover:border-indigo-400 hover:bg-indigo-100/70"
+      : "border-emerald-200 bg-emerald-50/80 text-emerald-900 hover:border-emerald-400 hover:bg-emerald-100/70";
 
-  const sharedClasses = `inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs font-medium tracking-tight transition-colors ${toneClasses} ${className}`;
+  const sharedClasses = `inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs font-medium tracking-tight transition-colors ${toneClasses} ${className}`;
 
   if (onClick) {
     return (
@@ -35,7 +35,7 @@ export function EvidenceChip({
         aria-pressed={isHighlighted}
         aria-label={`Highlight verified evidence ${id} in left input panel`}
         title={`Click to locate and highlight ${id} in Case Input`}
-        className={`${sharedClasses} cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400`}
+        className={`${sharedClasses} cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900`}
       >
         <Icon className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
         <span>{id}</span>
@@ -44,10 +44,7 @@ export function EvidenceChip({
   }
 
   return (
-    <span
-      aria-label={`Verified evidence ${id}`}
-      className={sharedClasses}
-    >
+    <span aria-label={`Verified evidence ${id}`} className={sharedClasses}>
       <Icon className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
       <span>{id}</span>
     </span>

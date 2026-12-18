@@ -23,18 +23,18 @@ export function WorkbenchJsonViewer({
   if (!decision) {
     return (
       <div
-        className={`flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-800 bg-slate-950/60 px-6 py-12 text-center ${className}`}
+        className={`flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-zinc-50/70 px-6 py-12 text-center ${className}`}
       >
         <FileJson2
-          className="mb-3 h-7 w-7 text-slate-500"
+          className="mb-3 h-7 w-7 text-zinc-400"
           aria-hidden="true"
         />
-        <p className="text-xs font-semibold text-slate-200">
+        <p className="text-xs font-semibold text-zinc-900">
           {hasError
             ? "No Valid API Response to Display"
             : "No Decision JSON Available"}
         </p>
-        <p className="mt-1 max-w-sm text-xs text-slate-400">
+        <p className="mt-1 max-w-sm text-xs text-zinc-500">
           {hasError
             ? "The last evaluation request failed. CalibraShield never substitutes sample output on error."
             : "Run Evaluate Case to inspect the validated EvaluateOutput JSON returned by /api/evaluate."}

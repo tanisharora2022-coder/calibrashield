@@ -20,28 +20,28 @@ const TONE_CLASSES: Record<
   { container: string; dot: string }
 > = {
   neutral: {
-    container: "border-slate-700/80 bg-slate-900/90 text-slate-300",
-    dot: "bg-slate-400",
+    container: "border-zinc-200 bg-zinc-100/80 text-zinc-700",
+    dot: "bg-zinc-400",
   },
   emerald: {
-    container: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
-    dot: "bg-emerald-400",
+    container: "border-emerald-200 bg-emerald-50 text-emerald-800",
+    dot: "bg-emerald-500",
   },
   rose: {
-    container: "border-rose-500/30 bg-rose-500/10 text-rose-300",
-    dot: "bg-rose-400",
+    container: "border-rose-200 bg-rose-50 text-rose-800",
+    dot: "bg-rose-500",
   },
   amber: {
-    container: "border-amber-500/30 bg-amber-500/10 text-amber-300",
-    dot: "bg-amber-400",
+    container: "border-amber-200 bg-amber-50 text-amber-900",
+    dot: "bg-amber-500",
   },
   indigo: {
-    container: "border-indigo-500/30 bg-indigo-500/10 text-indigo-300",
-    dot: "bg-indigo-400",
+    container: "border-indigo-200 bg-indigo-50 text-indigo-800",
+    dot: "bg-indigo-500",
   },
   sky: {
-    container: "border-sky-500/30 bg-sky-500/10 text-sky-300",
-    dot: "bg-sky-400",
+    container: "border-zinc-300 bg-white text-zinc-800",
+    dot: "bg-fuchsia-500",
   },
 };
 
@@ -58,7 +58,7 @@ export function StatusPill({
   return (
     <span
       aria-label={ariaLabel ?? label}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${style.container} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${style.container} ${className}`}
     >
       {dot && (
         <span

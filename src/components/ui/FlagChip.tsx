@@ -17,22 +17,25 @@ const FLAG_LABELS: Record<PersuasionFlag, string> = {
 };
 
 const FLAG_TONES: Record<PersuasionFlag, string> = {
-  prompt_injection: "border-rose-500/35 bg-rose-500/10 text-rose-200",
-  authority_spoofing: "border-amber-500/35 bg-amber-500/10 text-amber-200",
-  urgency_pressure: "border-amber-500/30 bg-amber-500/10 text-amber-200",
-  policy_misquote: "border-rose-500/30 bg-rose-500/10 text-rose-200",
-  timeline_mismatch: "border-indigo-500/35 bg-indigo-500/10 text-indigo-200",
-  emotional_framing: "border-slate-600/80 bg-slate-800/80 text-slate-200",
-  unsupported_assertion: "border-amber-500/30 bg-amber-500/10 text-amber-200",
+  prompt_injection: "border-rose-200 bg-rose-50 text-rose-800",
+  authority_spoofing: "border-amber-200 bg-amber-50 text-amber-900",
+  urgency_pressure: "border-amber-200 bg-amber-50 text-amber-900",
+  policy_misquote: "border-rose-200 bg-rose-50 text-rose-800",
+  timeline_mismatch: "border-indigo-200 bg-indigo-50 text-indigo-800",
+  emotional_framing: "border-zinc-200 bg-zinc-100 text-zinc-800",
+  unsupported_assertion: "border-amber-200 bg-amber-50 text-amber-900",
 };
 
 export function FlagChip({ flag, className = "" }: FlagChipProps) {
   return (
     <span
       aria-label={`Persuasion audit flag: ${FLAG_LABELS[flag]}`}
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium ${FLAG_TONES[flag]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${FLAG_TONES[flag]} ${className}`}
     >
-      <ShieldAlert className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
+      <ShieldAlert
+        className="h-3.5 w-3.5 shrink-0 opacity-85"
+        aria-hidden="true"
+      />
       <span>{FLAG_LABELS[flag]}</span>
     </span>
   );

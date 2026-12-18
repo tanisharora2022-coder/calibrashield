@@ -1,14 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #020617;
-  --bg-surface: #0f172a;
-  --bg-elevated: #1e293b;
-  --border-subtle: #1e293b;
-  --border-strong: #334155;
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --accent-shield: #38bdf8;
+  --bg-canvas: #ffffff;
+  --bg-surface: #fafafa;
+  --bg-elevated: #ffffff;
+  --border-subtle: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
 }
 
 @layer base {
@@ -33,6 +32,28 @@
     font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo,
       Monaco, Consolas, monospace;
   }
+}
+
+.font-editorial {
+  font-family: var(--font-instrument-serif), Georgia, Cambria, "Times New Roman",
+    serif;
+}
+
+/* Signature soft peach / rose / lavender ambient ribbon inspired by the editorial layout */
+.editorial-glow-ribbon {
+  background:
+    radial-gradient(60% 85% at 18% 52%, rgba(251, 146, 60, 0.34) 0%, rgba(251, 146, 60, 0) 70%),
+    radial-gradient(55% 80% at 52% 48%, rgba(236, 72, 153, 0.34) 0%, rgba(236, 72, 153, 0) 72%),
+    radial-gradient(58% 85% at 84% 46%, rgba(250, 204, 21, 0.28) 0%, rgba(250, 204, 21, 0) 72%),
+    radial-gradient(65% 75% at 68% 68%, rgba(168, 85, 247, 0.24) 0%, rgba(168, 85, 247, 0) 74%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.35) 50%, #ffffff 100%);
+}
+
+.editorial-glow-footer {
+  background:
+    radial-gradient(55% 90% at 22% 90%, rgba(232, 121, 249, 0.32) 0%, rgba(232, 121, 249, 0) 70%),
+    radial-gradient(55% 90% at 78% 92%, rgba(253, 186, 116, 0.36) 0%, rgba(253, 186, 116, 0) 70%),
+    linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.4) 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

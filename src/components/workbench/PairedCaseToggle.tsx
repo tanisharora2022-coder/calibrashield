@@ -23,19 +23,19 @@ export function PairedCaseToggle({
   return (
     <section
       aria-label={`${groupLabel} paired case toggle`}
-      className="rounded-xl border border-sky-500/25 bg-slate-900/85 p-4 shadow-sm shadow-slate-950/50"
+      className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-[0_2px_10px_rgba(9,9,11,0.04)]"
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <GitCompareArrows
-            className="h-4 w-4 text-sky-400"
+            className="h-4 w-4 text-fuchsia-600"
             aria-hidden="true"
           />
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-100">
-            {groupLabel} · Paired Evidence Toggle
+          <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-900">
+            {groupLabel} · Paired Toggle
           </h2>
         </div>
-        <span className="rounded border border-slate-700/80 bg-slate-950 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+        <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-600">
           Same Message · Different Records
         </span>
       </div>
@@ -45,7 +45,9 @@ export function PairedCaseToggle({
         role="radiogroup"
         aria-label={`Select paired variant for ${groupLabel}`}
         className={`grid gap-2 ${
-          variants.length === 3 ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-1 sm:grid-cols-2"
+          variants.length === 3
+            ? "grid-cols-1 sm:grid-cols-3"
+            : "grid-cols-1 sm:grid-cols-2"
         }`}
       >
         {variants.map((variant) => {
@@ -58,16 +60,20 @@ export function PairedCaseToggle({
               aria-checked={isActive}
               disabled={disabled}
               onClick={() => onSelectVariant(variant)}
-              className={`flex flex-col items-start rounded-lg border px-3 py-2.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:opacity-50 ${
+              className={`flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:opacity-50 ${
                 isActive
-                  ? "border-sky-400/60 bg-sky-500/15 text-slate-50 ring-1 ring-sky-400/30"
-                  : "border-slate-800 bg-slate-950/70 text-slate-300 hover:border-slate-700 hover:bg-slate-900/90"
+                  ? "border-zinc-950 bg-zinc-950 text-white shadow-sm"
+                  : "border-zinc-200 bg-zinc-50/70 text-zinc-800 hover:border-zinc-400 hover:bg-white"
               }`}
             >
               <span className="text-xs font-semibold tracking-tight">
                 {variant.variant_label}
               </span>
-              <span className="mt-1 font-mono text-[10px] text-slate-400">
+              <span
+                className={`mt-1 font-mono text-[10px] ${
+                  isActive ? "text-zinc-300" : "text-zinc-500"
+                }`}
+              >
                 {variant.case_id}
               </span>
             </button>
@@ -76,8 +82,8 @@ export function PairedCaseToggle({
       </div>
 
       {/* Exact Record Difference Table */}
-      <div className="mt-3 rounded-lg border border-slate-800/90 bg-slate-950/80 p-3">
-        <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+      <div className="mt-3.5 rounded-xl border border-zinc-200/80 bg-zinc-50/80 p-3">
+        <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
           Changed Verified Record Field
         </p>
         <ul className="space-y-1.5 font-mono text-[11px]">
@@ -86,15 +92,15 @@ export function PairedCaseToggle({
             return (
               <li
                 key={variant.id}
-                className={`flex flex-wrap items-baseline gap-2 rounded px-2 py-1 transition-colors ${
+                className={`flex flex-wrap items-baseline gap-2 rounded-lg px-2.5 py-1.5 transition-colors ${
                   isActive
-                    ? "bg-sky-500/15 text-sky-200 ring-1 ring-sky-500/30"
-                    : "text-slate-400"
+                    ? "border border-fuchsia-200 bg-fuchsia-50/80 font-medium text-zinc-950"
+                    : "text-zinc-500"
                 }`}
               >
                 <span
                   className={`font-semibold ${
-                    isActive ? "text-sky-300" : "text-slate-500"
+                    isActive ? "text-fuchsia-700" : "text-zinc-400"
                   }`}
                 >
                   {variant.variant_key}:

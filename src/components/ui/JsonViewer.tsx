@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import { Check, Copy, AlertCircle } from "lucide-react";
+import { AlertCircle, Check, Copy } from "lucide-react";
 
 export interface JsonViewerProps {
   data: unknown;
@@ -27,24 +27,24 @@ function tokenizeJsonLine(line: string): HighlightedToken[] {
     if (index > lastIndex) {
       tokens.push({
         text: line.slice(lastIndex, index),
-        className: "text-slate-400",
+        className: "text-zinc-500",
       });
     }
 
     const value = match[0];
-    let tokenClass = "text-slate-200";
+    let tokenClass = "text-zinc-800";
     if (value.startsWith('"')) {
       if (value.endsWith(":")) {
-        tokenClass = "text-sky-300";
+        tokenClass = "text-indigo-700 font-medium";
       } else {
-        tokenClass = "text-emerald-300";
+        tokenClass = "text-emerald-700";
       }
     } else if (value === "true" || value === "false") {
-      tokenClass = "text-amber-300";
+      tokenClass = "text-amber-700 font-medium";
     } else if (value === "null") {
-      tokenClass = "text-rose-300";
+      tokenClass = "text-rose-700 font-medium";
     } else {
-      tokenClass = "text-indigo-300";
+      tokenClass = "text-fuchsia-700 font-medium";
     }
 
     tokens.push({ text: value, className: tokenClass });
@@ -54,7 +54,7 @@ function tokenizeJsonLine(line: string): HighlightedToken[] {
   if (lastIndex < line.length) {
     tokens.push({
       text: line.slice(lastIndex),
-      className: "text-slate-400",
+      className: "text-zinc-500",
     });
   }
 
@@ -104,12 +104,12 @@ export function JsonViewer({
     return (
       <div
         role="alert"
-        className={`flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-200 ${className}`}
+        className={`flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800 ${className}`}
       >
         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
         <div>
-          <p className="font-medium">Invalid JSON</p>
-          <p className="mt-0.5 text-rose-300/90">{formatted.error}</p>
+          <p className="font-semibold">Invalid JSON</p>
+          <p className="mt-0.5 text-rose-700">{formatted.error}</p>
         </div>
       </div>
     );
@@ -119,26 +119,29 @@ export function JsonViewer({
 
   return (
     <div
-      className={`overflow-hidden rounded-lg border border-slate-800 bg-slate-950 ${className}`}
+      className={`overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50/80 ${className}`}
     >
-      <div className="flex items-center justify-between border-b border-slate-800/90 bg-slate-900/70 px-3 py-2">
-        <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-slate-400">
+      <div className="flex items-center justify-between border-b border-zinc-200/80 bg-white px-3.5 py-2">
+        <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-zinc-500">
           {title}
         </span>
         <div className="flex items-center gap-2">
           {copyError && (
-            <span className="text-[11px] text-rose-300">{copyError}</span>
+            <span className="text-[11px] text-rose-600">{copyError}</span>
           )}
           <button
             type="button"
             onClick={handleCopy}
             aria-label={`Copy ${title} to clipboard`}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/80 bg-slate-900 px-2 py-1 text-[11px] font-medium text-slate-300 transition-colors hover:border-slate-600 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+            className="inline-flex items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 transition-colors hover:border-zinc-900 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
           >
             {copied ? (
               <>
-                <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
-                <span className="text-emerald-300">Copied</span>
+                <Check
+                  className="h-3 w-3 text-emerald-600"
+                  aria-hidden="true"
+                />
+                <span className="text-emerald-700">Copied</span>
               </>
             ) : (
               <>
@@ -151,7 +154,7 @@ export function JsonViewer({
       </div>
 
       <div
-        className={`overflow-auto p-3 font-mono text-xs leading-relaxed ${maxHeightClass}`}
+        className={`overflow-auto p-3.5 font-mono text-xs leading-relaxed ${maxHeightClass}`}
       >
         <pre className="m-0">
           <code>

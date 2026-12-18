@@ -16,18 +16,20 @@ export default async function PromptsPage() {
   const content = await loadPromptsMarkdown();
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800/90 bg-slate-950/90">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
+    <div className="min-h-screen bg-white text-zinc-950">
+      <header className="border-b border-zinc-200/80 bg-white/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck className="h-5 w-5 text-sky-400" aria-hidden="true" />
-            <span className="text-sm font-semibold text-slate-100">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-950 text-white">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span className="text-sm font-semibold text-zinc-950">
               CalibraShield · PROMPTS.md
             </span>
           </div>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-slate-700 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+            className="inline-flex items-center gap-1.5 rounded-full border border-zinc-300 bg-white px-3.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-900 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Back to Workbench</span>
@@ -35,9 +37,9 @@ export default async function PromptsPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-        <article className="rounded-xl border border-slate-800/90 bg-slate-900/70 p-6">
-          <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed text-slate-200">
+      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+        <article className="rounded-2xl border border-zinc-200 bg-zinc-50/70 p-6 shadow-[0_1px_2px_rgba(9,9,11,0.03)]">
+          <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed text-zinc-800">
             {content}
           </pre>
         </article>
