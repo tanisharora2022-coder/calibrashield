@@ -60,10 +60,10 @@ export function PairedCaseToggle({
               aria-checked={isActive}
               disabled={disabled}
               onClick={() => onSelectVariant(variant)}
-              className={`flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:opacity-50 ${
+              className={`flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700 disabled:opacity-50 ${
                 isActive
-                  ? "border-zinc-950 bg-zinc-950 text-white shadow-sm"
-                  : "border-zinc-200 bg-zinc-50/70 text-zinc-800 hover:border-zinc-400 hover:bg-white"
+                  ? "aura-cta border-transparent text-white shadow-[0_4px_14px_rgba(192,38,211,0.28)]"
+                  : "border-purple-200/80 bg-zinc-50/70 text-zinc-800 hover:border-purple-400 hover:bg-white"
               }`}
             >
               <span className="text-xs font-semibold tracking-tight">

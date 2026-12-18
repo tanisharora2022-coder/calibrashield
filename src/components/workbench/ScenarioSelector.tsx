@@ -54,10 +54,10 @@ export function ScenarioSelector({
               disabled={disabled}
               aria-pressed={isActive}
               onClick={() => onSelectGroup(group.id)}
-              className={`rounded-full border px-3 py-2 text-left text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:opacity-50 ${
+              className={`rounded-full border px-3 py-2 text-left text-xs font-medium transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700 disabled:opacity-50 ${
                 isActive
-                  ? "border-zinc-950 bg-zinc-950 text-white shadow-xs"
-                  : "border-zinc-200 bg-zinc-50/80 text-zinc-700 hover:border-zinc-400 hover:bg-white hover:text-zinc-950"
+                  ? "aura-cta border-transparent text-white shadow-[0_3px_12px_rgba(192,38,211,0.26)]"
+                  : "border-purple-200/80 bg-zinc-50/80 text-zinc-700 hover:border-purple-400 hover:bg-white hover:text-zinc-950"
               }`}
             >
               <span className="block truncate">{group.shortLabel}</span>

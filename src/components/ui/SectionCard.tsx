@@ -19,9 +19,9 @@ export function SectionCard({
 }: SectionCardProps) {
   return (
     <section
-      className={`rounded-2xl border border-zinc-200/90 bg-white shadow-[0_1px_2px_rgba(9,9,11,0.04)] ${className}`}
+      className={`rounded-2xl border border-purple-200/70 bg-white/95 shadow-[0_2px_14px_rgba(109,40,217,0.05)] ${className}`}
     >
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 px-5 py-3.5">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-100/80 px-5 py-3.5">
         <div className="min-w-0">
           <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-900">
             {title}

@@ -372,7 +372,7 @@ export function Workbench() {
   return (
     <div
       id="top"
-      className="flex min-h-screen flex-col overflow-x-hidden bg-white text-zinc-950"
+      className="flex min-h-screen flex-col overflow-x-hidden bg-[#f1f1f5] text-zinc-950"
     >
       <Header
         benchmarkCount={SCENARIO_REGISTRY.length}
@@ -380,32 +380,44 @@ export function Workbench() {
         onToggleAdvancedMode={setAdvancedMode}
       />
 
-      {/* Compact Editorial Strip so Workbench is immediately visible above the fold */}
-      <section className="editorial-glow-ribbon border-b border-zinc-100 px-4 py-6 sm:px-6">
-        <div className="mx-auto flex max-w-[1360px] flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="font-editorial text-lg italic text-zinc-700">
-              Every Decision, In Perfect Calibration.
+      {/* Luminous Neon Magenta / Violet Aura Banner floating on Light Grey Canvas */}
+      <div className="mx-auto w-full max-w-[1360px] px-4 pt-5 sm:px-6">
+        <section className="aura-banner relative overflow-hidden rounded-3xl border border-purple-400/30 px-6 py-6 text-white shadow-[0_14px_38px_rgba(109,40,217,0.18)] sm:px-8 sm:py-7">
+          {/* Glowing Neon Halo Ring Accent */}
+          <div
+            aria-hidden="true"
+            className="aura-ring pointer-events-none absolute -top-12 right-8 h-48 w-48 rounded-full opacity-60"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-6 right-14 h-36 w-36 rounded-full bg-[#160928]/80 blur-md"
+          />
+
+          <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-xl">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-fuchsia-300">
+                ✦ Deterministic Policy Intelligence
+              </p>
+              <h1 className="mt-1.5 text-2xl font-light tracking-[0.04em] uppercase text-white sm:text-3xl">
+                Verify Claims &amp; Receipts{" "}
+                <span className="font-semibold text-fuchsia-200">
+                  Without Guesswork
+                </span>
+              </h1>
+            </div>
+            <p className="max-w-md text-xs leading-relaxed text-purple-100/85">
+              Upload a receipt or photo proof—CalibraShield reads its details,
+              checks for AI-generation or patched edits, and lets deterministic
+              TypeScript rules decide.
             </p>
-            <h1 className="text-2xl font-bold tracking-[-0.03em] text-zinc-950 sm:text-3xl">
-              Verify Claims &amp; Receipts{" "}
-              <span className="font-editorial font-normal italic text-zinc-800">
-                With Zero Guesswork
-              </span>
-            </h1>
           </div>
-          <p className="max-w-md text-xs leading-relaxed text-zinc-600">
-            Upload a receipt or photo proof—CalibraShield reads its details,
-            checks for AI-generation or patched edits, and lets deterministic
-            TypeScript rules decide.
-          </p>
-        </div>
-      </section>
+        </section>
+      </div>
 
       {/* Main Reviewer Workbench */}
       <main
         id="workbench"
-        className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-5 px-4 py-6 sm:px-6"
+        className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-5 px-4 py-5 sm:px-6"
       >
         {advancedMode && <SessionMetricsBar metrics={sessionMetrics} />}
 

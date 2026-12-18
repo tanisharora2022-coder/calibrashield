@@ -16,11 +16,11 @@ export default async function PromptsPage() {
   const content = await loadPromptsMarkdown();
 
   return (
-    <div className="min-h-screen bg-white text-zinc-950">
-      <header className="border-b border-zinc-200/80 bg-white/90 backdrop-blur-md">
+    <div className="min-h-screen bg-[#f1f1f5] text-zinc-950">
+      <header className="border-b border-purple-200/60 bg-[#f1f1f5]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-950 text-white">
+            <span className="aura-cta flex h-7 w-7 items-center justify-center rounded-full text-white">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             </span>
             <span className="text-sm font-semibold text-zinc-950">

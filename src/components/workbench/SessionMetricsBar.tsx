@@ -18,7 +18,7 @@ export function SessionMetricsBar({ metrics }: SessionMetricsBarProps) {
   return (
     <section
       aria-label="Session demonstration metrics"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-200/90 bg-white px-5 py-3 shadow-[0_1px_2px_rgba(9,9,11,0.03)]"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-purple-200/70 bg-white/95 px-5 py-3 shadow-[0_2px_12px_rgba(109,40,217,0.04)]"
     >
       <div className="flex items-center gap-2 text-xs text-zinc-600">
         <Activity className="h-3.5 w-3.5 text-fuchsia-600" aria-hidden="true" />

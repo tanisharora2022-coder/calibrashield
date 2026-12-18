@@ -85,13 +85,13 @@ export function Header({
           };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-purple-200/60 bg-[#f1f1f5]/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <a
           href="#top"
-          className="flex min-w-0 items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+          className="flex min-w-0 items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-950 text-white">
+          <span className="aura-cta flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white shadow-[0_0_16px_rgba(192,38,211,0.35)]">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           </span>
           <div className="min-w-0">

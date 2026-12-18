@@ -183,10 +183,10 @@ export function InputPanel({
                       aria-checked={isActive}
                       disabled={isEvaluating}
                       onClick={() => onSelectVariant(variant)}
-                      className={`rounded-xl border px-2.5 py-2 text-left text-xs font-medium transition-colors ${
+                      className={`rounded-xl border px-2.5 py-2 text-left text-xs font-medium transition-all ${
                         isActive
-                          ? "border-zinc-950 bg-zinc-950 text-white"
-                          : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400"
+                          ? "aura-cta border-transparent text-white shadow-[0_4px_14px_rgba(192,38,211,0.28)]"
+                          : "border-purple-200/80 bg-white text-zinc-700 hover:border-purple-400 hover:bg-purple-50/40"
                       }`}
                     >
                       <span className="block truncate">
@@ -322,7 +322,7 @@ export function InputPanel({
             </SectionCard>
 
             {/* Collapsible Policy & Records Drawer (clean in Simple mode, open in Advanced mode) */}
-            <section className="rounded-2xl border border-zinc-200/90 bg-white shadow-[0_1px_2px_rgba(9,9,11,0.04)]">
+            <section className="rounded-2xl border border-purple-200/70 bg-white/95 shadow-[0_2px_14px_rgba(109,40,217,0.05)]">
               <button
                 type="button"
                 onClick={() => setRecordsExpanded((prev) => !prev)}
@@ -465,7 +465,7 @@ export function InputPanel({
         onClick={onEvaluate}
         disabled={!canEvaluate}
         aria-label="Evaluate case against deterministic policy engine"
-        className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-zinc-950 bg-zinc-950 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.1em] text-white shadow-sm transition-colors hover:bg-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 disabled:cursor-not-allowed disabled:border-zinc-200 disabled:bg-zinc-100 disabled:text-zinc-400"
+        className="aura-cta inline-flex w-full items-center justify-center gap-2 rounded-full border border-transparent px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-[0_8px_22px_rgba(192,38,211,0.28)] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700 disabled:cursor-not-allowed disabled:border-zinc-200 disabled:bg-zinc-200 disabled:bg-none disabled:text-zinc-400 disabled:shadow-none"
       >
         <span>{isEvaluating ? "Evaluating Case…" : "Evaluate Case"}</span>
         <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #ffffff;
-  --bg-surface: #fafafa;
+  --bg-canvas: #f1f1f5;
+  --bg-surface: #ffffff;
   --bg-elevated: #ffffff;
-  --border-subtle: #e4e4e7;
-  --border-strong: #d4d4d8;
-  --text-primary: #09090b;
-  --text-secondary: #52525b;
+  --border-subtle: #e4dff0;
+  --border-strong: #c8b8e8;
+  --text-primary: #14111d;
+  --text-secondary: #58516b;
 }
 
 @layer base {
@@ -39,21 +39,34 @@
     serif;
 }
 
-/* Signature soft peach / rose / lavender ambient ribbon inspired by the editorial layout */
-.editorial-glow-ribbon {
-  background:
-    radial-gradient(60% 85% at 18% 52%, rgba(251, 146, 60, 0.34) 0%, rgba(251, 146, 60, 0) 70%),
-    radial-gradient(55% 80% at 52% 48%, rgba(236, 72, 153, 0.34) 0%, rgba(236, 72, 153, 0) 72%),
-    radial-gradient(58% 85% at 84% 46%, rgba(250, 204, 21, 0.28) 0%, rgba(250, 204, 21, 0) 72%),
-    radial-gradient(65% 75% at 68% 68%, rgba(168, 85, 247, 0.24) 0%, rgba(168, 85, 247, 0) 74%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.35) 50%, #ffffff 100%);
+/* Neon magenta / electric violet / royal indigo luminous aura inspired by reference */
+.aura-banner {
+  background-color: #160928;
+  background-image:
+    radial-gradient(42% 130% at 82% 50%, rgba(236, 72, 153, 0.72) 0%, rgba(168, 85, 247, 0.42) 34%, rgba(22, 9, 40, 0) 70%),
+    radial-gradient(36% 120% at 62% 18%, rgba(99, 102, 241, 0.55) 0%, rgba(99, 102, 241, 0) 68%),
+    radial-gradient(48% 120% at 14% 88%, rgba(192, 38, 211, 0.48) 0%, rgba(124, 58, 237, 0.22) 45%, rgba(22, 9, 40, 0) 72%),
+    linear-gradient(125deg, #1b0b33 0%, #2b0f4e 48%, #160928 100%);
 }
 
-.editorial-glow-footer {
-  background:
-    radial-gradient(55% 90% at 22% 90%, rgba(232, 121, 249, 0.32) 0%, rgba(232, 121, 249, 0) 70%),
-    radial-gradient(55% 90% at 78% 92%, rgba(253, 186, 116, 0.36) 0%, rgba(253, 186, 116, 0) 70%),
-    linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.4) 100%);
+/* Glowing neon halo ring accent inside the aura banner */
+.aura-ring {
+  background: conic-gradient(
+    from 210deg at 50% 50%,
+    rgba(236, 72, 153, 0.92) 0deg,
+    rgba(99, 102, 241, 0.85) 120deg,
+    rgba(192, 38, 211, 0.92) 240deg,
+    rgba(236, 72, 153, 0.92) 360deg
+  );
+  filter: blur(18px);
+}
+
+.aura-cta {
+  background-image: linear-gradient(105deg, #6d28d9 0%, #c026d3 55%, #ec4899 100%);
+}
+
+.aura-cta:hover:not(:disabled) {
+  background-image: linear-gradient(105deg, #5b21b6 0%, #a21caf 55%, #db2777 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

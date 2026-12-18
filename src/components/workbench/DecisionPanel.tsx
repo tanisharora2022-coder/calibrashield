@@ -350,7 +350,7 @@ export function DecisionPanel({
           </SectionCard>
 
           {/* 5. Collapsible Audit Details & Raw JSON (clean in Simple mode, open in Advanced mode) */}
-          <section className="rounded-2xl border border-zinc-200/90 bg-white shadow-[0_1px_2px_rgba(9,9,11,0.04)]">
+          <section className="rounded-2xl border border-purple-200/70 bg-white/95 shadow-[0_2px_14px_rgba(109,40,217,0.05)]">
             <button
               type="button"
               onClick={() => setAuditExpanded((prev) => !prev)}
