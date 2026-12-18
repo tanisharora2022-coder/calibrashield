@@ -56,7 +56,7 @@ function normalizeStringValue(value: FactValue | undefined): string | null {
 }
 
 function normalizeNumericValue(value: FactValue | undefined): number | null {
-  if (typeof value === "number" && Number.isFinite(value)) {
+  if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
     return value;
   }
   return null;

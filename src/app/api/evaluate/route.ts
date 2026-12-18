@@ -23,20 +23,34 @@ export async function POST(request: Request) {
   const headers: Record<string, string> = { ...SECURITY_HEADERS };
   if (result.status === 200 && result.scrubbed_message) {
     headers["X-CalibraShield-Scrubbed"] = encodeURIComponent(
-      result.scrubbed_message.slice(0, 3_000)
+      result.scrubbed_message.slice(0, 2_500)
     );
   }
   if (result.status === 200 && result.proof_analysis) {
+    const compactProof = {
+      ...result.proof_analysis,
+      extracted_summary: result.proof_analysis.extracted_summary.slice(0, 500),
+      forensic_signals: result.proof_analysis.forensic_signals
+        .slice(0, 5)
+        .map((s) => s.slice(0, 160)),
+    };
     headers["X-CalibraShield-Proof-Analysis"] = encodeURIComponent(
-      JSON.stringify(result.proof_analysis).slice(0, 4_000)
+      JSON.stringify(compactProof)
     );
   }
   if (result.status === 200 && result.decision_trace) {
+    const compactTrace = {
+      ...result.decision_trace,
+      recommended_next_action:
+        result.decision_trace.recommended_next_action.slice(0, 240),
+      rule_checks: result.decision_trace.rule_checks.slice(0, 8).map((rc) => ({
+        ...rc,
+        detail: rc.detail.slice(0, 200),
+      })),
+      stage_timings_ms: result.stage_timings_ms,
+    };
     headers["X-CalibraShield-Trace"] = encodeURIComponent(
-      JSON.stringify({
-        ...result.decision_trace,
-        stage_timings_ms: result.stage_timings_ms,
-      }).slice(0, 4_000)
+      JSON.stringify(compactTrace)
     );
   }
 
