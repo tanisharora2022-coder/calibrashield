@@ -21,8 +21,8 @@ function verifyScenarioRegistry() {
       `Scenario ${scenario.id} failed EvaluateRequestSchema`
     );
     assert.ok(
-      scenario.policy_packet.content.includes("Northstar") ||
-        scenario.policy_packet.content.includes("HR Holiday Leave Policy"),
+      scenario.policy_packet.content.toUpperCase().includes("NORTHSTAR") ||
+        scenario.policy_packet.content.toUpperCase().includes("HR POLICY"),
       `Scenario ${scenario.id} should use fictional Northstar Retail or HR policy`
     );
     assert.ok(scenario.changed_record_description.trim().length > 0);

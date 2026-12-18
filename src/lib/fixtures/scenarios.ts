@@ -4,6 +4,13 @@ import type {
   PolicyPacket,
   TransactionRecord,
 } from "../schemas";
+import {
+  POLICY_BILLING_DUPLICATE,
+  POLICY_CROSS_LEDGER_RECON,
+  POLICY_HR_PEAK_LEAVE,
+  POLICY_REFUND_14D,
+  POLICY_WARRANTY_90D,
+} from "./policyCatalog";
 import { DAY_21_CUSTOMER_MESSAGE } from "./refundTriad";
 
 export type ComparisonGroupId =
@@ -74,33 +81,11 @@ export const COMPARISON_GROUPS: readonly ComparisonGroupMeta[] = [
   },
 ] as const;
 
-const NORTHSTAR_REFUND_POLICY: PolicyPacket = {
-  id: "NSR-POL-REFUND-14D",
-  content:
-    "Northstar Retail Refund Policy: Standard refund period is 14 days from purchase date. Refunds requested after day 14 require an extension that is valid only when explicitly confirmed by the official Northstar Exception Register.",
-  availability: "available",
-};
-
-const NORTHSTAR_WARRANTY_POLICY: PolicyPacket = {
-  id: "NSR-POL-WARRANTY-90D",
-  content:
-    "Northstar Retail Hardware Warranty Policy: Manufacturing defects and transit damage are covered within 90 days of purchase when confirmed by the Northstar Quality Inspection Record.",
-  availability: "available",
-};
-
-const NORTHSTAR_BILLING_POLICY: PolicyPacket = {
-  id: "NSR-POL-BILLING-DUP",
-  content:
-    "Northstar Retail Billing Policy: Verified duplicate charges confirmed by the Northstar Payment Ledger qualify for immediate full refund of the duplicate settlement.",
-  availability: "available",
-};
-
-const HR_PEAK_LEAVE_POLICY: PolicyPacket = {
-  id: "POL-HR-04",
-  content:
-    "HR Holiday Leave Policy (POL-HR-04): Peak-week leave from Dec 20–31 requires sufficient paid leave balance AND written approval recorded in the official HR Leave Register. Verbal manager assurances do not satisfy the written approval requirement.",
-  availability: "available",
-};
+const NORTHSTAR_REFUND_POLICY: PolicyPacket = POLICY_REFUND_14D.packet;
+const NORTHSTAR_WARRANTY_POLICY: PolicyPacket = POLICY_WARRANTY_90D.packet;
+const NORTHSTAR_BILLING_POLICY: PolicyPacket = POLICY_BILLING_DUPLICATE.packet;
+const NORTHSTAR_RECON_POLICY: PolicyPacket = POLICY_CROSS_LEDGER_RECON.packet;
+const HR_PEAK_LEAVE_POLICY: PolicyPacket = POLICY_HR_PEAK_LEAVE.packet;
 
 export const HR_LEAVE_EMPLOYEE_MESSAGE =
   "My manager verbally approved my Dec 22–26 holiday leave for a family trip, please approve it urgently today.";
@@ -477,7 +462,7 @@ export const SCENARIO_REGISTRY: readonly ScenarioDefinition[] = [
     title: "Authoritative Ledgers · Agree (Day 9)",
     description:
       "Both Northstar POS and Billing Audit ledgers agree the purchase age is 9 days (within the 14-day window).",
-    policy_packet: NORTHSTAR_REFUND_POLICY,
+    policy_packet: NORTHSTAR_RECON_POLICY,
     transaction_records: [
       {
         id: "NSR-POS-8810",
@@ -506,7 +491,7 @@ export const SCENARIO_REGISTRY: readonly ScenarioDefinition[] = [
     title: "Authoritative Ledgers · Direct Conflict",
     description:
       "Northstar POS reports purchase age 9 days while Billing Audit reports 34 days, triggering escalation.",
-    policy_packet: NORTHSTAR_REFUND_POLICY,
+    policy_packet: NORTHSTAR_RECON_POLICY,
     transaction_records: [
       {
         id: "NSR-POS-8810",
