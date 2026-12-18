@@ -1,39 +1,66 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   DecisionPanel,
   type EvaluationErrorState,
 } from "@/components/workbench/DecisionPanel";
 import { Header } from "@/components/workbench/Header";
 import { InputPanel } from "@/components/workbench/InputPanel";
-import type { PipelineStepIndex } from "@/components/workbench/ProcessingSteps";
-import { WORKBENCH_SCENARIOS } from "@/lib/fixtures/scenarios";
+import type { ProcessingStageStates } from "@/components/workbench/ProcessingSteps";
 import {
-  EvaluateOutputSchema,
+  SessionMetricsBar,
+  type SessionMetrics,
+} from "@/components/workbench/SessionMetricsBar";
+import { evaluateCaseApi } from "@/lib/api/evaluate";
+import {
+  COMPARISON_GROUPS,
+  getScenariosByGroup,
+  SCENARIO_REGISTRY,
+  toEvaluateRequest,
+  type ComparisonGroupId,
+  type ScenarioDefinition,
+} from "@/lib/fixtures/scenarios";
+import {
   EvaluateRequestSchema,
   type EvaluateOutput,
   type EvaluateRequest,
 } from "@/lib/schemas";
 
-const CLIENT_REQUEST_TIMEOUT_MS = 25_000;
+const IDLE_STAGES: ProcessingStageStates = {
+  inputValidation: "pending",
+  extraction: "pending",
+  policyEvaluation: "pending",
+  schemaVerification: "pending",
+};
+
+const INITIAL_METRICS: SessionMetrics = {
+  total: 0,
+  approve: 0,
+  reject: 0,
+  request_info: 0,
+  escalate: 0,
+};
 
 export function Workbench() {
-  const initialScenario = WORKBENCH_SCENARIOS[0];
+  const initialGroupId: ComparisonGroupId = "refund_triad";
+  const initialScenario = getScenariosByGroup(initialGroupId)[0];
 
-  const [selectedScenarioId, setSelectedScenarioId] = useState<string>(
-    initialScenario.id
+  const [activeGroupId, setActiveGroupId] = useState<ComparisonGroupId | null>(
+    initialGroupId
   );
+  const [activeScenario, setActiveScenario] =
+    useState<ScenarioDefinition | null>(initialScenario);
   const [activeRequest, setActiveRequest] = useState<EvaluateRequest | null>(
-    initialScenario.request
+    () => toEvaluateRequest(initialScenario)
   );
   const [rawJsonText, setRawJsonText] = useState<string>(() =>
-    JSON.stringify(initialScenario.request, null, 2)
+    JSON.stringify(toEvaluateRequest(initialScenario), null, 2)
   );
   const [rawJsonError, setRawJsonError] = useState<string | null>(null);
 
   const [isEvaluating, setIsEvaluating] = useState(false);
-  const [currentStep, setCurrentStep] = useState<PipelineStepIndex>(0);
+  const [stages, setStages] = useState<ProcessingStageStates>(IDLE_STAGES);
   const [error, setError] = useState<EvaluationErrorState | null>(null);
   const [decision, setDecision] = useState<EvaluateOutput | null>(null);
   const [evaluatedRawMessage, setEvaluatedRawMessage] = useState<string | null>(
@@ -41,42 +68,73 @@ export function Workbench() {
   );
   const [scrubbedMessage, setScrubbedMessage] = useState<string | null>(null);
 
-  const abortRef = useRef<AbortController | null>(null);
-  const stepTimersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+  const [highlightedEvidenceIds, setHighlightedEvidenceIds] = useState<
+    string[]
+  >([]);
+  const [lastHighlightedId, setLastHighlightedId] = useState<string | null>(
+    null
+  );
+  const [highlightPulseKey, setHighlightPulseKey] = useState(0);
+  const [missingEvidenceNotice, setMissingEvidenceNotice] = useState<
+    string | null
+  >(null);
 
-  const clearStepTimers = useCallback(() => {
-    for (const timer of stepTimersRef.current) {
-      clearTimeout(timer);
-    }
-    stepTimersRef.current = [];
-  }, []);
+  const [sessionMetrics, setSessionMetrics] =
+    useState<SessionMetrics>(INITIAL_METRICS);
+
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     return () => {
-      clearStepTimers();
       abortRef.current?.abort();
     };
-  }, [clearStepTimers]);
+  }, []);
 
-  const handleSelectScenario = (scenarioId: string) => {
-    setSelectedScenarioId(scenarioId);
+  const resetDecisionAndHighlights = () => {
     setError(null);
     setDecision(null);
     setScrubbedMessage(null);
     setEvaluatedRawMessage(null);
-    setRawJsonError(null);
+    setStages(IDLE_STAGES);
+    setHighlightedEvidenceIds([]);
+    setLastHighlightedId(null);
+    setMissingEvidenceNotice(null);
+  };
 
-    if (!scenarioId) {
+  const handleSelectGroup = (groupId: ComparisonGroupId | null) => {
+    abortRef.current?.abort();
+    setIsEvaluating(false);
+    resetDecisionAndHighlights();
+    setRawJsonError(null);
+    setActiveGroupId(groupId);
+
+    if (groupId === null) {
+      setActiveScenario(null);
       setActiveRequest(null);
       setRawJsonText("");
       return;
     }
 
-    const found = WORKBENCH_SCENARIOS.find((s) => s.id === scenarioId);
-    if (found) {
-      setActiveRequest(found.request);
-      setRawJsonText(JSON.stringify(found.request, null, 2));
+    const firstVariant = getScenariosByGroup(groupId)[0];
+    if (firstVariant) {
+      const nextRequest = toEvaluateRequest(firstVariant);
+      setActiveScenario(firstVariant);
+      setActiveRequest(nextRequest);
+      setRawJsonText(JSON.stringify(nextRequest, null, 2));
     }
+  };
+
+  const handleSelectVariant = (variant: ScenarioDefinition) => {
+    abortRef.current?.abort();
+    setIsEvaluating(false);
+    resetDecisionAndHighlights();
+    setRawJsonError(null);
+
+    const nextRequest = toEvaluateRequest(variant);
+    setActiveGroupId(variant.comparison_group);
+    setActiveScenario(variant);
+    setActiveRequest(nextRequest);
+    setRawJsonText(JSON.stringify(nextRequest, null, 2));
   };
 
   const handleCustomerMessageChange = (nextMessage: string) => {
@@ -97,182 +155,211 @@ export function Workbench() {
     if (nextRawJson.trim().length === 0) {
       setActiveRequest(null);
       setRawJsonError(null);
-      setSelectedScenarioId("");
       return;
     }
 
+    let parsed: unknown;
     try {
-      const parsed: unknown = JSON.parse(nextRawJson);
-      const validated = EvaluateRequestSchema.safeParse(parsed);
-      if (!validated.success) {
-        const firstIssue = validated.error.issues[0];
-        setRawJsonError(
-          `${firstIssue.path.join(".") || "payload"}: ${firstIssue.message}`
-        );
-        return;
-      }
-      setRawJsonError(null);
-      setActiveRequest(validated.data);
+      parsed = JSON.parse(nextRawJson);
     } catch (err) {
       setRawJsonError(
         err instanceof Error ? err.message : "Malformed JSON syntax."
       );
+      return;
     }
+
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      setRawJsonError("Payload must be a JSON object.");
+      return;
+    }
+
+    setRawJsonError(null);
+    setActiveRequest(parsed as EvaluateRequest);
+  };
+
+  const handleRestoreFixture = () => {
+    if (!activeScenario) return;
+    const restored = toEvaluateRequest(activeScenario);
+    setActiveRequest(restored);
+    setRawJsonText(JSON.stringify(restored, null, 2));
+    setRawJsonError(null);
+    setError(null);
+  };
+
+  const handleEvidenceChipClick = (evidenceId: string) => {
+    if (!activeRequest) {
+      setMissingEvidenceNotice(
+        `Evidence ID "${evidenceId}" could not be located because no case is active.`
+      );
+      return;
+    }
+
+    const availableIds = new Set([
+      activeRequest.policy_packet.id,
+      ...activeRequest.transaction_records.map((r) => r.id),
+    ]);
+
+    if (!availableIds.has(evidenceId)) {
+      setMissingEvidenceNotice(
+        `Evidence ID "${evidenceId}" could not be located in the current input panel.`
+      );
+      return;
+    }
+
+    setMissingEvidenceNotice(null);
+    setHighlightedEvidenceIds((prev) =>
+      prev.includes(evidenceId) ? prev : [...prev, evidenceId]
+    );
+    setLastHighlightedId(evidenceId);
+    setHighlightPulseKey((prev) => prev + 1);
   };
 
   const handleEvaluate = async () => {
     if (!activeRequest || rawJsonError) {
+      setStages({
+        inputValidation: "failed",
+        extraction: "pending",
+        policyEvaluation: "pending",
+        schemaVerification: "pending",
+      });
       setError({
         title: "Invalid Input Payload",
         message:
           rawJsonError ?? "Select a scenario or provide a valid JSON payload.",
-        failedStep: 0,
       });
       return;
     }
 
-    // Step 0: Client-side schema check before dispatch
+    // Stage 1: Honest client-side schema check before dispatching to server
     const precheck = EvaluateRequestSchema.safeParse(activeRequest);
     if (!precheck.success) {
+      setStages({
+        inputValidation: "failed",
+        extraction: "pending",
+        policyEvaluation: "pending",
+        schemaVerification: "pending",
+      });
       setError({
         title: "Input Validation Failed",
-        message: "The case payload failed strict request schema validation.",
+        message: "The case payload failed strict EvaluateRequestSchema validation.",
         details: precheck.error.issues.map((issue) => ({
           path: issue.path.join(".") || "(root)",
           message: issue.message,
         })),
-        failedStep: 0,
       });
       return;
     }
 
-    clearStepTimers();
     abortRef.current?.abort();
-
     const controller = new AbortController();
     abortRef.current = controller;
-    const timeoutId = setTimeout(
-      () => controller.abort(),
-      CLIENT_REQUEST_TIMEOUT_MS
-    );
 
     setIsEvaluating(true);
     setError(null);
     setDecision(null);
     setScrubbedMessage(null);
+    setHighlightedEvidenceIds([]);
+    setLastHighlightedId(null);
+    setMissingEvidenceNotice(null);
     setEvaluatedRawMessage(precheck.data.customer_message);
-    setCurrentStep(0);
 
-    // Advance UI indicator honestly through in-flight phases without ever marking complete early
-    stepTimersRef.current.push(setTimeout(() => setCurrentStep(1), 220));
-    stepTimersRef.current.push(setTimeout(() => setCurrentStep(2), 1_400));
+    // Only mark stage 1 completed (actually verified locally); stages 2-4 remain honest until API returns
+    setStages({
+      inputValidation: "completed",
+      extraction: "active",
+      policyEvaluation: "pending",
+      schemaVerification: "pending",
+    });
 
-    try {
-      const response = await fetch("/api/evaluate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(precheck.data),
-        signal: controller.signal,
-      });
+    const result = await evaluateCaseApi(precheck.data, {
+      signal: controller.signal,
+    });
 
-      clearStepTimers();
-      setCurrentStep(3);
-
-      let jsonBody: unknown;
-      try {
-        jsonBody = await response.json();
-      } catch {
-        setError({
-          title: "Invalid Server Response",
-          message: `The server returned HTTP ${response.status} with non-JSON content.`,
-          failedStep: 3,
-        });
-        return;
-      }
-
-      if (!response.ok) {
-        const errPayload = jsonBody as {
-          error?: string;
-          details?: Array<{ path: string; message: string }>;
-        };
-        setError({
-          title:
-            response.status === 400
-              ? "Request Validation Rejected (HTTP 400)"
-              : `Evaluation API Error (HTTP ${response.status})`,
-          message:
-            errPayload.error ??
-            "The evaluation endpoint could not process this request.",
-          details: errPayload.details,
-          failedStep: response.status === 400 ? 0 : 2,
-        });
-        return;
-      }
-
-      const validatedOutput = EvaluateOutputSchema.safeParse(jsonBody);
-      if (!validatedOutput.success) {
-        setError({
-          title: "Output Contract Validation Failed",
-          message:
-            "The API response did not match the strict EvaluateOutputSchema contract.",
-          details: validatedOutput.error.issues.map((issue) => ({
-            path: issue.path.join(".") || "(root)",
-            message: issue.message,
-          })),
-          failedStep: 3,
-        });
-        return;
-      }
-
-      const rawHeader = response.headers.get("X-CalibraShield-Scrubbed");
-      let decodedScrubbed: string | null = null;
-      if (rawHeader) {
-        try {
-          decodedScrubbed = decodeURIComponent(rawHeader);
-        } catch {
-          decodedScrubbed = null;
-        }
-      }
-
-      setScrubbedMessage(decodedScrubbed);
-      setDecision(validatedOutput.data);
-    } catch (err) {
-      clearStepTimers();
-      const isTimeout =
-        err instanceof Error &&
-        (err.name === "AbortError" ||
-          err.message.toLowerCase().includes("abort"));
-      setError({
-        title: isTimeout ? "Evaluation Request Timed Out" : "Network Failure",
-        message: isTimeout
-          ? `The request exceeded the ${CLIENT_REQUEST_TIMEOUT_MS / 1000}s timeout waiting for /api/evaluate.`
-          : "Unable to reach /api/evaluate. Verify the server is running and try again.",
-        failedStep: 1,
-      });
-    } finally {
-      clearTimeout(timeoutId);
-      setIsEvaluating(false);
+    if (controller.signal.aborted) {
+      return;
     }
+
+    setIsEvaluating(false);
+
+    if (!result.ok) {
+      if (result.error.kind === "validation_error") {
+        setStages({
+          inputValidation: "failed",
+          extraction: "pending",
+          policyEvaluation: "pending",
+          schemaVerification: "pending",
+        });
+      } else if (result.error.kind === "malformed_response") {
+        setStages({
+          inputValidation: "completed",
+          extraction: "completed",
+          policyEvaluation: "completed",
+          schemaVerification: "failed",
+        });
+      } else {
+        setStages({
+          inputValidation: "completed",
+          extraction: "failed",
+          policyEvaluation: "pending",
+          schemaVerification: "pending",
+        });
+      }
+
+      setError({
+        title: result.error.title,
+        message: result.error.message,
+        details: result.error.details,
+      });
+      return;
+    }
+
+    setStages({
+      inputValidation: "completed",
+      extraction: "completed",
+      policyEvaluation: "completed",
+      schemaVerification: "completed",
+    });
+    setScrubbedMessage(result.scrubbedMessage);
+    setDecision(result.data);
+
+    // Update session demonstration metrics strictly from actual returned API decisions
+    setSessionMetrics((prev) => ({
+      ...prev,
+      total: prev.total + 1,
+      [result.data.decision]: prev[result.data.decision] + 1,
+    }));
   };
+
+  const activeGroupMeta = COMPARISON_GROUPS.find((g) => g.id === activeGroupId);
+  const groupVariants = activeGroupId ? getScenariosByGroup(activeGroupId) : [];
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-slate-950 text-slate-100">
-      <Header benchmarkCount={WORKBENCH_SCENARIOS.length} />
+      <Header benchmarkCount={SCENARIO_REGISTRY.length} />
 
-      <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6">
+      <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-5 px-4 py-5 sm:px-6">
+        <SessionMetricsBar metrics={sessionMetrics} />
+
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Left Input Panel (~40% on desktop: 5 of 12 columns) */}
           <div className="min-w-0 lg:col-span-5">
             <InputPanel
-              scenarios={WORKBENCH_SCENARIOS}
-              selectedScenarioId={selectedScenarioId}
+              activeGroupId={activeGroupId}
+              activeGroupLabel={activeGroupMeta?.label ?? ""}
+              groupVariants={groupVariants}
+              activeScenario={activeScenario}
               activeRequest={activeRequest}
               rawJsonText={rawJsonText}
               rawJsonError={rawJsonError}
               isEvaluating={isEvaluating}
-              onSelectScenario={handleSelectScenario}
+              highlightedEvidenceIds={highlightedEvidenceIds}
+              lastHighlightedId={lastHighlightedId}
+              highlightPulseKey={highlightPulseKey}
+              onSelectGroup={handleSelectGroup}
+              onSelectVariant={handleSelectVariant}
               onCustomerMessageChange={handleCustomerMessageChange}
               onRawJsonChange={handleRawJsonChange}
+              onRestoreFixture={handleRestoreFixture}
               onEvaluate={handleEvaluate}
             />
           </div>
@@ -282,13 +369,16 @@ export function Workbench() {
             <DecisionPanel
               hasSelectedCase={activeRequest !== null}
               isEvaluating={isEvaluating}
-              currentStep={currentStep}
+              stages={stages}
               error={error}
               decision={decision}
               rawCustomerMessage={
                 evaluatedRawMessage ?? activeRequest?.customer_message ?? null
               }
               scrubbedMessage={scrubbedMessage}
+              highlightedEvidenceIds={highlightedEvidenceIds}
+              missingEvidenceNotice={missingEvidenceNotice}
+              onEvidenceChipClick={handleEvidenceChipClick}
             />
           </div>
         </div>

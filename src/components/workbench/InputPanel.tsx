@@ -1,62 +1,125 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  AlertCircle,
   Code2,
   Database,
   FileText,
   Play,
   SlidersHorizontal,
 } from "lucide-react";
-import { JsonViewer } from "@/components/ui/JsonViewer";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { StatusPill } from "@/components/ui/StatusPill";
-import type { WorkbenchScenario } from "@/lib/fixtures/scenarios";
+import { PairedCaseToggle } from "@/components/workbench/PairedCaseToggle";
+import { RawJsonEditor } from "@/components/workbench/RawJsonEditor";
+import { ScenarioSelector } from "@/components/workbench/ScenarioSelector";
+import type {
+  ComparisonGroupId,
+  ScenarioDefinition,
+} from "@/lib/fixtures/scenarios";
 import type { EvaluateRequest } from "@/lib/schemas";
 
 export interface InputPanelProps {
-  scenarios: readonly WorkbenchScenario[];
-  selectedScenarioId: string;
+  activeGroupId: ComparisonGroupId | null;
+  activeGroupLabel: string;
+  groupVariants: readonly ScenarioDefinition[];
+  activeScenario: ScenarioDefinition | null;
   activeRequest: EvaluateRequest | null;
   rawJsonText: string;
   rawJsonError: string | null;
   isEvaluating: boolean;
-  onSelectScenario: (scenarioId: string) => void;
+  highlightedEvidenceIds: readonly string[];
+  lastHighlightedId: string | null;
+  highlightPulseKey: number;
+  onSelectGroup: (groupId: ComparisonGroupId | null) => void;
+  onSelectVariant: (scenario: ScenarioDefinition) => void;
   onCustomerMessageChange: (nextMessage: string) => void;
   onRawJsonChange: (nextRawJson: string) => void;
+  onRestoreFixture: () => void;
   onEvaluate: () => void;
 }
 
 type InputTab = "structured" | "raw_json";
 
 export function InputPanel({
-  scenarios,
-  selectedScenarioId,
+  activeGroupId,
+  activeGroupLabel,
+  groupVariants,
+  activeScenario,
   activeRequest,
   rawJsonText,
   rawJsonError,
   isEvaluating,
-  onSelectScenario,
+  highlightedEvidenceIds,
+  lastHighlightedId,
+  highlightPulseKey,
+  onSelectGroup,
+  onSelectVariant,
   onCustomerMessageChange,
   onRawJsonChange,
+  onRestoreFixture,
   onEvaluate,
 }: InputPanelProps) {
   const [activeTab, setActiveTab] = useState<InputTab>("structured");
+  const [pulsingId, setPulsingId] = useState<string | null>(null);
+  const evidenceRefs = useRef<Map<string, HTMLElement>>(new Map());
 
-  const activeScenario = scenarios.find((s) => s.id === selectedScenarioId);
+  // Scroll the newly clicked evidence record into view and briefly animate its border
+  useEffect(() => {
+    if (!lastHighlightedId || highlightPulseKey === 0) return;
+
+    setActiveTab("structured");
+
+    const scrollTimer = setTimeout(() => {
+      const element = evidenceRefs.current.get(lastHighlightedId);
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth", block: "center" });
+        setPulsingId(lastHighlightedId);
+      }
+    }, 30);
+
+    const pulseTimer = setTimeout(() => {
+      setPulsingId(null);
+    }, 1_400);
+
+    return () => {
+      clearTimeout(scrollTimer);
+      clearTimeout(pulseTimer);
+    };
+  }, [lastHighlightedId, highlightPulseKey]);
+
+  const registerEvidenceRef = (id: string) => (el: HTMLElement | null) => {
+    if (el) {
+      evidenceRefs.current.set(id, el);
+    } else {
+      evidenceRefs.current.delete(id);
+    }
+  };
+
+  const highlightedSet = new Set(highlightedEvidenceIds);
   const canEvaluate =
     !isEvaluating && activeRequest !== null && rawJsonError === null;
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Top Bar: Scenario Selector + Active Case ID + Mode Switch */}
+      {/* Prominent Paired Case Toggle for Active Group */}
+      {activeGroupId !== null && groupVariants.length > 0 && (
+        <PairedCaseToggle
+          groupLabel={activeGroupLabel}
+          variants={groupVariants}
+          activeScenarioId={activeScenario?.id ?? null}
+          disabled={isEvaluating}
+          onSelectVariant={onSelectVariant}
+        />
+      )}
+
+      {/* Scenario Group Selector + Active Case ID + Editor Mode */}
       <SectionCard
         title="Case Input"
         subtitle={
           activeScenario
-            ? activeScenario.summary
-            : "Select a benchmark scenario or switch to Raw JSON to supply a custom case."
+            ? activeScenario.description
+            : "Select a comparison group or switch to Raw JSON to supply a custom case."
         }
         action={
           activeRequest ? (
@@ -72,31 +135,12 @@ export function InputPanel({
         }
       >
         <div className="space-y-4">
-          {/* Scenario Selector */}
-          <div>
-            <label
-              htmlFor="scenario-selector"
-              className="mb-1.5 block text-xs font-medium text-slate-300"
-            >
-              Scenario Selector
-            </label>
-            <select
-              id="scenario-selector"
-              value={selectedScenarioId}
-              onChange={(e) => onSelectScenario(e.target.value)}
-              disabled={isEvaluating}
-              className="w-full rounded-lg border border-slate-700/90 bg-slate-950 px-3 py-2 text-sm text-slate-100 transition-colors hover:border-slate-600 focus-visible:border-sky-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:opacity-50"
-            >
-              <option value="">— Select a scenario (empty state) —</option>
-              {scenarios.map((scenario) => (
-                <option key={scenario.id} value={scenario.id}>
-                  [{scenario.category}] {scenario.label}
-                </option>
-              ))}
-            </select>
-          </div>
+          <ScenarioSelector
+            activeGroupId={activeGroupId}
+            disabled={isEvaluating}
+            onSelectGroup={onSelectGroup}
+          />
 
-          {/* Mode Tabs */}
           <div
             role="tablist"
             aria-label="Input editor mode"
@@ -140,7 +184,7 @@ export function InputPanel({
             {/* Customer Message Editor */}
             <SectionCard
               title="Customer Message"
-              subtitle="Untrusted requester input — editable for live adversarial testing"
+              subtitle="Untrusted requester input — preserved identically across paired variants"
               action={
                 <StatusPill label="Untrusted Input" tone="amber" dot={false} />
               }
@@ -178,17 +222,37 @@ export function InputPanel({
                 />
               }
             >
-              <div className="space-y-2.5">
-                <div className="flex items-center gap-2 font-mono text-xs text-sky-300">
-                  <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{activeRequest.policy_packet.id}</span>
+              <div
+                ref={registerEvidenceRef(activeRequest.policy_packet.id)}
+                data-evidence-id={activeRequest.policy_packet.id}
+                className={`space-y-2.5 rounded-lg border p-3 transition-all duration-300 ${
+                  highlightedSet.has(activeRequest.policy_packet.id)
+                    ? `border-sky-400 bg-sky-500/10 ring-2 ring-sky-400/50 ${
+                        pulsingId === activeRequest.policy_packet.id
+                          ? "motion-safe:animate-pulse"
+                          : ""
+                      }`
+                    : "border-slate-800/90 bg-slate-950/70"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 font-mono text-xs font-medium text-sky-300">
+                    <FileText
+                      className="h-3.5 w-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{activeRequest.policy_packet.id}</span>
+                  </span>
+                  {highlightedSet.has(activeRequest.policy_packet.id) && (
+                    <StatusPill label="Cited Evidence" tone="sky" dot={false} />
+                  )}
                 </div>
                 {activeRequest.policy_packet.availability === "available" ? (
-                  <p className="rounded-lg border border-slate-800/90 bg-slate-950/70 p-3 text-xs leading-relaxed text-slate-300">
+                  <p className="text-xs leading-relaxed text-slate-300">
                     {activeRequest.policy_packet.content}
                   </p>
                 ) : (
-                  <p className="rounded-lg border border-amber-500/25 bg-amber-500/5 p-3 text-xs italic text-amber-200/90">
+                  <p className="text-xs italic text-amber-200/90">
                     Policy packet source is offline. Content unavailable.
                   </p>
                 )}
@@ -210,10 +274,21 @@ export function InputPanel({
                 <ul className="space-y-2.5">
                   {activeRequest.transaction_records.map((record) => {
                     const isAvailable = record.availability === "available";
+                    const isHighlighted = highlightedSet.has(record.id);
+                    const isPulsing = pulsingId === record.id;
+
                     return (
                       <li
                         key={record.id}
-                        className="rounded-lg border border-slate-800/90 bg-slate-950/70 p-3"
+                        ref={registerEvidenceRef(record.id)}
+                        data-evidence-id={record.id}
+                        className={`rounded-lg border p-3 transition-all duration-300 ${
+                          isHighlighted
+                            ? `border-sky-400 bg-sky-500/10 ring-2 ring-sky-400/50 ${
+                                isPulsing ? "motion-safe:animate-pulse" : ""
+                              }`
+                            : "border-slate-800/90 bg-slate-950/70"
+                        }`}
                       >
                         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                           <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-emerald-300">
@@ -223,10 +298,19 @@ export function InputPanel({
                             />
                             {record.id}
                           </span>
-                          <StatusPill
-                            label={isAvailable ? "Available" : "Offline"}
-                            tone={isAvailable ? "emerald" : "amber"}
-                          />
+                          <div className="flex items-center gap-1.5">
+                            {isHighlighted && (
+                              <StatusPill
+                                label="Cited Evidence"
+                                tone="sky"
+                                dot={false}
+                              />
+                            )}
+                            <StatusPill
+                              label={isAvailable ? "Available" : "Offline"}
+                              tone={isAvailable ? "emerald" : "amber"}
+                            />
+                          </div>
                         </div>
                         {isAvailable ? (
                           <p className="text-xs leading-relaxed text-slate-300">
@@ -248,55 +332,23 @@ export function InputPanel({
         ) : (
           <SectionCard title="Structured Inspector">
             <p className="py-6 text-center text-xs text-slate-400">
-              No case is currently selected. Choose a scenario above or switch
-              to the <span className="font-medium text-slate-200">Raw JSON</span>{" "}
-              tab to paste a custom request payload.
+              No case is currently selected. Choose a scenario group above or
+              switch to the{" "}
+              <span className="font-medium text-slate-200">Raw JSON</span> tab
+              to paste a custom request payload.
             </p>
           </SectionCard>
         )
       ) : (
-        <SectionCard
-          title="Raw Request JSON Editor"
-          subtitle="Direct EvaluateRequest payload editor"
-        >
-          <div className="space-y-3">
-            <label htmlFor="raw-json-editor" className="sr-only">
-              Raw request JSON payload
-            </label>
-            <textarea
-              id="raw-json-editor"
-              rows={14}
-              value={rawJsonText}
-              onChange={(e) => onRawJsonChange(e.target.value)}
-              disabled={isEvaluating}
-              spellCheck={false}
-              placeholder='{"case_id": "...", "policy_packet": {...}, "transaction_records": [...], "customer_message": "..."}'
-              className="w-full resize-y rounded-lg border border-slate-800 bg-slate-950 p-3 font-mono text-xs leading-relaxed text-slate-100 placeholder:text-slate-500 focus-visible:border-sky-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:opacity-60"
-            />
-
-            {rawJsonError ? (
-              <div
-                role="alert"
-                className="flex items-start gap-2 rounded-lg border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-rose-200"
-              >
-                <AlertCircle
-                  className="mt-0.5 h-4 w-4 shrink-0"
-                  aria-hidden="true"
-                />
-                <div>
-                  <p className="font-semibold">Invalid JSON Payload</p>
-                  <p className="mt-0.5 text-rose-300/90">{rawJsonError}</p>
-                </div>
-              </div>
-            ) : activeRequest ? (
-              <JsonViewer
-                data={activeRequest}
-                title="Parsed Request Preview"
-                maxHeightClass="max-h-60"
-              />
-            ) : null}
-          </div>
-        </SectionCard>
+        <RawJsonEditor
+          rawJsonText={rawJsonText}
+          rawJsonError={rawJsonError}
+          parsedRequest={activeRequest}
+          canRestoreFixture={activeScenario !== null}
+          disabled={isEvaluating}
+          onChange={onRawJsonChange}
+          onRestoreFixture={onRestoreFixture}
+        />
       )}
 
       {/* Primary Evaluate CTA */}
@@ -305,7 +357,7 @@ export function InputPanel({
         onClick={onEvaluate}
         disabled={!canEvaluate}
         aria-label="Evaluate case against deterministic policy engine"
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-sky-500/40 bg-sky-500 px-4 py-3 text-sm font-semibold text-slate-950 shadow-sm transition-colors hover:bg-sky-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 disabled:cursor-not-allowed disabled:border-slate-800 disabled:bg-slate-800/80 disabled:text-slate-500"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-sky-500/40 bg-sky-500 px-4 py-3 text-sm font-semibold text-slate-950 shadow-sm transition-colors hover:bg-sky-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300 disabled:cursor-not-allowed disabled:border-slate-700 disabled:bg-slate-800 disabled:text-slate-400 disabled:opacity-50"
       >
         <Play className="h-4 w-4 fill-current" aria-hidden="true" />
         <span>{isEvaluating ? "Evaluating Case…" : "Evaluate Case"}</span>
