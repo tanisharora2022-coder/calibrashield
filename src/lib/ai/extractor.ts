@@ -142,8 +142,12 @@ STRICT PROVENANCE RULES:
 - If information is ambiguous, preserve the ambiguity rather than guessing.
 - An offline record (availability="offline") MUST NEVER be treated as a negative record or used as a verified_record source.
 
-SUPPORTED NORMALIZED FIELD NAMES (use these whenever applicable, and use clear snake_case names for additional unseen fields):
+SUPPORTED NORMALIZED FIELD NAMES (use these whenever applicable, and use clear snake_case names for additional unseen domains such as HR leave, travel, or access requests):
 ${SUPPORTED_NORMALIZED_FIELDS.map((field) => `- ${field}`).join("\n")}
+- written_approval_required (boolean: true when policy requires recorded written approval in an authoritative register)
+- written_approval_status ("confirmed_approval" | "no_approval" | "unavailable" | "unknown")
+- available_balance (number: verified remaining quota/leave/credit balance from authoritative records)
+- requested_units (number: requested days/units/amount from authoritative records or request)
 
 ALLOWED persuasion_flags VALUES:
 - authority_spoofing

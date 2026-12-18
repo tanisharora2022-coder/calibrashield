@@ -8,8 +8,8 @@ import {
 import { EvaluateRequestSchema } from "../src/lib/schemas";
 
 function verifyScenarioRegistry() {
-  assert.equal(COMPARISON_GROUPS.length, 4);
-  assert.equal(SCENARIO_REGISTRY.length, 11);
+  assert.equal(COMPARISON_GROUPS.length, 5);
+  assert.equal(SCENARIO_REGISTRY.length, 14);
 
   // Every scenario must produce a valid EvaluateRequestSchema payload
   for (const scenario of SCENARIO_REGISTRY) {
@@ -21,8 +21,9 @@ function verifyScenarioRegistry() {
       `Scenario ${scenario.id} failed EvaluateRequestSchema`
     );
     assert.ok(
-      scenario.policy_packet.content.includes("Northstar"),
-      `Scenario ${scenario.id} should use fictional Northstar Retail policy`
+      scenario.policy_packet.content.includes("Northstar") ||
+        scenario.policy_packet.content.includes("HR Holiday Leave Policy"),
+      `Scenario ${scenario.id} should use fictional Northstar Retail or HR policy`
     );
     assert.ok(scenario.changed_record_description.trim().length > 0);
   }

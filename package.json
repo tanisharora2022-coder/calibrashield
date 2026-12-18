@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "launch": "node scripts/launch-server.mjs",
+    "test:benchmark": "tsx tests/benchmark.ts",
     "lint": "eslint"
   },
   "dependencies": {

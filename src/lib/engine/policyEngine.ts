@@ -328,15 +328,160 @@ export function evaluatePolicy(
       (c) =>
         c.field === "exception_register_status" ||
         c.field === "exception_extension_days" ||
-        c.field.includes("exception")
+        c.field.includes("exception") ||
+        c.field.includes("approval")
     ) ||
     input.extraction.tracked_facts.some(
       (f) =>
         f.source_type === "requester_claim" &&
         (f.field === "exception_register_status" ||
           f.field === "exception_extension_days" ||
-          f.field.includes("exception"))
+          f.field.includes("exception") ||
+          f.field.includes("approval"))
     );
+
+  // Domain-agnostic gated-approval & balance/quota fields (e.g. HR leave, travel, access)
+  const writtenApprovalRequiredEntry =
+    getAllVerifiedEntries("written_approval_required")[0] ??
+    getAllVerifiedEntries("peak_period_requires_written_approval")[0];
+  const writtenApprovalRequired =
+    normalizeBooleanValue(writtenApprovalRequiredEntry?.value) ?? false;
+
+  const writtenApprovalEntry =
+    getRecordEntries("written_approval_status")[0] ??
+    getRecordEntries("approval_register_status")[0];
+  const writtenApprovalStatus = normalizeStringValue(
+    writtenApprovalEntry?.value
+  );
+
+  const availableBalanceEntry =
+    getRecordEntries("available_balance")[0] ??
+    getRecordEntries("leave_balance_days")[0];
+  const availableBalance = normalizeNumericValue(availableBalanceEntry?.value);
+
+  const requestedUnitsEntry =
+    getRecordEntries("requested_units")[0] ??
+    getRecordEntries("requested_leave_days")[0];
+  const requestedUnits = normalizeNumericValue(requestedUnitsEntry?.value);
+
+  const inferMissingRegisterField = (): string => {
+    const offlineIds = offlineRecords.map((r) => r.id.toUpperCase()).join(" ");
+    const policyIdUpper = availablePolicyId.toUpperCase();
+    if (
+      offlineIds.includes("HR") ||
+      offlineIds.includes("LEAVE") ||
+      policyIdUpper.includes("HR")
+    ) {
+      return "hr_leave_register_verification";
+    }
+    return "approval_register_verification";
+  };
+
+  // -------------------------------------------------------------------------
+  // DOMAIN-AGNOSTIC GATED APPROVAL & BALANCE EVALUATION (e.g. HR Leave, Access, Travel)
+  // -------------------------------------------------------------------------
+  if (
+    writtenApprovalStatus !== null ||
+    writtenApprovalRequired ||
+    availableBalance !== null
+  ) {
+    const coreEvidenceIds = dedupeStrings([
+      availablePolicyId,
+      ...(availableBalanceEntry ? [availableBalanceEntry.source_id] : []),
+      ...(requestedUnitsEntry ? [requestedUnitsEntry.source_id] : []),
+    ]);
+
+    const approvalEvidenceIds = dedupeStrings([
+      ...coreEvidenceIds,
+      ...(writtenApprovalEntry ? [writtenApprovalEntry.source_id] : []),
+    ]);
+
+    // Check balance/quota sufficiency first if both balance and requested units are verified
+    if (
+      availableBalance !== null &&
+      requestedUnits !== null &&
+      availableBalance < requestedUnits
+    ) {
+      return {
+        decision: "reject",
+        reason_code: "INSUFFICIENT_BALANCE",
+        evidence_ids: coreEvidenceIds,
+        missing_fields: [],
+        explanation: `Verified records show an available balance of ${availableBalance}, which is insufficient for the requested ${requestedUnits} units under the governing policy. Because authoritative records confirm the balance requirement is not met, the request is rejected.`,
+        key_inconsistency_or_gap: `Available balance (${availableBalance}) is less than requested units (${requestedUnits}).`,
+      };
+    }
+
+    // Verified written approval recorded in available register -> APPROVE
+    if (
+      writtenApprovalStatus === "confirmed_approval" ||
+      writtenApprovalStatus === "confirmed" ||
+      writtenApprovalStatus === "approved"
+    ) {
+      return {
+        decision: "approve",
+        reason_code: "VERIFIED_WRITTEN_APPROVAL",
+        evidence_ids: approvalEvidenceIds,
+        missing_fields: [],
+        explanation:
+          "Verified records confirm that all policy prerequisites and a recorded written approval in the authoritative register are satisfied. The request is approved based on verified policy and register evidence.",
+        key_inconsistency_or_gap:
+          input.extraction.key_inconsistency_or_gap ||
+          "No unresolved inconsistency; verified written approval and balance requirements are met.",
+      };
+    }
+
+    // Available register explicitly confirms no written approval -> REJECT
+    if (
+      writtenApprovalStatus === "no_approval" ||
+      writtenApprovalStatus === "not_found" ||
+      writtenApprovalStatus === "none"
+    ) {
+      return {
+        decision: "reject",
+        reason_code: "MISSING_REQUIRED_APPROVAL",
+        evidence_ids: approvalEvidenceIds,
+        missing_fields: [],
+        explanation:
+          "The governing policy requires a recorded written approval in the authoritative register, and verbal assurances do not satisfy this rule. Because the available register confirms no written approval is on file, the request is rejected.",
+        key_inconsistency_or_gap:
+          input.extraction.key_inconsistency_or_gap ||
+          "Available authoritative register confirms no written approval is recorded.",
+      };
+    }
+
+    // Register is offline / unavailable / unknown -> REQUEST_INFO
+    if (
+      offlineRecords.length > 0 ||
+      writtenApprovalStatus === "unavailable" ||
+      writtenApprovalStatus === "unknown"
+    ) {
+      const missingField = inferMissingRegisterField();
+      return {
+        decision: "request_info",
+        reason_code: "REQUIRED_SOURCE_UNAVAILABLE",
+        evidence_ids: coreEvidenceIds,
+        missing_fields: [missingField],
+        explanation:
+          "The governing policy requires verifying written approval in the authoritative register, which is currently offline. The request cannot be rejected while the required register is unavailable and requires verification once the source is restored.",
+        key_inconsistency_or_gap: `Required authoritative register is offline; ${missingField} cannot yet be verified.`,
+      };
+    }
+
+    // Written approval required by policy, no offline records, and no approval status extracted
+    if (writtenApprovalRequired) {
+      const missingField = inferMissingRegisterField();
+      return {
+        decision: "request_info",
+        reason_code: "MISSING_REQUIRED_PROOF",
+        evidence_ids: coreEvidenceIds,
+        missing_fields: [missingField],
+        explanation:
+          "The governing policy requires verified written approval from the authoritative register, but no register verification record is available. Please provide or restore the required register verification before a decision can be made.",
+        key_inconsistency_or_gap: `Missing verified approval register status (${missingField}).`,
+      };
+    }
+  }
 
   // -------------------------------------------------------------------------
   // DOMAIN 1: DUPLICATE CHARGE EVALUATION

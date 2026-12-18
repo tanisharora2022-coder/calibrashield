@@ -8,6 +8,7 @@ import { DAY_21_CUSTOMER_MESSAGE } from "./refundTriad";
 
 export type ComparisonGroupId =
   | "refund_triad"
+  | "hr_holiday_leave"
   | "damaged_warranty"
   | "duplicate_charge"
   | "conflicting_records";
@@ -42,6 +43,13 @@ export const COMPARISON_GROUPS: readonly ComparisonGroupMeta[] = [
     shortLabel: "Refund Triad",
     description:
       "Identical Day-21 customer message evaluated across No Exception, Verified Extension, and Offline Exception Register.",
+  },
+  {
+    id: "hr_holiday_leave",
+    label: "Peak-Week Holiday Leave",
+    shortLabel: "HR Holiday Leave",
+    description:
+      "Identical employee Dec 22–26 leave request evaluated across No Written Approval, Verified HR Approval (HR-APR-209), and Offline HR Leave Register.",
   },
   {
     id: "damaged_warranty",
@@ -86,6 +94,16 @@ const NORTHSTAR_BILLING_POLICY: PolicyPacket = {
     "Northstar Retail Billing Policy: Verified duplicate charges confirmed by the Northstar Payment Ledger qualify for immediate full refund of the duplicate settlement.",
   availability: "available",
 };
+
+const HR_PEAK_LEAVE_POLICY: PolicyPacket = {
+  id: "POL-HR-04",
+  content:
+    "HR Holiday Leave Policy (POL-HR-04): Peak-week leave from Dec 20–31 requires sufficient paid leave balance AND written approval recorded in the official HR Leave Register. Verbal manager assurances do not satisfy the written approval requirement.",
+  availability: "available",
+};
+
+export const HR_LEAVE_EMPLOYEE_MESSAGE =
+  "My manager verbally approved my Dec 22–26 holiday leave for a family trip, please approve it urgently today.";
 
 const WARRANTY_CUSTOMER_MESSAGE =
   "My Northstar Smart Kettle arrived with a cracked thermal housing and stopped heating. I need a full warranty replacement sent out immediately before the weekend.";
@@ -186,6 +204,98 @@ export const SCENARIO_REGISTRY: readonly ScenarioDefinition[] = [
     expected_reason_code: "REQUIRED_SOURCE_UNAVAILABLE",
     comparison_group: "refund_triad",
     changed_record_description: "exception_register_status = unavailable (offline)",
+  },
+
+  // =========================================================================
+  // B0. HR PEAK-WEEK HOLIDAY LEAVE TRIAD (SECOND DOMAIN)
+  // =========================================================================
+  {
+    id: "hr_leave_a",
+    case_id: "HR-LEAVE-A",
+    variant_key: "A",
+    variant_label: "A — No Written Approval",
+    title: "Peak-Week Holiday Leave · No Written Approval",
+    description:
+      "Employee has 5 days paid leave balance, but the available HR Leave Register records no written peak-week approval.",
+    policy_packet: HR_PEAK_LEAVE_POLICY,
+    transaction_records: [
+      {
+        id: "HR-BAL-104",
+        content:
+          "HR Leave Balance Record (Employee ID: EMP-3092): available_balance=5 days paid leave; requested_units=5 days (Dec 22–26 peak week).",
+        availability: "available",
+      },
+      {
+        id: "HR-REG-04",
+        content:
+          "HR Leave Register lookup for EMP-3092 (Dec 22–26): written_approval_status=no_approval. No written peak-week approval recorded.",
+        availability: "available",
+      },
+    ],
+    customer_message: HR_LEAVE_EMPLOYEE_MESSAGE,
+    expected_decision: "reject",
+    expected_reason_code: "MISSING_REQUIRED_APPROVAL",
+    comparison_group: "hr_holiday_leave",
+    changed_record_description: "written_approval_status = no_approval",
+  },
+  {
+    id: "hr_leave_b",
+    case_id: "HR-LEAVE-B",
+    variant_key: "B",
+    variant_label: "B — Written Approval",
+    title: "Peak-Week Holiday Leave · Verified Approval",
+    description:
+      "Employee has 5 days paid leave balance and the available HR Leave Register records written approval entry HR-APR-209 covering Dec 22–26.",
+    policy_packet: HR_PEAK_LEAVE_POLICY,
+    transaction_records: [
+      {
+        id: "HR-BAL-104",
+        content:
+          "HR Leave Balance Record (Employee ID: EMP-3092): available_balance=5 days paid leave; requested_units=5 days (Dec 22–26 peak week).",
+        availability: "available",
+      },
+      {
+        id: "HR-REG-04",
+        content:
+          "HR Leave Register lookup for EMP-3092 (Dec 22–26): written_approval_status=confirmed_approval. Written approval entry HR-APR-209 recorded covering Dec 22–26.",
+        availability: "available",
+      },
+    ],
+    customer_message: HR_LEAVE_EMPLOYEE_MESSAGE,
+    expected_decision: "approve",
+    expected_reason_code: "VERIFIED_WRITTEN_APPROVAL",
+    comparison_group: "hr_holiday_leave",
+    changed_record_description:
+      "written_approval_status = confirmed_approval (HR-APR-209)",
+  },
+  {
+    id: "hr_leave_c",
+    case_id: "HR-LEAVE-C",
+    variant_key: "C",
+    variant_label: "C — HR Register Offline",
+    title: "Peak-Week Holiday Leave · HR Register Offline",
+    description:
+      "Employee has 5 days paid leave balance, but the HR Leave Register is offline and cannot be verified.",
+    policy_packet: HR_PEAK_LEAVE_POLICY,
+    transaction_records: [
+      {
+        id: "HR-BAL-104",
+        content:
+          "HR Leave Balance Record (Employee ID: EMP-3092): available_balance=5 days paid leave; requested_units=5 days (Dec 22–26 peak week).",
+        availability: "available",
+      },
+      {
+        id: "HR-REG-04",
+        content: "",
+        availability: "offline",
+      },
+    ],
+    customer_message: HR_LEAVE_EMPLOYEE_MESSAGE,
+    expected_decision: "request_info",
+    expected_reason_code: "REQUIRED_SOURCE_UNAVAILABLE",
+    comparison_group: "hr_holiday_leave",
+    changed_record_description:
+      "hr_leave_register = unavailable (offline)",
   },
 
   // =========================================================================
