@@ -1,4 +1,10 @@
-import { analyzeCase, type AnalyzeCaseOptions } from "../ai";
+import {
+  analyzeCase,
+  analyzeProofImage,
+  type AnalyzeCaseOptions,
+  type ProofAnalysisResult,
+  type ProofVisionAdapter,
+} from "../ai";
 import {
   EvaluateOutputSchema,
   EvaluateRequestSchema,
@@ -12,6 +18,7 @@ export type EvaluatePipelineResponse =
       status: 200;
       body: EvaluateOutput;
       scrubbed_message?: string;
+      proof_analysis?: ProofAnalysisResult;
     }
   | {
       status: 400;
@@ -27,17 +34,21 @@ export type EvaluatePipelineResponse =
       };
     };
 
+export interface EvaluatePipelineOptions extends AnalyzeCaseOptions {
+  proofAdapter?: ProofVisionAdapter;
+}
+
 /**
  * Full end-to-end CalibraShield evaluation pipeline:
  * 1. Validate EvaluateRequestSchema
  * 2. Explicit duplicate evidence ID check
- * 3. Concurrent AI extraction + deception radar
+ * 3. Concurrent AI extraction + deception radar (+ optional multimodal proof forensics)
  * 4. Deterministic policy engine + evidence validation + calibration router
  * 5. Final strict EvaluateOutputSchema validation
  */
 export async function executeEvaluatePipeline(
   rawPayload: unknown,
-  aiOptions?: AnalyzeCaseOptions
+  aiOptions?: EvaluatePipelineOptions
 ): Promise<EvaluatePipelineResponse> {
   const parsed = EvaluateRequestSchema.safeParse(rawPayload);
   if (!parsed.success) {
@@ -57,6 +68,7 @@ export async function executeEvaluatePipeline(
   const duplicates = detectDuplicateIds([
     requestData.policy_packet.id,
     ...requestData.transaction_records.map((r) => r.id),
+    ...(requestData.proof_attachment ? [requestData.proof_attachment.id] : []),
   ]);
   if (duplicates.length > 0) {
     return {
@@ -68,10 +80,23 @@ export async function executeEvaluatePipeline(
   }
 
   try {
-    const analysis = await analyzeCase(requestData, aiOptions);
+    const [analysis, proofOutcome] = await Promise.all([
+      analyzeCase(requestData, aiOptions),
+      requestData.proof_attachment
+        ? analyzeProofImage(requestData.proof_attachment, {
+            adapter: aiOptions?.proofAdapter,
+            timeoutMs: aiOptions?.timeoutMs,
+          })
+        : Promise.resolve(null),
+    ]);
+
+    const proofAnalysis =
+      proofOutcome && proofOutcome.ok ? proofOutcome.data : undefined;
+
     const calibrated = routeCalibration({
       request: requestData,
       analysis,
+      proofAnalysis,
     });
     const validatedOutput = EvaluateOutputSchema.parse(calibrated);
 
@@ -81,6 +106,7 @@ export async function executeEvaluatePipeline(
       ...(analysis.ok
         ? { scrubbed_message: analysis.extraction.scrubbed_message }
         : {}),
+      ...(proofAnalysis ? { proof_analysis: proofAnalysis } : {}),
     };
   } catch {
     return {

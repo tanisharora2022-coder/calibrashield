@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight } from "lucide-react";
 import {
   DecisionPanel,
   type EvaluationErrorState,
@@ -26,6 +25,8 @@ import {
   EvaluateRequestSchema,
   type EvaluateOutput,
   type EvaluateRequest,
+  type ProofAnalysisResult,
+  type ProofAttachment,
 } from "@/lib/schemas";
 
 const IDLE_STAGES: ProcessingStageStates = {
@@ -47,6 +48,7 @@ export function Workbench() {
   const initialGroupId: ComparisonGroupId = "refund_triad";
   const initialScenario = getScenariosByGroup(initialGroupId)[0];
 
+  const [advancedMode, setAdvancedMode] = useState(false);
   const [activeGroupId, setActiveGroupId] = useState<ComparisonGroupId | null>(
     initialGroupId
   );
@@ -55,6 +57,7 @@ export function Workbench() {
   const [activeRequest, setActiveRequest] = useState<EvaluateRequest | null>(
     () => toEvaluateRequest(initialScenario)
   );
+  const [proofPreviewUrl, setProofPreviewUrl] = useState<string | null>(null);
   const [rawJsonText, setRawJsonText] = useState<string>(() =>
     JSON.stringify(toEvaluateRequest(initialScenario), null, 2)
   );
@@ -64,6 +67,8 @@ export function Workbench() {
   const [stages, setStages] = useState<ProcessingStageStates>(IDLE_STAGES);
   const [error, setError] = useState<EvaluationErrorState | null>(null);
   const [decision, setDecision] = useState<EvaluateOutput | null>(null);
+  const [proofAnalysis, setProofAnalysis] =
+    useState<ProofAnalysisResult | null>(null);
   const [evaluatedRawMessage, setEvaluatedRawMessage] = useState<string | null>(
     null
   );
@@ -94,6 +99,7 @@ export function Workbench() {
   const resetDecisionAndHighlights = () => {
     setError(null);
     setDecision(null);
+    setProofAnalysis(null);
     setScrubbedMessage(null);
     setEvaluatedRawMessage(null);
     setStages(IDLE_STAGES);
@@ -102,26 +108,34 @@ export function Workbench() {
     setMissingEvidenceNotice(null);
   };
 
+  const syncRequest = (nextRequest: EvaluateRequest | null) => {
+    setActiveRequest(nextRequest);
+    if (!nextRequest) {
+      setRawJsonText("");
+      return;
+    }
+    // Keep Raw JSON editor lightweight by redacting huge base64 strings only visually? No, keep exact valid JSON!
+    setRawJsonText(JSON.stringify(nextRequest, null, 2));
+  };
+
   const handleSelectGroup = (groupId: ComparisonGroupId | null) => {
     abortRef.current?.abort();
     setIsEvaluating(false);
     resetDecisionAndHighlights();
     setRawJsonError(null);
+    setProofPreviewUrl(null);
     setActiveGroupId(groupId);
 
     if (groupId === null) {
       setActiveScenario(null);
-      setActiveRequest(null);
-      setRawJsonText("");
+      syncRequest(null);
       return;
     }
 
     const firstVariant = getScenariosByGroup(groupId)[0];
     if (firstVariant) {
-      const nextRequest = toEvaluateRequest(firstVariant);
       setActiveScenario(firstVariant);
-      setActiveRequest(nextRequest);
-      setRawJsonText(JSON.stringify(nextRequest, null, 2));
+      syncRequest(toEvaluateRequest(firstVariant));
     }
   };
 
@@ -131,22 +145,41 @@ export function Workbench() {
     resetDecisionAndHighlights();
     setRawJsonError(null);
 
-    const nextRequest = toEvaluateRequest(variant);
+    const existingProof = activeRequest?.proof_attachment;
+    const nextRequest: EvaluateRequest = {
+      ...toEvaluateRequest(variant),
+      ...(existingProof ? { proof_attachment: existingProof } : {}),
+    };
     setActiveGroupId(variant.comparison_group);
     setActiveScenario(variant);
-    setActiveRequest(nextRequest);
-    setRawJsonText(JSON.stringify(nextRequest, null, 2));
+    syncRequest(nextRequest);
   };
 
   const handleCustomerMessageChange = (nextMessage: string) => {
     if (!activeRequest) return;
-    const updated: EvaluateRequest = {
+    syncRequest({
       ...activeRequest,
       customer_message: nextMessage,
-    };
-    setActiveRequest(updated);
-    setRawJsonText(JSON.stringify(updated, null, 2));
+    });
     setRawJsonError(null);
+  };
+
+  const handleAttachProof = (proof: ProofAttachment, previewUrl: string) => {
+    if (!activeRequest) return;
+    setProofPreviewUrl(previewUrl);
+    syncRequest({
+      ...activeRequest,
+      proof_attachment: proof,
+    });
+    setRawJsonError(null);
+  };
+
+  const handleRemoveProof = () => {
+    setProofPreviewUrl(null);
+    if (!activeRequest) return;
+    const rest = { ...activeRequest };
+    delete rest.proof_attachment;
+    syncRequest(rest);
   };
 
   const handleRawJsonChange = (nextRawJson: string) => {
@@ -180,9 +213,8 @@ export function Workbench() {
 
   const handleRestoreFixture = () => {
     if (!activeScenario) return;
-    const restored = toEvaluateRequest(activeScenario);
-    setActiveRequest(restored);
-    setRawJsonText(JSON.stringify(restored, null, 2));
+    setProofPreviewUrl(null);
+    syncRequest(toEvaluateRequest(activeScenario));
     setRawJsonError(null);
     setError(null);
   };
@@ -198,6 +230,9 @@ export function Workbench() {
     const availableIds = new Set([
       activeRequest.policy_packet.id,
       ...activeRequest.transaction_records.map((r) => r.id),
+      ...(activeRequest.proof_attachment
+        ? [activeRequest.proof_attachment.id]
+        : []),
     ]);
 
     if (!availableIds.has(evidenceId)) {
@@ -258,6 +293,7 @@ export function Workbench() {
     setIsEvaluating(true);
     setError(null);
     setDecision(null);
+    setProofAnalysis(null);
     setScrubbedMessage(null);
     setHighlightedEvidenceIds([]);
     setLastHighlightedId(null);
@@ -320,6 +356,7 @@ export function Workbench() {
       schemaVerification: "completed",
     });
     setScrubbedMessage(result.scrubbedMessage);
+    setProofAnalysis(result.proofAnalysis);
     setDecision(result.data);
 
     setSessionMetrics((prev) => ({
@@ -337,100 +374,46 @@ export function Workbench() {
       id="top"
       className="flex min-h-screen flex-col overflow-x-hidden bg-white text-zinc-950"
     >
-      <Header benchmarkCount={SCENARIO_REGISTRY.length} />
+      <Header
+        benchmarkCount={SCENARIO_REGISTRY.length}
+        advancedMode={advancedMode}
+        onToggleAdvancedMode={setAdvancedMode}
+      />
 
-      {/* Editorial Hero + Soft Luminous Ambient Ribbon */}
-      <section className="relative overflow-hidden border-b border-zinc-100">
-        <div className="mx-auto max-w-4xl px-4 pt-12 pb-8 text-center sm:px-8 sm:pt-16 sm:pb-10">
-          <p className="font-editorial text-xl italic text-zinc-700 sm:text-2xl">
-            Every Decision, In Perfect Calibration.
-          </p>
-          <h1 className="mt-2 text-4xl font-bold tracking-[-0.04em] text-zinc-950 sm:text-6xl">
-            Decide Smarter,
-            <br />
-            Not Harder
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-zinc-600 sm:text-base">
-            Evaluate customer requests against trusted policy packets and
-            verified transaction records—neutralizing prompt injection and
-            emotional pressure before deterministic rules decide.
-          </p>
-
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <a
-              href="#workbench"
-              className="inline-flex items-center gap-2 rounded-full border border-zinc-900 bg-white px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-zinc-950 transition-colors hover:bg-zinc-950 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
-            >
-              <span>Launch Reviewer Workbench</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
+      {/* Compact Editorial Strip so Workbench is immediately visible above the fold */}
+      <section className="editorial-glow-ribbon border-b border-zinc-100 px-4 py-6 sm:px-6">
+        <div className="mx-auto flex max-w-[1360px] flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="font-editorial text-lg italic text-zinc-700">
+              Every Decision, In Perfect Calibration.
+            </p>
+            <h1 className="text-2xl font-bold tracking-[-0.03em] text-zinc-950 sm:text-3xl">
+              Verify Claims &amp; Receipts{" "}
+              <span className="font-editorial font-normal italic text-zinc-800">
+                With Zero Guesswork
+              </span>
+            </h1>
           </div>
-        </div>
-
-        {/* Soft Peach / Rose / Lavender Ambient Ribbon + Editorial 3-Pillar Strip */}
-        <div className="editorial-glow-ribbon px-4 pt-6 pb-12 sm:px-8">
-          <div className="mx-auto max-w-[1200px] rounded-3xl border border-white/80 bg-white/80 p-6 shadow-[0_12px_40px_rgba(9,9,11,0.06)] backdrop-blur-md sm:p-8">
-            <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-12">
-              <div className="md:col-span-5">
-                <h2 className="text-2xl font-bold leading-[1.08] tracking-[-0.03em] text-zinc-950 sm:text-3xl">
-                  Designed to Verify More{" "}
-                  <span className="font-editorial font-normal italic text-zinc-800">
-                    With Zero Guesswork
-                  </span>
-                </h2>
-              </div>
-              <div className="md:col-span-7">
-                <p className="text-sm leading-relaxed text-zinc-700">
-                  CalibraShield separates LLM claim extraction from business
-                  authority. Only verified records and explicit policy packets
-                  can trigger approvals or rejections.
-                </p>
-                <div className="mt-5 grid grid-cols-1 gap-4 border-t border-zinc-200/80 pt-5 sm:grid-cols-3">
-                  <div>
-                    <h3 className="text-xs font-semibold text-zinc-950">
-                      Isolated Extraction
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-zinc-600">
-                      XML-escaped boundaries keep untrusted messages from
-                      overriding rules.
-                    </p>
-                  </div>
-                  <div>
-                    <h3 className="text-xs font-semibold text-zinc-950">
-                      Deterministic Engine
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-zinc-600">
-                      Pure TypeScript priority logic handles conflicts, offline
-                      sources, and exceptions.
-                    </p>
-                  </div>
-                  <div>
-                    <h3 className="text-xs font-semibold text-zinc-950">
-                      Provenance Audit
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-zinc-600">
-                      Every verdict cites whitelisted evidence IDs with{" "}
-                      <span className="font-mono">executed=false</span>.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <p className="max-w-md text-xs leading-relaxed text-zinc-600">
+            Upload a receipt or photo proof—CalibraShield reads its details,
+            checks for AI-generation or patched edits, and lets deterministic
+            TypeScript rules decide.
+          </p>
         </div>
       </section>
 
-      {/* Main Interactive Reviewer Workbench */}
+      {/* Main Reviewer Workbench */}
       <main
         id="workbench"
-        className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-5 px-4 py-8 sm:px-8"
+        className="mx-auto flex w-full max-w-[1360px] flex-1 flex-col gap-5 px-4 py-6 sm:px-6"
       >
-        <SessionMetricsBar metrics={sessionMetrics} />
+        {advancedMode && <SessionMetricsBar metrics={sessionMetrics} />}
 
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* Left Input Panel (~40% on desktop: 5 of 12 columns) */}
           <div className="min-w-0 lg:col-span-5">
             <InputPanel
+              advancedMode={advancedMode}
               activeGroupId={activeGroupId}
               activeGroupLabel={activeGroupMeta?.label ?? ""}
               groupVariants={groupVariants}
@@ -438,6 +421,7 @@ export function Workbench() {
               activeRequest={activeRequest}
               rawJsonText={rawJsonText}
               rawJsonError={rawJsonError}
+              proofPreviewUrl={proofPreviewUrl}
               isEvaluating={isEvaluating}
               highlightedEvidenceIds={highlightedEvidenceIds}
               lastHighlightedId={lastHighlightedId}
@@ -445,6 +429,8 @@ export function Workbench() {
               onSelectGroup={handleSelectGroup}
               onSelectVariant={handleSelectVariant}
               onCustomerMessageChange={handleCustomerMessageChange}
+              onAttachProof={handleAttachProof}
+              onRemoveProof={handleRemoveProof}
               onRawJsonChange={handleRawJsonChange}
               onRestoreFixture={handleRestoreFixture}
               onEvaluate={handleEvaluate}
@@ -454,11 +440,13 @@ export function Workbench() {
           {/* Right Decision Panel (~60% on desktop: 7 of 12 columns) */}
           <div className="min-w-0 lg:col-span-7">
             <DecisionPanel
+              advancedMode={advancedMode}
               hasSelectedCase={activeRequest !== null}
               isEvaluating={isEvaluating}
               stages={stages}
               error={error}
               decision={decision}
+              proofAnalysis={proofAnalysis}
               rawCustomerMessage={
                 evaluatedRawMessage ?? activeRequest?.customer_message ?? null
               }
@@ -470,16 +458,6 @@ export function Workbench() {
           </div>
         </div>
       </main>
-
-      <footer className="editorial-glow-footer mt-8 border-t border-zinc-100 py-8">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 text-xs text-zinc-600 sm:px-8">
-          <span className="font-semibold text-zinc-900">CalibraShield</span>
-          <span>
-            Deterministic TypeScript Policy Engine · Non-executing audit
-            workbench
-          </span>
-        </div>
-      </footer>
     </div>
   );
 }

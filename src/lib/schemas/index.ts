@@ -3,10 +3,12 @@ export {
   AvailabilitySchema,
   PolicyPacketSchema,
   TransactionRecordSchema,
+  ProofAttachmentSchema,
   EvaluateRequestSchema,
   type Availability,
   type PolicyPacket,
   type TransactionRecord,
+  type ProofAttachment,
   type EvaluateRequest,
 } from "./input";
 
@@ -40,3 +42,12 @@ export {
   type SimulatedAction,
   type EvaluateOutput,
 } from "./output";
+
+export {
+  ProofAuthenticityStatusSchema,
+  ProofDocumentTypeSchema,
+  ProofExtractedFieldsSchema,
+  ProofAnalysisResultSchema,
+  type ProofAuthenticityStatus,
+  type ProofAnalysisResult,
+} from "./proof";

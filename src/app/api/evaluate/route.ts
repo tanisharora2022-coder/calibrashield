@@ -26,6 +26,11 @@ export async function POST(request: Request) {
       result.scrubbed_message.slice(0, 3_000)
     );
   }
+  if (result.status === 200 && result.proof_analysis) {
+    headers["X-CalibraShield-Proof-Analysis"] = encodeURIComponent(
+      JSON.stringify(result.proof_analysis).slice(0, 4_000)
+    );
+  }
 
   return NextResponse.json(result.body, {
     status: result.status,

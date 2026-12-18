@@ -41,3 +41,15 @@ export {
   type AnalyzeCaseOptions,
   type AnalyzeCaseResult,
 } from "./analyzeCase";
+
+export {
+  ProofAnalysisResultSchema,
+  ProofAuthenticityStatusSchema,
+  ProofDocumentTypeSchema,
+  ProofExtractedFieldsSchema,
+  analyzeProofImage,
+  type ProofAnalysisOutcome,
+  type ProofAnalysisResult,
+  type ProofAuthenticityStatus,
+  type ProofVisionAdapter,
+} from "./proofAnalyzer";

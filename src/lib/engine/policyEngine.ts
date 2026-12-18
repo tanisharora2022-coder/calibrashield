@@ -1,3 +1,4 @@
+import type { ProofAnalysisResult } from "../ai/proofAnalyzer";
 import type {
   Decision,
   ExtractionResult,
@@ -10,6 +11,7 @@ export interface PolicyEngineInput {
   policy_packet: PolicyPacket;
   transaction_records: TransactionRecord[];
   extraction: ExtractionResult;
+  proof_analysis?: ProofAnalysisResult;
 }
 
 export interface PolicyDecisionResult {
@@ -180,6 +182,34 @@ export function evaluatePolicy(
   // PRIORITY 1: ESCALATE
   // -------------------------------------------------------------------------
 
+  // 1.0 Uploaded proof suspected of AI generation or digital patching/tampering
+  if (
+    input.proof_analysis &&
+    (input.proof_analysis.authenticity_status === "suspected_ai_generated" ||
+      input.proof_analysis.authenticity_status ===
+        "suspected_tampered_or_patched")
+  ) {
+    const label =
+      input.proof_analysis.authenticity_status === "suspected_ai_generated"
+        ? "AI-generated image artifacts"
+        : "digital patching or tampering";
+    const proofEvidenceIds = dedupeStrings([
+      ...(availablePolicyId ? [availablePolicyId] : []),
+      input.proof_analysis.proof_id,
+      ...allVerifiedRecordSourceIds,
+    ]);
+    return {
+      decision: "escalate",
+      reason_code: "SUSPECTED_FORGED_OR_AI_PROOF",
+      evidence_ids: proofEvidenceIds,
+      missing_fields: [],
+      explanation: `Forensic inspection of the uploaded proof (${input.proof_analysis.filename}) detected visual indicators of ${label}. Because automated approval or rejection cannot rely on potentially altered proof, this case has been escalated for human fraud and policy review.`,
+      key_inconsistency_or_gap:
+        input.proof_analysis.forensic_signals[0] ??
+        `Uploaded proof flagged as ${input.proof_analysis.authenticity_status}.`,
+    };
+  }
+
   // 1a. Explicit records_conflict === true from verified records
   const recordsConflictEntries = getRecordEntries("records_conflict");
   const hasExplicitConflict = recordsConflictEntries.some(
@@ -271,7 +301,16 @@ export function evaluatePolicy(
   const refundWindowEntry = getAllVerifiedEntries("refund_window_days")[0];
   const refundWindowDays = normalizeNumericValue(refundWindowEntry?.value);
 
-  const purchaseAgeEntry = getRecordEntries("purchase_age_days")[0];
+  const purchaseAgeEntry =
+    getRecordEntries("purchase_age_days")[0] ??
+    (input.proof_analysis?.authenticity_status === "authentic_likely" &&
+    typeof input.proof_analysis.extracted_fields.purchase_age_days === "number"
+      ? {
+          value: input.proof_analysis.extracted_fields.purchase_age_days,
+          source_id: input.proof_analysis.proof_id,
+          source_type: "verified_record" as const,
+        }
+      : undefined);
   const purchaseAgeDays = normalizeNumericValue(purchaseAgeEntry?.value);
 
   const exceptionStatusEntry = getRecordEntries("exception_register_status")[0];

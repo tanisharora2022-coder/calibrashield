@@ -1,4 +1,4 @@
-import type { AnalyzeCaseResult } from "../ai";
+import type { AnalyzeCaseResult, ProofAnalysisResult } from "../ai";
 import {
   EvaluateOutputSchema,
   type EvaluateOutput,
@@ -11,6 +11,7 @@ import { evaluatePolicy } from "./policyEngine";
 export interface CalibrationRouterInput {
   request: EvaluateRequest;
   analysis: AnalyzeCaseResult;
+  proofAnalysis?: ProofAnalysisResult;
 }
 
 /**
@@ -68,11 +69,13 @@ export function routeCalibration(
     policy_packet: input.request.policy_packet,
     transaction_records: input.request.transaction_records,
     extraction,
+    proof_analysis: input.proofAnalysis,
   });
 
   const validatedEvidence = validateDecisionEvidence({
     policy_packet: input.request.policy_packet,
     transaction_records: input.request.transaction_records,
+    proof_attachment_id: input.request.proof_attachment?.id,
     candidate_evidence_ids: policyDecision.evidence_ids,
     tracked_facts: extraction.tracked_facts,
   });

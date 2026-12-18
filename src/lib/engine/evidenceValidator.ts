@@ -8,6 +8,7 @@ import { filterEvidenceIds, getAllowedEvidenceIds } from "../utils/ids";
 export interface EvidenceValidationInput {
   policy_packet: PolicyPacket;
   transaction_records: TransactionRecord[];
+  proof_attachment_id?: string;
   candidate_evidence_ids: readonly string[];
   tracked_facts: readonly TrackedFact[];
 }
@@ -52,6 +53,9 @@ export function validateDecisionEvidence(
     if (record.availability === "available") {
       availableEvidenceIds.push(record.id);
     }
+  }
+  if (input.proof_attachment_id && input.proof_attachment_id.trim().length > 0) {
+    availableEvidenceIds.push(input.proof_attachment_id);
   }
 
   const allSuppliedIds = new Set(getAllowedEvidenceIds(input));

@@ -2,19 +2,22 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, ExternalLink, ShieldCheck } from "lucide-react";
+import { BookOpen, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { StatusPill } from "@/components/ui/StatusPill";
 
 type ApiHealthState = "checking" | "operational" | "unreachable";
 
 export interface HeaderProps {
   benchmarkCount: number;
+  advancedMode: boolean;
+  onToggleAdvancedMode: (next: boolean) => void;
 }
 
-const GITHUB_URL =
-  process.env.NEXT_PUBLIC_GITHUB_URL || "https://github.com/calibrashield";
-
-export function Header({ benchmarkCount }: HeaderProps) {
+export function Header({
+  benchmarkCount,
+  advancedMode,
+  onToggleAdvancedMode,
+}: HeaderProps) {
   const [health, setHealth] = useState<ApiHealthState>("checking");
   const [serviceVersion, setServiceVersion] = useState<string | null>(null);
 
@@ -65,9 +68,7 @@ export function Header({ benchmarkCount }: HeaderProps) {
   const healthPill =
     health === "operational"
       ? {
-          label: serviceVersion
-            ? `API Operational · v${serviceVersion}`
-            : "API Operational",
+          label: serviceVersion ? `API Live · v${serviceVersion}` : "API Live",
           tone: "emerald" as const,
           pulse: false,
         }
@@ -78,24 +79,23 @@ export function Header({ benchmarkCount }: HeaderProps) {
             pulse: true,
           }
         : {
-            label: "API Unreachable",
+            label: "API Offline",
             tone: "rose" as const,
             pulse: false,
           };
 
   return (
     <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
-        {/* Left Brand Wordmark */}
+      <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <a
           href="#top"
           className="flex min-w-0 items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-900 bg-zinc-950 text-white">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-950 text-white">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <span className="block truncate text-sm font-bold tracking-tight text-zinc-950 sm:text-base">
+            <span className="block truncate text-sm font-bold tracking-tight text-zinc-950">
               CalibraShield
             </span>
             <span className="block truncate text-[11px] text-zinc-500">
@@ -104,10 +104,9 @@ export function Header({ benchmarkCount }: HeaderProps) {
           </div>
         </a>
 
-        {/* Center Editorial Links + Live Status */}
         <nav
-          aria-label="System status and navigation"
-          className="flex flex-wrap items-center gap-2 sm:gap-3"
+          aria-label="Workspace controls and status"
+          className="flex flex-wrap items-center gap-2"
         >
           <StatusPill
             label={healthPill.label}
@@ -115,39 +114,47 @@ export function Header({ benchmarkCount }: HeaderProps) {
             pulse={healthPill.pulse}
             ariaLabel={`API health status: ${healthPill.label}`}
           />
-          <StatusPill
-            label={`Benchmarks · ${benchmarkCount} Scenarios`}
-            tone="sky"
-            dot={false}
-            ariaLabel={`${benchmarkCount} benchmark scenarios loaded`}
-          />
+
+          <div
+            role="group"
+            aria-label="Interface complexity mode"
+            className="inline-flex rounded-full border border-zinc-200 bg-zinc-100/80 p-0.5"
+          >
+            <button
+              type="button"
+              onClick={() => onToggleAdvancedMode(false)}
+              aria-pressed={!advancedMode}
+              className={`rounded-full px-3 py-1 text-[11px] font-medium transition-colors ${
+                !advancedMode
+                  ? "bg-white text-zinc-950 shadow-xs"
+                  : "text-zinc-500 hover:text-zinc-900"
+              }`}
+            >
+              Simple
+            </button>
+            <button
+              type="button"
+              onClick={() => onToggleAdvancedMode(true)}
+              aria-pressed={advancedMode}
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium transition-colors ${
+                advancedMode
+                  ? "bg-white text-zinc-950 shadow-xs"
+                  : "text-zinc-500 hover:text-zinc-900"
+              }`}
+            >
+              <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
+              <span>Advanced</span>
+            </button>
+          </div>
 
           <Link
             href="/prompts"
-            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+            title={`${benchmarkCount} built-in scenarios · View prompt governance`}
+            className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-white px-3 py-1 text-[11px] font-medium text-zinc-600 transition-colors hover:border-zinc-400 hover:text-zinc-950"
           >
-            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+            <BookOpen className="h-3 w-3" aria-hidden="true" />
             <span>PROMPTS.md</span>
           </Link>
-
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
-          >
-            <span>GitHub</span>
-            <ExternalLink className="h-3 w-3" aria-hidden="true" />
-          </a>
-
-          {/* Signature Editorial Pill Outline CTA */}
-          <a
-            href="#workbench"
-            className="hidden items-center gap-2 rounded-full border border-zinc-900 bg-white px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-950 transition-colors hover:bg-zinc-950 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 md:inline-flex"
-          >
-            <span>Open Workbench</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </a>
         </nav>
       </div>
     </header>

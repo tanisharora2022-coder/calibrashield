@@ -1,7 +1,9 @@
 import {
   EvaluateOutputSchema,
+  ProofAnalysisResultSchema,
   type EvaluateOutput,
   type EvaluateRequest,
+  type ProofAnalysisResult,
 } from "../schemas";
 
 export interface EvaluateApiError {
@@ -22,6 +24,7 @@ export type EvaluateApiResult =
       ok: true;
       data: EvaluateOutput;
       scrubbedMessage: string | null;
+      proofAnalysis: ProofAnalysisResult | null;
     }
   | {
       ok: false;
@@ -135,10 +138,29 @@ export async function evaluateCaseApi(
       }
     }
 
+    const rawProofHeader = response.headers.get(
+      "X-CalibraShield-Proof-Analysis"
+    );
+    let proofAnalysis: ProofAnalysisResult | null = null;
+    if (rawProofHeader) {
+      try {
+        const parsedProof: unknown = JSON.parse(
+          decodeURIComponent(rawProofHeader)
+        );
+        const validatedProof = ProofAnalysisResultSchema.safeParse(parsedProof);
+        if (validatedProof.success) {
+          proofAnalysis = validatedProof.data;
+        }
+      } catch {
+        proofAnalysis = null;
+      }
+    }
+
     return {
       ok: true,
       data: validated.data,
       scrubbedMessage,
+      proofAnalysis,
     };
   } catch {
     if (timedOut) {
