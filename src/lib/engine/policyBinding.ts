@@ -245,7 +245,7 @@ export function extractAuthoritativeStructuredFacts(
     }
 
     const writtenApprovalMatch = text.match(
-      /written_approval_status\s*=\s*([a-z_]+)/i
+      /(?:written_approval_status|peak_leave_approval_status)\s*[:=]\s*([a-z_]+)/i
     );
     if (writtenApprovalMatch) {
       facts.push({
@@ -256,7 +256,9 @@ export function extractAuthoritativeStructuredFacts(
       });
     }
 
-    const balanceMatch = text.match(/available_balance\s*=\s*(\d+)/i);
+    const balanceMatch = text.match(
+      /(?:available_balance|paid_leave_balance_days)\s*[:=]\s*(\d+)/i
+    );
     if (balanceMatch) {
       facts.push({
         field: "available_balance",

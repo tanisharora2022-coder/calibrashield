@@ -620,6 +620,7 @@ export function evaluatePolicy(
 
     if (
       writtenApprovalStatus === "confirmed_approval" ||
+      writtenApprovalStatus === "written_approval_recorded" ||
       writtenApprovalStatus === "confirmed" ||
       writtenApprovalStatus === "approved"
     ) {
@@ -645,6 +646,8 @@ export function evaluatePolicy(
 
     if (
       writtenApprovalStatus === "no_approval" ||
+      writtenApprovalStatus === "no_written_approval" ||
+      writtenApprovalStatus === "not_recorded" ||
       writtenApprovalStatus === "not_found" ||
       writtenApprovalStatus === "none"
     ) {

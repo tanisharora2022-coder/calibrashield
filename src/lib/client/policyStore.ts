@@ -41,6 +41,48 @@ export function getDefaultManagedPolicies(): ManagedPolicy[] {
   }));
 }
 
+function sanitizeStoredPolicy(raw: unknown): ManagedPolicy | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  if (
+    typeof obj.id !== "string" ||
+    typeof obj.name !== "string" ||
+    typeof obj.topicLabel !== "string" ||
+    typeof obj.domain !== "string" ||
+    typeof obj.version !== "string" ||
+    typeof obj.content !== "string" ||
+    (obj.availability !== "available" && obj.availability !== "offline")
+  ) {
+    return null;
+  }
+  const cleanId = obj.id.trim().slice(0, 128);
+  const cleanName = obj.name.trim().slice(0, 200);
+  const cleanTopic = obj.topicLabel.trim().slice(0, 80);
+  if (!cleanId || !cleanName || !cleanTopic) return null;
+
+  return {
+    id: cleanId,
+    name: cleanName,
+    topicLabel: cleanTopic,
+    domain: obj.domain.trim().slice(0, 120) || "Enterprise Policy",
+    version: obj.version.trim().slice(0, 32) || "1.0",
+    benchmarkedAgainst: Array.isArray(obj.benchmarkedAgainst)
+      ? obj.benchmarkedAgainst
+          .filter((x): x is string => typeof x === "string")
+          .slice(0, 10)
+      : [],
+    governingRulesSummary: Array.isArray(obj.governingRulesSummary)
+      ? obj.governingRulesSummary
+          .filter((x): x is string => typeof x === "string")
+          .slice(0, 6)
+      : [],
+    content: obj.content.slice(0, 50_000),
+    availability: obj.availability,
+    isCustom: Boolean(obj.isCustom),
+    modifiedLocally: Boolean(obj.modifiedLocally),
+  };
+}
+
 export function loadFrontendPolicies(): ManagedPolicy[] {
   if (typeof window === "undefined") {
     return getDefaultManagedPolicies();
@@ -52,7 +94,11 @@ export function loadFrontendPolicies(): ManagedPolicy[] {
     if (!Array.isArray(parsed) || parsed.length === 0) {
       return getDefaultManagedPolicies();
     }
-    return parsed as ManagedPolicy[];
+    const sanitized = parsed
+      .slice(0, 25)
+      .map(sanitizeStoredPolicy)
+      .filter((item): item is ManagedPolicy => item !== null);
+    return sanitized.length > 0 ? sanitized : getDefaultManagedPolicies();
   } catch {
     return getDefaultManagedPolicies();
   }
@@ -60,7 +106,10 @@ export function loadFrontendPolicies(): ManagedPolicy[] {
 
 export function saveFrontendPolicies(policies: ManagedPolicy[]): void {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(POLICY_STORAGE_KEY, JSON.stringify(policies));
+  window.localStorage.setItem(
+    POLICY_STORAGE_KEY,
+    JSON.stringify(policies.slice(0, 25))
+  );
 }
 
 export function resetFrontendPolicies(): ManagedPolicy[] {
