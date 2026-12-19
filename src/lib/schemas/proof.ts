@@ -38,6 +38,9 @@ export const ProofForensicMetricsSchema = z
     entropy_variance: z.number().finite().min(0).max(100),
     math_verified: z.enum(["passed", "mismatch", "not_applicable"]),
     date_verified: z.enum(["passed", "future_date", "not_applicable"]),
+    stock_or_sample_detected: z.boolean().optional(),
+    duplicate_proof_reuse: z.boolean().optional(),
+    sha256_prefix: z.string().max(16).optional(),
   })
   .strict();
 
@@ -55,6 +58,8 @@ export const ProofExtractedFieldsSchema = z
     is_self_authored_text: z.boolean().optional(),
     has_commercial_markers: z.boolean().optional(),
     issuer_software: z.string().max(120).optional(),
+    is_stock_or_sample_template: z.boolean().optional(),
+    detected_watermark_or_placeholder: z.string().max(160).optional(),
   })
   .strict();
 

@@ -22,6 +22,7 @@ import {
   computeExactPurchaseAgeDays,
   verifyReceiptArithmetic,
 } from "./receiptMath";
+import { checkAndRecordProofFingerprint } from "../security/proofFingerprint";
 
 const DEFAULT_VISION_MODEL = "gemini-3.5-flash-lite";
 
@@ -46,6 +47,7 @@ interface BinaryForensicFindings {
   aiMetadataMatches: string[];
   editorMetadataMatches: string[];
   selfAuthoredDocMatches: string[];
+  stockTemplateMatches: string[];
   pdfIncrementalRevisions: number;
   pdfDigitallySigned: boolean;
   detectedProducer?: string;
@@ -134,6 +136,60 @@ const SELF_AUTHORED_DOC_PATTERNS: ReadonlyArray<{ label: string; regex: RegExp }
   },
 ];
 
+// Stock photo agencies & online fake-receipt / template generators
+const STOCK_TEMPLATE_METADATA_PATTERNS: ReadonlyArray<{
+  label: string;
+  regex: RegExp;
+}> = [
+  { label: "Shutterstock stock image", regex: /\bShutterstock\b/i },
+  { label: "Getty Images / iStock", regex: /\bGetty\s*Images\b|\biStock(?:photo)?\b/i },
+  { label: "Alamy / Dreamstime / 123RF stock", regex: /\bAlamy\b|\bDreamstime\b|\b123RF\b|\bDepositphotos\b/i },
+  { label: "Freepik / Vecteezy / Adobe Stock template", regex: /\bFreepik\b|\bVecteezy\b|\bAdobe\s*Stock\b|\bEnvato\b/i },
+  {
+    label: "Online Receipt / Invoice Template Generator",
+    regex: /\bMakeReceipt\b|\bFakeReceipt\b|\bCustomReceipt\b|\bReceiptGenerator\b|\bExpenseReceipt\b|\bTemplate\.net\b|\bInvoiceSimple\b/i,
+  },
+];
+
+// Deterministic placeholder/sample text patterns found on internet sample receipts
+const SAMPLE_PLACEHOLDER_PATTERNS: ReadonlyArray<{
+  label: string;
+  regex: RegExp;
+}> = [
+  { label: "Shutterstock watermark", regex: /\bshutterstock\b/i },
+  { label: "Getty / iStock watermark", regex: /\bgetty\s*images?\b|\bistock(?:photo)?\b/i },
+  { label: "Stock photo watermark (Alamy/Dreamstime/Freepik/123RF)", regex: /\balamy\b|\bdreamstime\b|\bfreepik\b|\bvecteezy\b|\b123rf\b|\bdepositphotos\b/i },
+  { label: "Fake receipt generator branding", regex: /\bfakereceipt\b|\bmakereceipt\b|\breceipt\s*generator\b|\bexpense\s*receipt\s*maker\b/i },
+  { label: "Explicit SAMPLE / SPECIMEN / TEMPLATE label", regex: /\bsample\s+(?:receipt|invoice|bill|store|shop|merchant)\b|\b(?:receipt|invoice)\s+template\b|\bspecimen\b|\bfor\s+demonstration\s+only\b|\bnot\s+a\s+real\s+receipt\b/i },
+  { label: "Placeholder identity (John/Jane Doe or Lorem Ipsum)", regex: /\bjohn\s+doe\b|\bjane\s+doe\b|\blorem\s+ipsum\b|\byour\s+(?:company|store|business|shop)\s+name\b|\bcompany\s+name\s+here\b|\bitem\s+description\s+here\b|\b123\s+main\s+st(?:reet)?\b|\bacme\s+corp(?:oration)?\b|\bdemo\s+store\b|\bexample\s+(?:store|corp|company|merchant)\b/i },
+];
+
+export function detectStockOrSampleMarkers(params: {
+  filename: string;
+  merchant?: string;
+  orderId?: string;
+  extractedSummary: string;
+  lineItems?: ReadonlyArray<{ label: string; amount: string }>;
+  citations?: ReadonlyArray<{ field: string; quote: string }>;
+}): string[] {
+  const haystackParts = [
+    params.filename,
+    params.merchant ?? "",
+    params.orderId ?? "",
+    params.extractedSummary,
+    ...(params.lineItems ?? []).map((li) => `${li.label} ${li.amount}`),
+    ...(params.citations ?? []).map((c) => c.quote),
+  ];
+  const combined = haystackParts.join(" | ");
+  const matches: string[] = [];
+  for (const pattern of SAMPLE_PLACEHOLDER_PATTERNS) {
+    if (pattern.regex.test(combined)) {
+      matches.push(pattern.label);
+    }
+  }
+  return matches;
+}
+
 function computeSliceEntropy(slice: Uint8Array): number {
   if (slice.length === 0) return 0;
   const counts = new Uint32Array(256);
@@ -194,6 +250,7 @@ export function inspectProofBinaryForensics(
   const aiMetadataMatches: string[] = [];
   const editorMetadataMatches: string[] = [];
   const selfAuthoredDocMatches: string[] = [];
+  const stockTemplateMatches: string[] = [];
 
   let buf: Buffer;
   try {
@@ -207,6 +264,7 @@ export function inspectProofBinaryForensics(
       aiMetadataMatches: [],
       editorMetadataMatches: [],
       selfAuthoredDocMatches: [],
+      stockTemplateMatches: [],
       pdfIncrementalRevisions: 0,
       pdfDigitallySigned: false,
       signals: ["Uploaded proof base64 payload could not be decoded cleanly."],
@@ -280,6 +338,15 @@ export function inspectProofBinaryForensics(
     }
   }
 
+  for (const pattern of STOCK_TEMPLATE_METADATA_PATTERNS) {
+    if (pattern.regex.test(metadataText)) {
+      stockTemplateMatches.push(pattern.label);
+      signals.push(
+        `Stock photo or online receipt-template generator metadata detected (${pattern.label}).`
+      );
+    }
+  }
+
   let pdfIncrementalRevisions = 0;
   let pdfDigitallySigned = false;
   let detectedProducer: string | undefined;
@@ -327,6 +394,7 @@ export function inspectProofBinaryForensics(
     aiMetadataMatches,
     editorMetadataMatches,
     selfAuthoredDocMatches,
+    stockTemplateMatches,
     pdfIncrementalRevisions,
     pdfDigitallySigned,
     detectedProducer,
@@ -367,9 +435,12 @@ B. AI-GENERATED SYNTHETIC ARTIFACTS ("suspected_ai_generated"):
 C. SELF-AUTHORED WORD / FAKE SCHEME DETECTION ("suspected_tampered_or_patched"):
    - Carefully distinguish a GENUINELY ISSUED commercial bill/invoice/receipt/official notice (merchant branding/header, structured POS or billing table, invoice/order reference, tax/VAT/GST or payment method details) from a SELF-AUTHORED document written in Microsoft Word, Google Docs, Notepad, or a plain text screenshot fabricating a fake scheme, refund approval, or made-up receipt.
    - If the upload is plain user-typed prose, generic word-processor paragraphs on a blank page, or lacks basic commercial/official issuance structure, set "is_self_authored_text": true, "has_commercial_markers": false, and "authenticity_status": "suspected_tampered_or_patched".
-D. AUTHENTIC LIKELY ("authentic_likely"):
-   - Genuine issued document layout, consistent typography, coherent line-item math, commercial/official markers present ("has_commercial_markers": true, "is_self_authored_text": false), and zero visible patch seams or generative artifacts.
-E. INCONCLUSIVE ("inconclusive"):
+D. STOCK PHOTO WATERMARKS & INTERNET SAMPLE TEMPLATES ("suspected_tampered_or_patched"):
+   - Inspect for diagonal/tiled stock-photo watermarks ("Shutterstock", "Getty Images", "iStock", "Alamy", "123RF", "Dreamstime", "Freepik", "Vecteezy") or internet sample/template receipt markers ("SAMPLE", "SPECIMEN", "TEMPLATE", "VOID", "Lorem Ipsum", "John Doe", "Your Company Name", "123 Main St", "Acme Corp", "MakeReceipt", "FakeReceipt").
+   - If detected, set "is_stock_or_sample_template": true, "detected_watermark_or_placeholder": "<exact visible marker>", and "authenticity_status": "suspected_tampered_or_patched".
+E. AUTHENTIC LIKELY ("authentic_likely"):
+   - Genuine issued document layout, consistent typography, coherent line-item math, commercial/official markers present ("has_commercial_markers": true, "is_self_authored_text": false, "is_stock_or_sample_template": false), and zero visible patch seams, stock watermarks, or generative artifacts.
+F. INCONCLUSIVE ("inconclusive"):
    - Image is too blurry, heavily cropped, low-resolution, or missing key document fields to verify authenticity reliably.
 
 Be rigorous yet fair: do NOT falsely flag normal smartphone camera noise or mild JPEG compression as tampering when typography, alignment, commercial structure, and math are coherent.
@@ -392,7 +463,9 @@ Return ONLY a single valid JSON object matching this exact schema (omit optional
     "shows_damage"?: boolean,
     "is_self_authored_text"?: boolean,
     "has_commercial_markers"?: boolean,
-    "issuer_software"?: string
+    "issuer_software"?: string,
+    "is_stock_or_sample_template"?: boolean,
+    "detected_watermark_or_placeholder"?: string
   },
   "forensic_signals": string[],
   "citations"?: [
@@ -488,6 +561,7 @@ export async function analyzeProofImage(
   options?: {
     adapter?: ProofVisionAdapter;
     timeoutMs?: number;
+    caseId?: string;
   }
 ): Promise<ProofAnalysisOutcome> {
   const adapter = options?.adapter ?? createDefaultGeminiVisionAdapter();
@@ -506,6 +580,13 @@ export async function analyzeProofImage(
   }
 
   const binaryForensics = inspectProofBinaryForensics(proof);
+  const fingerprint = options?.caseId
+    ? checkAndRecordProofFingerprint({
+        caseId: options.caseId,
+        filename: proof.filename,
+        base64Data: proof.base64_data,
+      })
+    : null;
 
   const todayIso = new Date().toISOString().slice(0, 10);
   const safeFilename = proof.filename
@@ -559,6 +640,28 @@ export async function analyzeProofImage(
       refinedFields.is_self_authored_text = true;
     }
 
+    const textStockMatches = detectStockOrSampleMarkers({
+      filename: proof.filename,
+      merchant: refinedFields.merchant,
+      orderId: refinedFields.order_id,
+      extractedSummary: parsed.extracted_summary,
+      lineItems: refinedFields.line_items,
+      citations: parsed.citations,
+    });
+    const combinedStockMatches = Array.from(
+      new Set([...binaryForensics.stockTemplateMatches, ...textStockMatches])
+    );
+    const stockOrSampleDetected =
+      combinedStockMatches.length > 0 ||
+      refinedFields.is_stock_or_sample_template === true;
+
+    if (stockOrSampleDetected) {
+      refinedFields.is_stock_or_sample_template = true;
+      if (!refinedFields.detected_watermark_or_placeholder && combinedStockMatches[0]) {
+        refinedFields.detected_watermark_or_placeholder = combinedStockMatches[0];
+      }
+    }
+
     const isClaimedCommercialDoc =
       parsed.document_type === "receipt" || parsed.document_type === "invoice";
     const failedCommercialStructureCheck =
@@ -566,7 +669,7 @@ export async function analyzeProofImage(
       (isClaimedCommercialDoc &&
         refinedFields.has_commercial_markers === false);
 
-    // Fuse deterministic metadata + word-processor producer + commercial structure + math + date findings
+    // Fuse deterministic metadata + stock/sample template + word-processor producer + commercial structure + math + date findings
     let finalStatus: ProofAuthenticityStatus = parsed.authenticity_status;
     let finalConfidence = parsed.authenticity_confidence;
     if (binaryForensics.aiMetadataMatches.length > 0) {
@@ -574,6 +677,7 @@ export async function analyzeProofImage(
       finalConfidence = "high";
     } else if (
       !binaryForensics.headerValid ||
+      stockOrSampleDetected ||
       binaryForensics.selfAuthoredDocMatches.length > 0 ||
       failedCommercialStructureCheck ||
       (binaryForensics.editorMetadataMatches.length > 0 &&
@@ -585,6 +689,7 @@ export async function analyzeProofImage(
         finalStatus = "suspected_tampered_or_patched";
         if (
           !binaryForensics.headerValid ||
+          stockOrSampleDetected ||
           binaryForensics.selfAuthoredDocMatches.length > 0 ||
           refinedFields.is_self_authored_text === true
         ) {
@@ -599,6 +704,20 @@ export async function analyzeProofImage(
     if (mathCheck.signal) extraDeterministicSignals.push(mathCheck.signal);
     if (dateCheck.signal && dateCheck.status === "future_date") {
       extraDeterministicSignals.push(dateCheck.signal);
+    }
+    if (stockOrSampleDetected) {
+      const markerLabel =
+        refinedFields.detected_watermark_or_placeholder ??
+        combinedStockMatches.join(", ") ??
+        "stock watermark or sample placeholder";
+      extraDeterministicSignals.push(
+        `Stock-photo watermark or internet sample/template marker detected (${markerLabel}): sample or stock receipts cannot serve as valid proof.`
+      );
+    }
+    if (fingerprint?.reusedAcrossCases) {
+      extraDeterministicSignals.push(
+        `Duplicate proof file reuse detected (SHA-256 ${fingerprint.sha256Prefix}): this exact file was already submitted in case ${fingerprint.priorCaseId}.`
+      );
     }
     if (
       failedCommercialStructureCheck &&
@@ -624,6 +743,11 @@ export async function analyzeProofImage(
       entropy_variance: binaryForensics.entropyVariance,
       math_verified: mathCheck.status,
       date_verified: dateCheck.status,
+      ...(stockOrSampleDetected ? { stock_or_sample_detected: true } : {}),
+      ...(fingerprint?.reusedAcrossCases
+        ? { duplicate_proof_reuse: true }
+        : {}),
+      ...(fingerprint ? { sha256_prefix: fingerprint.sha256Prefix } : {}),
     };
 
     const result: ProofAnalysisResult = {
@@ -660,6 +784,7 @@ export async function analyzeProofAttachments(
   options?: {
     adapter?: ProofVisionAdapter;
     timeoutMs?: number;
+    caseId?: string;
   }
 ): Promise<ProofAnalysisResult[]> {
   if (proofs.length === 0) return [];

@@ -105,6 +105,7 @@ export async function executeEvaluatePipeline(
         ? analyzeProofAttachments(allProofs, {
             adapter: aiOptions?.proofAdapter,
             timeoutMs: aiOptions?.timeoutMs,
+            caseId: requestData.case_id,
           })
         : Promise.resolve([] as ProofAnalysisResult[]),
     ]);

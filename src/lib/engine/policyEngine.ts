@@ -15,6 +15,8 @@ import {
 } from "./policyBinding";
 import { compileCustomPolicyRules } from "./policyCompiler";
 import {
+  crossCheckProofMerchantAgainstPolicy,
+  crossCheckProofsAgainstMessage,
   crossCheckProofsAgainstRecords,
   type ReceiptCrossCheckSummary,
 } from "./receiptCrossCheck";
@@ -22,6 +24,7 @@ import {
 export interface PolicyEngineInput {
   policy_packet: PolicyPacket;
   transaction_records: TransactionRecord[];
+  customer_message?: string;
   extraction: ExtractionResult;
   proof_analysis?: ProofAnalysisResult;
   proof_analyses?: ProofAnalysisResult[];
@@ -260,6 +263,37 @@ export function evaluatePolicy(
     allProofAnalyses,
     input.transaction_records
   );
+  const merchantCheck = crossCheckProofMerchantAgainstPolicy(
+    allProofAnalyses,
+    input.policy_packet,
+    binding.family
+  );
+  const messageCheck = crossCheckProofsAgainstMessage(
+    allProofAnalyses,
+    input.customer_message
+  );
+
+  const combinedCrossCheck: ReceiptCrossCheckSummary = {
+    has_mismatch:
+      crossCheck.has_mismatch ||
+      merchantCheck.has_mismatch ||
+      messageCheck.has_mismatch,
+    checks: [
+      ...crossCheck.checks,
+      ...merchantCheck.checks,
+      ...messageCheck.checks,
+    ],
+    mismatched_proof_ids: dedupeStrings([
+      ...crossCheck.mismatched_proof_ids,
+      ...merchantCheck.mismatched_proof_ids,
+      ...messageCheck.mismatched_proof_ids,
+    ]),
+    mismatched_record_ids: dedupeStrings([
+      ...crossCheck.mismatched_record_ids,
+      ...merchantCheck.mismatched_record_ids,
+      ...messageCheck.mismatched_record_ids,
+    ]),
+  };
 
   const withTrace = (
     result: Omit<PolicyDecisionResult, "decision_trace">,
@@ -272,13 +306,83 @@ export function evaluatePolicy(
       policy_family: binding.family,
       recommended_next_action: nextAction,
       rule_checks: ruleChecks,
-      ...(crossCheck.checks.length > 0 ? { receipt_cross_check: crossCheck } : {}),
+      ...(combinedCrossCheck.checks.length > 0
+        ? { receipt_cross_check: combinedCrossCheck }
+        : {}),
     },
   });
 
   // -------------------------------------------------------------------------
   // PRIORITY 1: ESCALATE
   // -------------------------------------------------------------------------
+  // 1A. Stock photo watermark or internet sample/template receipt -> ESCALATE
+  const stockTemplateProof = allProofAnalyses.find(
+    (pa) =>
+      pa.extracted_fields.is_stock_or_sample_template === true ||
+      pa.forensic_metrics?.stock_or_sample_detected === true
+  );
+  if (stockTemplateProof) {
+    const marker =
+      stockTemplateProof.extracted_fields.detected_watermark_or_placeholder ??
+      "stock watermark or sample template marker";
+    ruleChecks.push({
+      step: "Proof Forensics",
+      status: "failed",
+      detail: `Uploaded proof ${stockTemplateProof.filename} flagged as stock/sample template (${marker}).`,
+    });
+    const proofEvidenceIds = dedupeStrings([
+      ...(availablePolicyId ? [availablePolicyId] : []),
+      stockTemplateProof.proof_id,
+      ...allVerifiedRecordSourceIds,
+    ]);
+    return withTrace(
+      {
+        decision: "escalate",
+        reason_code: "STOCK_OR_SAMPLE_TEMPLATE_PROOF",
+        evidence_ids: proofEvidenceIds,
+        missing_fields: [],
+        explanation: `Forensic inspection of ${stockTemplateProof.filename} detected a stock-photo watermark or internet sample receipt marker (${marker}). Sample templates and watermarked images cannot verify a real transaction, so this request has been escalated for human fraud review.`,
+        key_inconsistency_or_gap:
+          stockTemplateProof.forensic_signals[0] ??
+          `Uploaded proof contains stock/sample template marker: ${marker}.`,
+      },
+      "Reject or manually verify; require a genuine unwatermarked transaction receipt."
+    );
+  }
+
+  // 1B. Duplicate / Reused proof file across different cases (SHA-256) -> ESCALATE
+  const reusedProof = allProofAnalyses.find(
+    (pa) => pa.forensic_metrics?.duplicate_proof_reuse === true
+  );
+  if (reusedProof) {
+    const hashPrefix = reusedProof.forensic_metrics?.sha256_prefix ?? "matched";
+    ruleChecks.push({
+      step: "Duplicate Proof Check",
+      status: "failed",
+      detail: `SHA-256 (${hashPrefix}) of ${reusedProof.filename} was already submitted under a previous case.`,
+    });
+    const proofEvidenceIds = dedupeStrings([
+      ...(availablePolicyId ? [availablePolicyId] : []),
+      reusedProof.proof_id,
+      ...allVerifiedRecordSourceIds,
+    ]);
+    return withTrace(
+      {
+        decision: "escalate",
+        reason_code: "DUPLICATE_REUSED_PROOF",
+        evidence_ids: proofEvidenceIds,
+        missing_fields: [],
+        explanation: `The uploaded proof file (${reusedProof.filename}, SHA-256 ${hashPrefix}) matches an identical file previously submitted in another case. Because reused or copied internet receipts cannot be auto-approved across claims, this case has been escalated for fraud verification.`,
+        key_inconsistency_or_gap:
+          reusedProof.forensic_signals.find((s) =>
+            s.toLowerCase().includes("duplicate proof")
+          ) ?? `Exact proof file fingerprint (${hashPrefix}) reused across cases.`,
+      },
+      "Inspect prior case with matching proof SHA-256 fingerprint to prevent duplicate or copied claims."
+    );
+  }
+
+  // 1C. AI-generated or digitally patched/self-authored proof -> ESCALATE
   const flaggedProof = allProofAnalyses.find(
     (pa) =>
       pa.authenticity_status === "suspected_ai_generated" ||
@@ -395,6 +499,78 @@ export function evaluatePolicy(
       step: "Receipt vs. Record Cross-Check",
       status: "passed",
       detail: `Verified ${crossCheck.checks.length} receipt field(s) match authoritative database records.`,
+    });
+  }
+
+  // Receipt Merchant vs. Governing Policy Issuer Mismatch -> ESCALATE
+  if (merchantCheck.has_mismatch) {
+    const firstMismatch = merchantCheck.checks.find(
+      (c) => c.status === "mismatch"
+    )!;
+    ruleChecks.push({
+      step: "Merchant vs. Policy Check",
+      status: "failed",
+      detail: `Receipt merchant "${firstMismatch.proof_value}" does not match governing policy issuer "${firstMismatch.record_value}".`,
+    });
+    const mismatchEvidenceIds = dedupeStrings([
+      ...(availablePolicyId ? [availablePolicyId] : []),
+      ...merchantCheck.mismatched_proof_ids,
+      ...allVerifiedRecordSourceIds,
+    ]);
+    return withTrace(
+      {
+        decision: "escalate",
+        reason_code: "MERCHANT_MISMATCH_WITH_POLICY",
+        evidence_ids: mismatchEvidenceIds,
+        missing_fields: [],
+        explanation: `The uploaded proof (${firstMismatch.proof_id}) was issued by "${firstMismatch.proof_value}", which does not match the governing policy organization ("${firstMismatch.record_value}"). Because a receipt from an unrelated merchant or external source cannot satisfy this policy automatically, the request has been escalated for human review.`,
+        key_inconsistency_or_gap: `Receipt merchant "${firstMismatch.proof_value}" does not match policy issuer "${firstMismatch.record_value}".`,
+      },
+      "Verify whether the requester uploaded an internet or third-party merchant receipt."
+    );
+  }
+
+  if (merchantCheck.checks.length > 0) {
+    ruleChecks.push({
+      step: "Merchant vs. Policy Check",
+      status: "passed",
+      detail: `Receipt merchant aligns with governing policy issuer (${merchantCheck.checks[0].record_value}).`,
+    });
+  }
+
+  // Customer Message Claim vs. Uploaded Receipt Mismatch -> ESCALATE
+  if (messageCheck.has_mismatch) {
+    const firstMismatch = messageCheck.checks.find(
+      (c) => c.status === "mismatch"
+    )!;
+    ruleChecks.push({
+      step: "Claim vs. Receipt Cross-Check",
+      status: "failed",
+      detail: `Customer message ${firstMismatch.field} ("${firstMismatch.record_value}") contradicts uploaded proof ${firstMismatch.proof_id} ("${firstMismatch.proof_value}").`,
+    });
+    const mismatchEvidenceIds = dedupeStrings([
+      ...(availablePolicyId ? [availablePolicyId] : []),
+      ...messageCheck.mismatched_proof_ids,
+      ...allVerifiedRecordSourceIds,
+    ]);
+    return withTrace(
+      {
+        decision: "escalate",
+        reason_code: "RECEIPT_MISMATCH_WITH_CLAIM",
+        evidence_ids: mismatchEvidenceIds,
+        missing_fields: [],
+        explanation: `The details stated in the customer request (${firstMismatch.field}: ${firstMismatch.record_value}) contradict the uploaded proof (${firstMismatch.proof_id}: ${firstMismatch.proof_value}). Because the submitted receipt does not match the customer's stated purchase, this case has been escalated for verification.`,
+        key_inconsistency_or_gap: `Claimed ${firstMismatch.field} (${firstMismatch.record_value}) contradicts uploaded receipt (${firstMismatch.proof_value}).`,
+      },
+      "Confirm whether the requester attached an unrelated or copied receipt."
+    );
+  }
+
+  if (messageCheck.checks.length > 0) {
+    ruleChecks.push({
+      step: "Claim vs. Receipt Cross-Check",
+      status: "passed",
+      detail: `Customer message details match ${messageCheck.checks.length} extracted receipt field(s).`,
     });
   }
 

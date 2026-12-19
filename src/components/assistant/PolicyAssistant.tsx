@@ -232,6 +232,27 @@ function ProofForensicsCard({
                 {analysis.forensic_metrics.date_verified}
               </span>
             </div>
+            {(analysis.forensic_metrics.stock_or_sample_detected ||
+              analysis.forensic_metrics.duplicate_proof_reuse ||
+              analysis.forensic_metrics.sha256_prefix) && (
+              <div className="col-span-2 flex flex-wrap items-center gap-2 border-t border-indigo-200/70 pt-2 sm:col-span-3 lg:col-span-6">
+                {analysis.forensic_metrics.sha256_prefix && (
+                  <span className="rounded-md bg-white/80 px-2 py-0.5 text-[10px] text-slate-600">
+                    SHA-256: {analysis.forensic_metrics.sha256_prefix}
+                  </span>
+                )}
+                {analysis.forensic_metrics.stock_or_sample_detected && (
+                  <span className="rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
+                    Stock / Sample Template Flagged
+                  </span>
+                )}
+                {analysis.forensic_metrics.duplicate_proof_reuse && (
+                  <span className="rounded-md bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
+                    Duplicate Proof Reuse Detected
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -1012,7 +1033,7 @@ export function PolicyAssistant({
                           <div className="pearl-card rounded-2xl border border-indigo-100 p-4">
                             <div className="mb-2 flex items-center justify-between gap-2">
                               <h3 className="font-mono text-[10px] font-semibold tracking-wider text-indigo-700 uppercase">
-                                Receipt vs. Record Cross-Check
+                                Receipt Cross-Check (Policy, Claim &amp; Records)
                               </h3>
                               <StatusPill
                                 label={

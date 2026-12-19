@@ -110,6 +110,7 @@ export function routeCalibrationWithTrace(
   const policyDecision = evaluatePolicy({
     policy_packet: input.request.policy_packet,
     transaction_records: input.request.transaction_records,
+    customer_message: input.request.customer_message,
     extraction,
     proof_analysis: input.proofAnalysis,
     proof_analyses: input.proofAnalyses,
