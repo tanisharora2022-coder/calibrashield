@@ -21,13 +21,13 @@ const oswald = Oswald({
 export const metadata: Metadata = {
   title: "CalibraShield — Deterministic Policy Intelligence",
   description:
-    "Petrol-teal editorial policy decision platform: isolated LLM extraction, multimodal receipt & PDF forensics, deterministic TypeScript verification, and B2B policy management.",
+    "Petrol-teal policy decision platform: isolated AI extraction, deep receipt & PDF forensics, deterministic TypeScript verification, and B2B policy management.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0a2a38",
+  themeColor: "#041017",
 };
 
 export default function RootLayout({
@@ -38,7 +38,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${oswald.variable} min-h-screen bg-[#e7e6e2] text-[#071e28] antialiased selection:bg-[#1e6077] selection:text-white`}
+        className={`${geistSans.variable} ${geistMono.variable} ${oswald.variable} min-h-screen bg-[#041017] text-[#f3f1ea] antialiased selection:bg-[#4ca3bd] selection:text-[#041017]`}
       >
         {children}
       </body>

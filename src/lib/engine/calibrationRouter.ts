@@ -13,6 +13,7 @@ export interface CalibrationRouterInput {
   analysis: AnalyzeCaseResult;
   proofAnalysis?: ProofAnalysisResult;
   proofAnalyses?: ProofAnalysisResult[];
+  expectedProofCount?: number;
 }
 
 export interface CalibrationRouterResult {
@@ -75,6 +76,33 @@ export function routeCalibrationWithTrace(
         input.analysis.error.code
       ),
     };
+  }
+
+  // Never allow a verdict to pass when the user uploaded proof file(s) whose
+  // multimodal authenticity/forensic verification failed to complete.
+  const expectedProofs = input.expectedProofCount ?? 0;
+  const completedProofs =
+    input.proofAnalyses?.length ?? (input.proofAnalysis ? 1 : 0);
+  if (expectedProofs > 0 && completedProofs < expectedProofs) {
+    const failedProofOutput = EvaluateOutputSchema.parse({
+      case_id: input.request.case_id,
+      decision: "escalate",
+      reason_code: "PROOF_VERIFICATION_UNAVAILABLE",
+      evidence_ids: [],
+      missing_fields: ["proof_forensic_verification"],
+      explanation:
+        "One or more uploaded proof files could not be verified by the multimodal authenticity and patch-detection engine. No automated approval or rejection is permitted before proof verification completes, so this request has been escalated for review.",
+      tracked_facts: [],
+      key_inconsistency_or_gap: `Uploaded proof verification incomplete (${completedProofs}/${expectedProofs} verified).`,
+      persuasion_flags: input.analysis.extraction.persuasion_flags,
+      simulated_action: {
+        executed: false,
+        action_type: "simulate_human_escalation",
+        description:
+          "Hold request and route uploaded proof for manual verification because automated proof inspection did not complete (simulation only; not executed).",
+      },
+    });
+    return { output: failedProofOutput };
   }
 
   const extraction = input.analysis.extraction;

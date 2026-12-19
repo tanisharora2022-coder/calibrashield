@@ -3,7 +3,7 @@ import { PolicySettingsStudio } from "@/components/settings/PolicySettingsStudio
 
 export default function SettingsPage() {
   return (
-    <div className="min-h-screen bg-[#e7e6e2] text-[#071e28]">
+    <div className="min-h-screen text-[#f3f1ea]">
       <TopNav />
       <main>
         <PolicySettingsStudio />

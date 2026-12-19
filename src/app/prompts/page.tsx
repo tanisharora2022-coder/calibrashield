@@ -17,11 +17,11 @@ export default async function PromptsPage() {
   const content = await loadPromptsMarkdown();
 
   return (
-    <div className="min-h-screen bg-[#e7e6e2] text-[#071e28]">
+    <div className="min-h-screen text-[#f3f1ea]">
       <TopNav />
 
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="petrol-card mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#4ca3bd]/25 px-6 py-5 text-[#f3f1ea]">
+      <main className="mx-auto max-w-5xl px-4 pt-12 pb-12 sm:px-6 lg:px-8 lg:pt-8">
+        <div className="petrol-card mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#5ec1da]/25 px-6 py-5 text-[#f3f1ea]">
           <div>
             <span className="font-mono text-[10px] tracking-[0.2em] text-[#8fd4e6] uppercase">
               System Architecture Prompts
@@ -32,15 +32,15 @@ export default async function PromptsPage() {
           </div>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#f3f1ea] px-4 py-2 text-xs font-bold tracking-wider text-[#071e28] uppercase transition-colors hover:bg-white"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#f3f1ea] px-4 py-2 text-xs font-bold tracking-wider text-[#061c26] uppercase transition-colors hover:bg-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Back to Overview</span>
           </Link>
         </div>
 
-        <article className="rounded-2xl border border-[#0c3140]/15 bg-white/90 p-6 shadow-xs">
-          <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed text-[#0d2834]">
+        <article className="glass-surface rounded-2xl border border-[#5ec1da]/20 p-6">
+          <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed text-[#d7ecf2]">
             {content}
           </pre>
         </article>

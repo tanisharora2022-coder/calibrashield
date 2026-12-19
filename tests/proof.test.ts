@@ -365,11 +365,129 @@ async function testPdfAndReceiptCrossCheck() {
   }
 }
 
+async function testBinaryMetadataAndStrictProofGates() {
+  const baseExtraction = {
+    scrubbed_message: "Customer submitted a receipt for a refund.",
+    tracked_facts: [
+      {
+        field: "refund_window_days",
+        value: 14,
+        source_type: "policy_packet",
+        source_id: "POL-REFUND-14D",
+        verified: true,
+      },
+    ],
+    policy_rules: [
+      {
+        key: "refund_window_days",
+        value: 14,
+        source_id: "POL-REFUND-14D",
+        verified: true,
+      },
+    ],
+    customer_claims: [],
+    persuasion_flags: [],
+    key_inconsistency_or_gap: "None",
+  };
+
+  // 1. PNG carrying embedded Photoshop metadata is automatically flagged as suspected_tampered_or_patched
+  const photoshopPngBytes = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    Buffer.from("tEXtSoftware\0Adobe Photoshop 2025", "latin1"),
+  ]);
+  const editedProof: ProofAttachment = {
+    id: "PROOF-IMG-PS",
+    filename: "receipt_edited.png",
+    mime_type: "image/png",
+    base64_data: photoshopPngBytes.toString("base64"),
+  };
+  const psOutcome = await analyzeProofImage(editedProof, {
+    adapter: createMockVisionAdapter({
+      document_type: "receipt",
+      authenticity_status: "authentic_likely",
+      authenticity_confidence: "medium",
+      extracted_summary: "Receipt total $50.00.",
+      extracted_fields: { total_amount: "$50.00", purchase_age_days: 4 },
+      forensic_signals: ["Visual text appeared clean."],
+    }),
+  });
+  assert.equal(psOutcome.ok, true);
+  if (psOutcome.ok) {
+    assert.equal(psOutcome.data.authenticity_status, "suspected_tampered_or_patched");
+  }
+
+  // 2. When proof verification fails/throws, pipeline MUST NOT pass verdict -> escalates PROOF_VERIFICATION_UNAVAILABLE
+  const failingVisionAdapter: ProofVisionAdapter = {
+    isConfigured: () => true,
+    analyzeImage: async () => {
+      throw new Error("Simulated vision timeout");
+    },
+  };
+  const failedProofRes = await executeEvaluatePipeline(
+    {
+      case_id: "CASE-PROOF-FAILED",
+      policy_packet: REFUND_TRIAD_POLICY_PACKET,
+      transaction_records: [],
+      customer_message: "Please refund my order using this receipt.",
+      proof_attachment: sampleProof,
+    },
+    {
+      extractorProviders: { primary: createStaticTextProvider(baseExtraction) },
+      radarProviders: {
+        primary: createStaticTextProvider({
+          persuasion_flags: [],
+          audit_summary: "No flags.",
+        }),
+      },
+      proofAdapter: failingVisionAdapter,
+    }
+  );
+  assert.equal(failedProofRes.status, 200);
+  if (failedProofRes.status === 200) {
+    assert.equal(failedProofRes.body.decision, "escalate");
+    assert.equal(failedProofRes.body.reason_code, "PROOF_VERIFICATION_UNAVAILABLE");
+  }
+
+  // 3. Inconclusive proof -> request_info (PROOF_AUTHENTICITY_INCONCLUSIVE)
+  const inconclusiveRes = await executeEvaluatePipeline(
+    {
+      case_id: "CASE-PROOF-INCONCLUSIVE",
+      policy_packet: REFUND_TRIAD_POLICY_PACKET,
+      transaction_records: [],
+      customer_message: "Please refund using my blurry receipt.",
+      proof_attachment: sampleProof,
+    },
+    {
+      extractorProviders: { primary: createStaticTextProvider(baseExtraction) },
+      radarProviders: {
+        primary: createStaticTextProvider({
+          persuasion_flags: [],
+          audit_summary: "No flags.",
+        }),
+      },
+      proofAdapter: createMockVisionAdapter({
+        document_type: "receipt",
+        authenticity_status: "inconclusive",
+        authenticity_confidence: "low",
+        extracted_summary: "Image is too blurry to verify date or authenticity.",
+        extracted_fields: {},
+        forensic_signals: ["Severe motion blur prevents verifying receipt text."],
+      }),
+    }
+  );
+  assert.equal(inconclusiveRes.status, 200);
+  if (inconclusiveRes.status === 200) {
+    assert.equal(inconclusiveRes.body.decision, "request_info");
+    assert.equal(inconclusiveRes.body.reason_code, "PROOF_AUTHENTICITY_INCONCLUSIVE");
+  }
+}
+
 async function runAll() {
   await testProofSchemaValidation();
   await testAiGeneratedOrPatchedProofEscalates();
   await testAuthenticReceiptSuppliesMissingProof();
   await testPdfAndReceiptCrossCheck();
+  await testBinaryMetadataAndStrictProofGates();
   console.log("ALL PROOF UPLOAD & FORENSICS TESTS PASSED.");
 }
 

@@ -49,6 +49,7 @@ export {
   ProofExtractedFieldsSchema,
   analyzeProofAttachments,
   analyzeProofImage,
+  inspectProofBinaryForensics,
   type ProofAnalysisOutcome,
   type ProofAnalysisResult,
   type ProofAuthenticityStatus,

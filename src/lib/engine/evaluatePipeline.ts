@@ -118,6 +118,7 @@ export async function executeEvaluatePipeline(
       analysis,
       proofAnalysis,
       proofAnalyses,
+      expectedProofCount: allProofs.length,
     });
     const validatedOutput = EvaluateOutputSchema.parse(calibrated.output);
     const policyMs = Math.round(performance.now() - startPolicy);

@@ -312,6 +312,56 @@ export function evaluatePolicy(
     );
   }
 
+  // If proof file(s) were attached without any authoritative backend records
+  // and EVERY proof came back "inconclusive" (too blurry/cropped/unreadable to verify),
+  // block verdict and ask for a clearer original proof document.
+  const hasAuthenticProof = allProofAnalyses.some(
+    (pa) => pa.authenticity_status === "authentic_likely"
+  );
+  const inconclusiveProof =
+    allProofAnalyses.length > 0 &&
+    !hasAuthenticProof &&
+    allVerifiedRecordSourceIds.length === 0
+      ? allProofAnalyses.find((pa) => pa.authenticity_status === "inconclusive")
+      : undefined;
+  if (inconclusiveProof) {
+    ruleChecks.push({
+      step: "Proof Forensics",
+      status: "blocked",
+      detail: `Uploaded proof ${inconclusiveProof.filename} could not be authenticated (inconclusive clarity/metadata).`,
+    });
+    const proofEvidenceIds = dedupeStrings([
+      ...(availablePolicyId ? [availablePolicyId] : []),
+      inconclusiveProof.proof_id,
+      ...allVerifiedRecordSourceIds,
+    ]);
+    return withTrace(
+      {
+        decision: "request_info",
+        reason_code: "PROOF_AUTHENTICITY_INCONCLUSIVE",
+        evidence_ids: proofEvidenceIds,
+        missing_fields: ["clear_original_proof_document"],
+        explanation: `Forensic inspection of ${inconclusiveProof.filename} was inconclusive because key document details could not be verified reliably. No verdict can be issued until a clear, uncropped original bill, written order, or invoice is provided.`,
+        key_inconsistency_or_gap:
+          inconclusiveProof.forensic_signals[0] ??
+          "Uploaded proof authenticity could not be confirmed due to low clarity or missing document details.",
+      },
+      "Request a clearer, full-frame original bill, invoice, or written order."
+    );
+  }
+
+  if (hasAuthenticProof) {
+    const authenticNames = allProofAnalyses
+      .filter((pa) => pa.authenticity_status === "authentic_likely")
+      .map((pa) => pa.filename)
+      .join(", ");
+    ruleChecks.push({
+      step: "Proof Forensics",
+      status: "passed",
+      detail: `Verified ${authenticNames}: passed binary metadata, patch/splice, and AI-generation checks (authentic_likely).`,
+    });
+  }
+
   // Receipt vs. Database Record Cross-Check Mismatch -> ESCALATE
   if (crossCheck.has_mismatch) {
     const firstMismatch = crossCheck.checks.find((c) => c.status === "mismatch")!;
