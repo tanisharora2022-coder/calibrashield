@@ -299,9 +299,19 @@ function StudioProofForensicsCard({
   );
 }
 
-export function PolicyAssistant() {
+export interface PolicyAssistantProps {
+  stageMode?: boolean;
+  preselectedTopicId?: string | null;
+  onOpenSettings?: () => void;
+}
+
+export function PolicyAssistant({
+  stageMode = false,
+  preselectedTopicId = null,
+  onOpenSettings,
+}: PolicyAssistantProps = {}) {
   const searchParams = useSearchParams();
-  const initialTopicParam = searchParams.get("topic");
+  const initialTopicParam = preselectedTopicId ?? searchParams.get("topic");
 
   const [policies, setPolicies] = useState<ManagedPolicy[]>(() =>
     getDefaultManagedPolicies()
@@ -575,45 +585,68 @@ export function PolicyAssistant() {
   const totalProofsReady = retainedProofs.length + proofs.length;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pt-14 pb-14 sm:px-6 lg:px-8 lg:pt-8">
-      {/* Studio Banner */}
-      <div className="studio-hero-card mb-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-white/10 px-6 py-5">
-        <div>
-          <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#d4ff00] uppercase">
+    <div
+      className={
+        stageMode
+          ? "mx-auto flex h-full min-h-0 w-full max-w-5xl flex-col gap-3"
+          : "mx-auto max-w-5xl px-4 pt-10 pb-12 sm:px-6 lg:px-8"
+      }
+    >
+      {/* Compact Studio Header */}
+      <div
+        className={`cosmic-glass flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/12 px-4 py-3 sm:px-5 sm:py-3.5 ${
+          stageMode ? "" : "mb-5"
+        }`}
+      >
+        <div className="min-w-0">
+          <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#ff9b5e] uppercase">
             02 · Proof-First Verification &amp; Multi-Turn Memory
           </span>
-          <h1 className="font-display mt-1 text-3xl font-extrabold tracking-tight text-white uppercase">
+          <h1 className="font-display mt-0.5 truncate text-lg font-extrabold tracking-tight text-white uppercase sm:text-2xl">
             CalibraShield AI Assistant
           </h1>
-          <p className="mt-1 text-xs text-zinc-300">
-            Zero hardcoded outcomes. Select a topic, explain your issue, and
-            attach your bill, written order, or invoice (PDF, PNG, JPEG) for
-            pixel, math, AI-patch, and policy verification.
-          </p>
         </div>
         <div className="flex items-center gap-2">
           {selectedPolicy && (
             <button
               type="button"
               onClick={handleResetChat}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#8b5cf6]/60 bg-[#15151e] px-3.5 py-2 text-xs font-bold tracking-wider text-white uppercase transition-colors hover:border-[#d4ff00] hover:bg-[#7c3aed]/20"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/18 bg-white/6 px-3 py-1.5 text-[11px] font-bold tracking-wider text-white uppercase transition-colors hover:border-violet-400 hover:bg-violet-500/20"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>New Inquiry</span>
+              <span>New</span>
             </button>
           )}
-          <Link
-            href="/settings"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#d4ff00] px-4 py-2 text-xs font-extrabold tracking-wider text-[#0c0c10] uppercase transition-colors hover:bg-[#e1ff4d]"
-          >
-            <span>Edit Policies</span>
-          </Link>
+          {onOpenSettings ? (
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ff7a2f] to-[#a78bfa] px-3.5 py-1.5 text-[11px] font-extrabold tracking-wider text-white uppercase transition-opacity hover:opacity-90"
+            >
+              <span>Policies</span>
+            </button>
+          ) : (
+            <Link
+              href="/settings"
+              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ff7a2f] to-[#a78bfa] px-3.5 py-1.5 text-[11px] font-extrabold tracking-wider text-white uppercase transition-opacity hover:opacity-90"
+            >
+              <span>Policies</span>
+            </Link>
+          )}
         </div>
       </div>
 
       {/* Main Conversational Surface */}
-      <div className="studio-card overflow-hidden rounded-3xl border border-white/10">
-        <div className="space-y-6 p-5 sm:p-7">
+      <div
+        className={`cosmic-glass flex flex-col overflow-hidden rounded-3xl border border-white/14 ${
+          stageMode ? "min-h-0 flex-1" : ""
+        }`}
+      >
+        <div
+          className={`space-y-5 p-4 sm:p-6 ${
+            stageMode ? "stage-scroll min-h-0 flex-1 overflow-y-auto" : ""
+          }`}
+        >
           {/* AI Greeting Turn */}
           <div className="flex items-start gap-3.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7c3aed] text-white shadow-[0_4px_14px_rgba(124,58,237,0.45)]">

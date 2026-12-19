@@ -90,7 +90,7 @@ export function EmbedSnippetCard({ policy }: EmbedSnippetCardProps) {
   return (
     <section
       aria-label="Drop-In B2B Embed and Webhook Integration"
-      className="studio-card rounded-3xl border border-white/10 p-6"
+      className="cosmic-glass rounded-3xl border border-white/12 p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/8 pb-4">
         <div>

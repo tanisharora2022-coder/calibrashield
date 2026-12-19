@@ -1,13 +1,5 @@
-import { TopNav } from "@/components/layout/TopNav";
-import { PolicySettingsStudio } from "@/components/settings/PolicySettingsStudio";
+import { CinematicStage } from "@/components/stage/CinematicStage";
 
 export default function SettingsPage() {
-  return (
-    <div className="min-h-screen text-[#f3f1ea]">
-      <TopNav />
-      <main>
-        <PolicySettingsStudio />
-      </main>
-    </div>
-  );
+  return <CinematicStage initialTab="settings" />;
 }
