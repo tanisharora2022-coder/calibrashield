@@ -271,23 +271,8 @@ export function Workbench() {
     setHighlightPulseKey((prev) => prev + 1);
   };
 
-  const handleEvaluate = async () => {
-    if (!activeRequest || rawJsonError) {
-      setStages({
-        inputValidation: "failed",
-        extraction: "pending",
-        policyEvaluation: "pending",
-        schemaVerification: "pending",
-      });
-      setError({
-        title: "Invalid Input Payload",
-        message:
-          rawJsonError ?? "Select a scenario or provide a valid JSON payload.",
-      });
-      return;
-    }
-
-    const precheck = EvaluateRequestSchema.safeParse(activeRequest);
+  const runEvaluation = async (requestToRun: EvaluateRequest) => {
+    const precheck = EvaluateRequestSchema.safeParse(requestToRun);
     if (!precheck.success) {
       setStages({
         inputValidation: "failed",
@@ -395,6 +380,38 @@ export function Workbench() {
     }));
   };
 
+  const handleQuickEvaluate = (variant: ScenarioDefinition) => {
+    abortRef.current?.abort();
+    resetDecisionAndHighlights();
+    setRawJsonError(null);
+    setUploadedProofs([]);
+
+    const nextRequest = toEvaluateRequest(variant);
+    setActiveGroupId(variant.comparison_group);
+    setActiveScenario(variant);
+    syncRequest(nextRequest);
+    void runEvaluation(nextRequest);
+  };
+
+  const handleEvaluate = async () => {
+    if (!activeRequest || rawJsonError) {
+      setStages({
+        inputValidation: "failed",
+        extraction: "pending",
+        policyEvaluation: "pending",
+        schemaVerification: "pending",
+      });
+      setError({
+        title: "Invalid Input Payload",
+        message:
+          rawJsonError ?? "Select a scenario or provide a valid JSON payload.",
+      });
+      return;
+    }
+
+    await runEvaluation(activeRequest);
+  };
+
   const activeGroupMeta = COMPARISON_GROUPS.find((g) => g.id === activeGroupId);
   const groupVariants = activeGroupId ? getScenariosByGroup(activeGroupId) : [];
 
@@ -484,6 +501,7 @@ export function Workbench() {
               highlightPulseKey={highlightPulseKey}
               onSelectGroup={handleSelectGroup}
               onSelectVariant={handleSelectVariant}
+              onQuickEvaluate={handleQuickEvaluate}
               onCustomerMessageChange={handleCustomerMessageChange}
               onAddProofs={handleAddProofs}
               onRemoveProof={handleRemoveProof}

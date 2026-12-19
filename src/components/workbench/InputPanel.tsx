@@ -21,8 +21,7 @@ import { RawJsonEditor } from "@/components/workbench/RawJsonEditor";
 import { ScenarioSelector } from "@/components/workbench/ScenarioSelector";
 import {
   COMPARISON_GROUPS,
-  getScenarioById,
-  SCENARIO_REGISTRY,
+  getScenariosByGroup,
   type ComparisonGroupId,
   type ScenarioDefinition,
 } from "@/lib/fixtures/scenarios";
@@ -44,6 +43,7 @@ export interface InputPanelProps {
   highlightPulseKey: number;
   onSelectGroup: (groupId: ComparisonGroupId | null) => void;
   onSelectVariant: (scenario: ScenarioDefinition) => void;
+  onQuickEvaluate: (scenario: ScenarioDefinition) => void;
   onCustomerMessageChange: (nextMessage: string) => void;
   onAddProofs: (items: UploadedProofItem[]) => void;
   onRemoveProof: (proofId: string) => void;
@@ -70,6 +70,7 @@ export function InputPanel({
   highlightPulseKey,
   onSelectGroup,
   onSelectVariant,
+  onQuickEvaluate,
   onCustomerMessageChange,
   onAddProofs,
   onRemoveProof,
@@ -127,10 +128,11 @@ export function InputPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* SIMPLE MODE: Clean autonomous single-case selector (no A/B/C test buttons) */}
+      {/* SIMPLE MODE: Minimal 1-click category pills (click = load & evaluate immediately) */}
       {!advancedMode ? (
         <SectionCard
-          title="1. Select Case"
+          title="1. One-Click Check"
+          subtitle="Pick a request type to evaluate instantly, or edit the message & proof below"
           action={
             activeRequest ? (
               <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-zinc-700">
@@ -141,44 +143,29 @@ export function InputPanel({
             )
           }
         >
-          <div className="space-y-2.5">
-            <label
-              htmlFor="simple-case-select"
-              className="block text-xs font-medium text-zinc-600"
-            >
-              Incoming Request
-            </label>
-            <select
-              id="simple-case-select"
-              value={activeScenario?.id ?? ""}
-              disabled={isEvaluating}
-              onChange={(e) => {
-                const chosen = getScenarioById(e.target.value);
-                if (chosen) {
-                  onSelectVariant(chosen);
-                } else {
-                  onSelectGroup(null);
-                }
-              }}
-              className="w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 text-sm font-medium text-zinc-900 focus-visible:border-zinc-900 focus-visible:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
-            >
-              {COMPARISON_GROUPS.map((group) => (
-                <optgroup key={group.id} label={group.label}>
-                  {SCENARIO_REGISTRY.filter(
-                    (s) => s.comparison_group === group.id
-                  ).map((scenario) => (
-                    <option key={scenario.id} value={scenario.id}>
-                      {scenario.title} ({scenario.case_id})
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-            {activeScenario && (
-              <p className="text-xs leading-relaxed text-zinc-500">
-                {activeScenario.description}
-              </p>
-            )}
+          <div className="flex flex-wrap gap-2">
+            {COMPARISON_GROUPS.map((group) => {
+              const primaryScenario = getScenariosByGroup(group.id)[0];
+              const isActive = activeGroupId === group.id;
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  disabled={isEvaluating || !primaryScenario}
+                  onClick={() => {
+                    if (primaryScenario) onQuickEvaluate(primaryScenario);
+                  }}
+                  aria-pressed={isActive}
+                  className={`rounded-full border px-3.5 py-2 text-xs font-medium transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700 disabled:opacity-50 ${
+                    isActive
+                      ? "aura-cta border-transparent font-semibold text-white shadow-[0_4px_14px_rgba(192,38,211,0.28)]"
+                      : "border-purple-200/80 bg-white text-zinc-700 hover:border-purple-400 hover:bg-purple-50/40"
+                  }`}
+                >
+                  {group.shortLabel}
+                </button>
+              );
+            })}
           </div>
         </SectionCard>
       ) : (
