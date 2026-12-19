@@ -90,22 +90,22 @@ const AUTH_META: Record<
 > = {
   authentic_likely: {
     label: "Verified Authentic",
-    badgeClass: "border-emerald-400/40 bg-emerald-500/15 text-emerald-200",
+    badgeClass: "border-emerald-200 bg-emerald-50 text-emerald-800",
     icon: ShieldCheck,
   },
   suspected_ai_generated: {
     label: "Suspected AI-Generated",
-    badgeClass: "border-rose-400/45 bg-rose-500/20 text-rose-200",
+    badgeClass: "border-rose-200 bg-rose-50 text-rose-800",
     icon: ShieldAlert,
   },
   suspected_tampered_or_patched: {
     label: "Suspected Patched / Edited",
-    badgeClass: "border-rose-400/45 bg-rose-500/20 text-rose-200",
+    badgeClass: "border-rose-200 bg-rose-50 text-rose-800",
     icon: AlertTriangle,
   },
   inconclusive: {
     label: "Authenticity Inconclusive",
-    badgeClass: "border-amber-400/45 bg-amber-500/15 text-amber-200",
+    badgeClass: "border-amber-200 bg-amber-50 text-amber-800",
     icon: HelpCircle,
   },
 };
@@ -114,7 +114,7 @@ function getMatchingScenariosForPolicy(policyId: string): ScenarioDefinition[] {
   return SCENARIO_REGISTRY.filter((s) => s.policy_packet.id === policyId);
 }
 
-function StudioProofForensicsCard({
+function LightProofForensicsCard({
   analysis,
 }: {
   analysis: ProofAnalysisResult;
@@ -140,13 +140,13 @@ function StudioProofForensicsCard({
   }
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#12121a] p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 pb-3">
+    <div className="animate-card-pop pearl-card rounded-2xl border border-indigo-200/70 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-3">
         <div>
-          <p className="font-mono text-[11px] font-bold tracking-wider text-[#d4ff00] uppercase">
+          <p className="font-mono text-[10px] font-bold tracking-wider text-indigo-700 uppercase">
             Proof Forensics · Pixel, Math &amp; AI-Patch Check
           </p>
-          <p className="mt-0.5 text-[11px] text-zinc-400">
+          <p className="mt-0.5 text-[11px] text-[#5c6788]">
             {analysis.filename} · {analysis.document_type.replace("_", " ")} ·
             confidence: {analysis.authenticity_confidence}
           </p>
@@ -160,9 +160,9 @@ function StudioProofForensicsCard({
       </div>
 
       <div className="mt-3 space-y-3">
-        <div className="flex items-start gap-2 text-xs leading-relaxed text-zinc-200">
+        <div className="flex items-start gap-2 text-xs leading-relaxed text-[#25304d]">
           <FileSearch
-            className="mt-0.5 h-4 w-4 shrink-0 text-purple-300"
+            className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600"
             aria-hidden="true"
           />
           <p>{analysis.extracted_summary}</p>
@@ -170,60 +170,60 @@ function StudioProofForensicsCard({
 
         {/* Numerical Structural & Deterministic Verification Strip */}
         {analysis.forensic_metrics && (
-          <div className="grid grid-cols-2 gap-2 rounded-xl border border-white/8 bg-[#0b0b10] p-2.5 font-mono text-[10px] sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-2 rounded-xl border border-indigo-100 bg-indigo-50/50 p-2.5 font-mono text-[10px] sm:grid-cols-3 lg:grid-cols-6">
             <div>
-              <span className="block text-zinc-500 uppercase">Header</span>
+              <span className="block text-slate-500 uppercase">Header</span>
               <span
                 className={
                   analysis.forensic_metrics.header_valid
-                    ? "font-bold text-emerald-300"
-                    : "font-bold text-rose-300"
+                    ? "font-bold text-emerald-700"
+                    : "font-bold text-rose-700"
                 }
               >
                 {analysis.forensic_metrics.header_valid ? "Valid" : "Mismatch"}
               </span>
             </div>
             <div>
-              <span className="block text-zinc-500 uppercase">EXIF/Meta</span>
-              <span className="font-bold text-zinc-200">
+              <span className="block text-slate-500 uppercase">EXIF/Meta</span>
+              <span className="font-bold text-[#14192e]">
                 {analysis.forensic_metrics.exif_present ? "Present" : "Stripped"}
               </span>
             </div>
             <div>
-              <span className="block text-zinc-500 uppercase">JPEG DQT</span>
-              <span className="font-bold text-zinc-200">
+              <span className="block text-slate-500 uppercase">JPEG DQT</span>
+              <span className="font-bold text-[#14192e]">
                 {analysis.forensic_metrics.dqt_table_count}
               </span>
             </div>
             <div>
-              <span className="block text-zinc-500 uppercase">Entropy Var</span>
-              <span className="font-bold text-zinc-200">
+              <span className="block text-slate-500 uppercase">Entropy Var</span>
+              <span className="font-bold text-[#14192e]">
                 {analysis.forensic_metrics.entropy_variance.toFixed(2)}
               </span>
             </div>
             <div>
-              <span className="block text-zinc-500 uppercase">Receipt Math</span>
+              <span className="block text-slate-500 uppercase">Receipt Math</span>
               <span
                 className={
                   analysis.forensic_metrics.math_verified === "mismatch"
-                    ? "font-bold text-rose-300"
+                    ? "font-bold text-rose-700"
                     : analysis.forensic_metrics.math_verified === "passed"
-                      ? "font-bold text-emerald-300"
-                      : "text-zinc-400"
+                      ? "font-bold text-emerald-700"
+                      : "text-slate-500"
                 }
               >
                 {analysis.forensic_metrics.math_verified}
               </span>
             </div>
             <div>
-              <span className="block text-zinc-500 uppercase">Date Check</span>
+              <span className="block text-slate-500 uppercase">Date Check</span>
               <span
                 className={
                   analysis.forensic_metrics.date_verified === "future_date"
-                    ? "font-bold text-rose-300"
+                    ? "font-bold text-rose-700"
                     : analysis.forensic_metrics.date_verified === "passed"
-                      ? "font-bold text-emerald-300"
-                      : "text-zinc-400"
+                      ? "font-bold text-emerald-700"
+                      : "text-slate-500"
                 }
               >
                 {analysis.forensic_metrics.date_verified}
@@ -233,13 +233,13 @@ function StudioProofForensicsCard({
         )}
 
         {extractedList.length > 0 && (
-          <dl className="grid grid-cols-2 gap-2 rounded-xl border border-white/8 bg-[#0b0b10] p-3 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200/80 bg-white p-3 sm:grid-cols-4">
             {extractedList.map(([label, val]) => (
               <div key={label}>
-                <dt className="font-mono text-[10px] tracking-wider text-zinc-500 uppercase">
+                <dt className="font-mono text-[10px] tracking-wider text-slate-400 uppercase">
                   {label}
                 </dt>
-                <dd className="mt-0.5 truncate font-mono text-xs font-semibold text-white">
+                <dd className="mt-0.5 truncate font-mono text-xs font-semibold text-[#14192e]">
                   {val}
                 </dd>
               </div>
@@ -247,10 +247,10 @@ function StudioProofForensicsCard({
           </dl>
         )}
 
-        {/* Grounded Verbatim Citations & Regions */}
+        {/* Grounded Verbatim Citations */}
         {analysis.citations && analysis.citations.length > 0 && (
           <div>
-            <p className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-wider text-purple-300 uppercase">
+            <p className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-wider text-indigo-700 uppercase">
               <Quote className="h-3 w-3" aria-hidden="true" />
               <span>Grounded Document Citations</span>
             </p>
@@ -258,15 +258,15 @@ function StudioProofForensicsCard({
               {analysis.citations.map((cit, idx) => (
                 <li
                   key={`${cit.field}-${idx}`}
-                  className="rounded-lg border border-purple-400/20 bg-purple-500/8 px-2.5 py-1.5 text-[11px]"
+                  className="rounded-lg border border-indigo-200/70 bg-indigo-50/45 px-2.5 py-1.5 text-[11px]"
                 >
-                  <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-purple-300 uppercase">
+                  <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-indigo-700 uppercase">
                     <span>{cit.field}</span>
                     {cit.region && (
-                      <span className="text-zinc-400">{cit.region}</span>
+                      <span className="text-slate-500">{cit.region}</span>
                     )}
                   </div>
-                  <p className="mt-0.5 font-mono text-zinc-200">
+                  <p className="mt-0.5 font-mono text-[#14192e]">
                     &ldquo;{cit.quote}&rdquo;
                   </p>
                 </li>
@@ -277,13 +277,13 @@ function StudioProofForensicsCard({
 
         {analysis.forensic_signals.length > 0 && (
           <div>
-            <p className="mb-1.5 font-mono text-[10px] font-bold tracking-wider text-zinc-400 uppercase">
+            <p className="mb-1.5 font-mono text-[10px] font-bold tracking-wider text-slate-500 uppercase">
               Forensic Signals
             </p>
-            <ul className="space-y-1 text-xs text-zinc-300">
+            <ul className="space-y-1 text-xs text-[#374263]">
               {analysis.forensic_signals.map((sig, idx) => (
                 <li key={idx} className="flex items-start gap-1.5">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d4ff00]" />
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500" />
                   <span>{sig}</span>
                 </li>
               ))}
@@ -291,7 +291,7 @@ function StudioProofForensicsCard({
           </div>
         )}
 
-        <p className="border-t border-white/8 pt-2 text-[11px] text-zinc-500">
+        <p className="border-t border-slate-100 pt-2 text-[11px] text-slate-500">
           {analysis.forensic_caveat}
         </p>
       </div>
@@ -323,7 +323,6 @@ export function PolicyAssistant({
 
   const [messageInput, setMessageInput] = useState("");
   const [proofs, setProofs] = useState<UploadedProofItem[]>([]);
-  // Multi-Turn Follow-Up Memory (#6): preserves previously uploaded proofs across turns
   const [retainedProofs, setRetainedProofs] = useState<UploadedProofItem[]>([]);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isEvaluating, setIsEvaluating] = useState(false);
@@ -484,7 +483,6 @@ export function PolicyAssistant({
       return;
     }
 
-    // Merge retained follow-up proofs + newly attached proofs (normalized with unique IDs)
     const combinedProofItems = [...retainedProofs, ...proofs].slice(
       0,
       MAX_FILES
@@ -512,7 +510,6 @@ export function PolicyAssistant({
       }
     );
 
-    // Combine prior user context cleanly on follow-up turns
     const priorMessages = turns.map((t) => t.userMessage).slice(-2);
     const fullCustomerMessage =
       priorMessages.length > 0
@@ -542,7 +539,6 @@ export function PolicyAssistant({
 
     setIsEvaluating(false);
     setMessageInput("");
-    // Retain proofs in multi-turn session memory for follow-ups
     setRetainedProofs(combinedProofItems);
     setProofs([]);
 
@@ -588,77 +584,72 @@ export function PolicyAssistant({
     <div
       className={
         stageMode
-          ? "mx-auto flex h-full min-h-0 w-full max-w-5xl flex-col gap-3"
-          : "mx-auto max-w-5xl px-4 pt-10 pb-12 sm:px-6 lg:px-8"
+          ? "mx-auto flex h-full min-h-0 w-full max-w-5xl flex-col gap-2.5"
+          : "mx-auto max-w-5xl px-4 pt-8 pb-12 sm:px-6 lg:px-8"
       }
     >
-      {/* Compact Studio Header */}
+      {/* Single Unified Pearl Assistant Panel */}
       <div
-        className={`cosmic-glass flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/12 px-4 py-3 sm:px-5 sm:py-3.5 ${
-          stageMode ? "" : "mb-5"
-        }`}
-      >
-        <div className="min-w-0">
-          <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#ff9b5e] uppercase">
-            02 · Proof-First Verification &amp; Multi-Turn Memory
-          </span>
-          <h1 className="font-display mt-0.5 truncate text-lg font-extrabold tracking-tight text-white uppercase sm:text-2xl">
-            CalibraShield AI Assistant
-          </h1>
-        </div>
-        <div className="flex items-center gap-2">
-          {selectedPolicy && (
-            <button
-              type="button"
-              onClick={handleResetChat}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/18 bg-white/6 px-3 py-1.5 text-[11px] font-bold tracking-wider text-white uppercase transition-colors hover:border-violet-400 hover:bg-violet-500/20"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>New</span>
-            </button>
-          )}
-          {onOpenSettings ? (
-            <button
-              type="button"
-              onClick={onOpenSettings}
-              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ff7a2f] to-[#a78bfa] px-3.5 py-1.5 text-[11px] font-extrabold tracking-wider text-white uppercase transition-opacity hover:opacity-90"
-            >
-              <span>Policies</span>
-            </button>
-          ) : (
-            <Link
-              href="/settings"
-              className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#ff7a2f] to-[#a78bfa] px-3.5 py-1.5 text-[11px] font-extrabold tracking-wider text-white uppercase transition-opacity hover:opacity-90"
-            >
-              <span>Policies</span>
-            </Link>
-          )}
-        </div>
-      </div>
-
-      {/* Main Conversational Surface */}
-      <div
-        className={`cosmic-glass flex flex-col overflow-hidden rounded-3xl border border-white/14 ${
+        className={`pearl-stage-panel flex flex-col overflow-hidden rounded-[28px] border border-white/95 ${
           stageMode ? "min-h-0 flex-1" : ""
         }`}
       >
+        {/* Top Slim Header Inside Panel */}
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-indigo-950/6 bg-white/55 px-5 py-3">
+          <div className="min-w-0">
+            <span className="font-mono text-[9px] font-bold tracking-[0.16em] text-indigo-600 uppercase">
+              02 · Proof-First Verification &amp; Multi-Turn Memory
+            </span>
+            <h1 className="font-display truncate text-base font-extrabold tracking-tight text-[#14192e] uppercase sm:text-lg">
+              CalibraShield AI Assistant
+            </h1>
+          </div>
+          <div className="flex items-center gap-2">
+            {selectedPolicy && (
+              <button
+                type="button"
+                onClick={handleResetChat}
+                className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-white px-3 py-1 text-[11px] font-bold text-[#334168] uppercase transition-colors hover:border-indigo-400 hover:text-[#14192e]"
+              >
+                <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                <span>New</span>
+              </button>
+            )}
+            {onOpenSettings ? (
+              <button
+                type="button"
+                onClick={onOpenSettings}
+                className="inline-flex items-center gap-1 rounded-full bg-[#14192e] px-3.5 py-1 text-[11px] font-bold text-white uppercase transition-colors hover:bg-indigo-700"
+              >
+                <span>Policies</span>
+              </button>
+            ) : (
+              <Link
+                href="/settings"
+                className="inline-flex items-center gap-1 rounded-full bg-[#14192e] px-3.5 py-1 text-[11px] font-bold text-white uppercase transition-colors hover:bg-indigo-700"
+              >
+                <span>Policies</span>
+              </Link>
+            )}
+          </div>
+        </div>
+
+        {/* Conversation Viewport */}
         <div
           className={`space-y-5 p-4 sm:p-6 ${
             stageMode ? "stage-scroll min-h-0 flex-1 overflow-y-auto" : ""
           }`}
         >
           {/* AI Greeting Turn */}
-          <div className="flex items-start gap-3.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7c3aed] text-white shadow-[0_4px_14px_rgba(124,58,237,0.45)]">
-              <Bot className="h-4.5 w-4.5" aria-hidden="true" />
+          <div className="flex items-start gap-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white shadow-sm">
+              <Bot className="h-4 w-4" aria-hidden="true" />
             </span>
-            <div className="min-w-0 flex-1 space-y-3.5">
-              <div className="inline-block rounded-2xl rounded-tl-sm border border-white/10 bg-[#1c1c28] px-4 py-3 text-sm text-white">
-                <p className="font-bold text-white">
-                  How can I assist you today?
-                </p>
-                <p className="mt-1 text-xs text-zinc-400">
-                  Pick a policy category below. Every verdict verifies proof
+            <div className="min-w-0 flex-1 space-y-3">
+              <div className="pearl-card inline-block rounded-2xl rounded-tl-sm border border-indigo-100 px-4 py-3 text-sm text-[#14192e]">
+                <p className="font-bold">How can I assist you today?</p>
+                <p className="mt-0.5 text-xs text-[#525f82]">
+                  Choose a policy category below. Every verdict verifies proof
                   authenticity, receipt math, and policy clauses first.
                 </p>
               </div>
@@ -677,10 +668,10 @@ export function PolicyAssistant({
                       type="button"
                       onClick={() => handleSelectTopic(policy)}
                       aria-pressed={isSelected}
-                      className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4ff00] ${
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${
                         isSelected
-                          ? "border-[#d4ff00] bg-[#d4ff00] text-[#0c0c10] shadow-[0_6px_20px_rgba(212,255,0,0.3)]"
-                          : "border-white/12 bg-[#12121a] text-zinc-200 hover:border-purple-400/60 hover:bg-[#1c1c2a]"
+                          ? "border-[#14192e] bg-[#14192e] text-white shadow-sm"
+                          : "border-indigo-200/80 bg-white text-[#25304d] hover:border-indigo-400 hover:bg-indigo-50/70"
                       }`}
                     >
                       <span>{policy.topicLabel}</span>
@@ -688,8 +679,8 @@ export function PolicyAssistant({
                         <span
                           className={`rounded-full px-1.5 py-0.5 font-mono text-[9px] uppercase ${
                             isSelected
-                              ? "bg-[#0c0c10]/15 text-[#0c0c10]"
-                              : "bg-purple-500/25 text-purple-200"
+                              ? "bg-white/20 text-white"
+                              : "bg-indigo-100 text-indigo-700"
                           }`}
                         >
                           Custom
@@ -702,31 +693,31 @@ export function PolicyAssistant({
             </div>
           </div>
 
-          {/* Selected Option + Unified Dynamic Follow-Up Prompt (Never hardcoded per option) */}
+          {/* Selected Option + Unified Dynamic Follow-Up Prompt */}
           {selectedPolicy && (
             <>
-              <div className="flex items-start justify-end gap-3">
-                <div className="rounded-2xl rounded-tr-sm bg-[#7c3aed] px-4 py-2.5 text-sm font-semibold text-white shadow-sm">
+              <div className="animate-card-pop flex items-start justify-end gap-3">
+                <div className="rounded-2xl rounded-tr-sm bg-[#14192e] px-4 py-2 text-sm font-semibold text-white shadow-xs">
                   {selectedPolicy.topicLabel}
                 </div>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/8 text-white">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-indigo-200 bg-white text-[#14192e]">
                   <User className="h-4 w-4" aria-hidden="true" />
                 </span>
               </div>
 
-              <div className="flex items-start gap-3.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7c3aed] text-white shadow-[0_4px_14px_rgba(124,58,237,0.45)]">
-                  <Bot className="h-4.5 w-4.5" aria-hidden="true" />
+              <div className="animate-card-pop flex items-start gap-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white shadow-sm">
+                  <Bot className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <div className="min-w-0 flex-1 space-y-2.5">
-                  <div className="rounded-2xl rounded-tl-sm border border-white/10 bg-[#1c1c28] px-4 py-3.5 text-sm leading-relaxed text-zinc-100">
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div className="pearl-card rounded-2xl rounded-tl-sm border border-indigo-100 px-4 py-3 text-sm leading-relaxed text-[#1e2640]">
                     <p>
                       How can I assist you regarding your{" "}
-                      <span className="font-bold text-[#d4ff00]">
+                      <span className="font-bold text-indigo-700">
                         {selectedPolicy.topicLabel}
                       </span>
                       ? Please tell me your issue and attach proof such as a{" "}
-                      <span className="font-semibold text-white">
+                      <span className="font-semibold text-[#14192e]">
                         bill, written order, or invoice
                       </span>{" "}
                       (PDF, PNG, or JPEG).
@@ -734,29 +725,29 @@ export function PolicyAssistant({
                   </div>
 
                   {/* Status Pills */}
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-400">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4ff00]/35 bg-[#d4ff00]/10 px-2.5 py-1 font-mono font-bold text-[#d4ff00]">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#525f82]">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-800">
                       <ScanSearch className="h-3 w-3" aria-hidden="true" />
                       Pixel + Math + Patch Check Active
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#12121a] px-2.5 py-1 font-mono text-zinc-300">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-white px-2.5 py-0.5 font-mono text-[10px] text-[#334168]">
                       <ShieldCheck
-                        className="h-3 w-3 text-purple-300"
+                        className="h-3 w-3 text-indigo-600"
                         aria-hidden="true"
                       />
-                      Policy: {selectedPolicy.id} (v{selectedPolicy.version})
+                      {selectedPolicy.id} (v{selectedPolicy.version})
                     </span>
                     {(selectedPolicy.isCustom || selectedPolicy.modifiedLocally) && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-purple-400/40 bg-purple-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-purple-200">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-violet-700">
                         <Sparkles className="h-3 w-3" aria-hidden="true" />
-                        Custom Compiler Ready
+                        Custom Compiler
                       </span>
                     )}
                     {matchingScenarios.length > 0 && (
                       <button
                         type="button"
                         onClick={() => setShowRecordContext((prev) => !prev)}
-                        className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/5 px-2.5 py-1 font-medium text-zinc-300 transition-colors hover:border-purple-400/50 hover:text-white"
+                        className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#4a5578] hover:border-indigo-300 hover:text-[#14192e]"
                       >
                         <Database className="h-3 w-3" aria-hidden="true" />
                         <span>
@@ -776,9 +767,9 @@ export function PolicyAssistant({
                   </div>
 
                   {showRecordContext && matchingScenarios.length > 0 && (
-                    <div className="rounded-xl border border-white/10 bg-[#101018] p-3.5 text-xs">
+                    <div className="rounded-xl border border-indigo-200/70 bg-white/90 p-3 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-white">
+                        <span className="font-semibold text-[#14192e]">
                           Optional Backend Ledger Cross-Check
                         </span>
                         <select
@@ -787,7 +778,7 @@ export function PolicyAssistant({
                           onChange={(e) =>
                             setSelectedRecordPresetId(e.target.value)
                           }
-                          className="rounded-lg border border-white/15 bg-[#191926] px-2.5 py-1 text-xs font-medium text-white"
+                          className="rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-xs font-medium text-[#14192e]"
                         >
                           <option value="none">
                             None — Verify Live from Uploaded Proof Only (Default)
@@ -800,35 +791,34 @@ export function PolicyAssistant({
                         </select>
                       </div>
                       {activeTransactionRecords.length === 0 ? (
-                        <p className="mt-2 text-[11px] text-zinc-400">
+                        <p className="mt-1.5 text-[11px] text-[#5c6788]">
                           No pre-loaded backend records attached. CalibraShield
                           verifies every fact live from your uploaded proof
                           file(s) and governing policy.
                         </p>
                       ) : (
-                        <ul className="mt-2.5 space-y-1.5">
+                        <ul className="mt-2 space-y-1.5">
                           {activeTransactionRecords.map((rec) => (
                             <li
                               key={rec.id}
-                              className="rounded-lg border border-white/8 bg-[#161622] px-3 py-2"
+                              className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2"
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <span className="font-mono text-[11px] font-semibold text-purple-300">
+                                <span className="font-mono text-[11px] font-semibold text-indigo-700">
                                   {rec.id}
                                 </span>
                                 <span
                                   className={`rounded-full px-2 py-0.5 font-mono text-[10px] uppercase ${
                                     rec.availability === "available"
-                                      ? "bg-emerald-500/15 text-emerald-200"
-                                      : "bg-amber-500/15 text-amber-200"
+                                      ? "bg-emerald-50 text-emerald-800"
+                                      : "bg-amber-50 text-amber-800"
                                   }`}
                                 >
                                   {rec.availability}
                                 </span>
                               </div>
-                              <p className="mt-1 text-[11px] leading-relaxed text-zinc-300">
-                                {rec.content ||
-                                  "(Source offline — no record content available)"}
+                              <p className="mt-1 text-[11px] leading-relaxed text-[#4a5578]">
+                                {rec.content || "(Source offline)"}
                               </p>
                             </li>
                           ))}
@@ -843,18 +833,21 @@ export function PolicyAssistant({
 
           {/* Evaluated Conversation Turns */}
           {turns.map((turn) => (
-            <div key={turn.id} className="space-y-5 border-t border-white/10 pt-5">
+            <div
+              key={turn.id}
+              className="space-y-4 border-t border-indigo-950/6 pt-4"
+            >
               {/* User Turn */}
               <div className="flex items-start justify-end gap-3">
-                <div className="max-w-2xl space-y-2 rounded-2xl rounded-tr-sm bg-[#7c3aed] px-4 py-3 text-sm text-white shadow-sm">
+                <div className="max-w-2xl space-y-2 rounded-2xl rounded-tr-sm bg-[#14192e] px-4 py-3 text-sm text-white shadow-xs">
                   <p className="whitespace-pre-wrap leading-relaxed">
                     {turn.userMessage}
                   </p>
                   {(turn.attachedFilenames.length > 0 ||
                     turn.mergedPriorProofCount > 0) && (
-                    <div className="flex flex-wrap gap-1.5 border-t border-white/20 pt-2">
+                    <div className="flex flex-wrap gap-1.5 border-t border-white/15 pt-2">
                       {turn.mergedPriorProofCount > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#d4ff00]/20 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#eaff80]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/35 px-2.5 py-0.5 font-mono text-[10px] font-bold text-indigo-100">
                           <History className="h-3 w-3" aria-hidden="true" />
                           <span>
                             +{turn.mergedPriorProofCount} Prior Proof Merged
@@ -864,7 +857,7 @@ export function PolicyAssistant({
                       {turn.attachedFilenames.map((name, idx) => (
                         <span
                           key={`${name}-${idx}`}
-                          className="inline-flex items-center gap-1 rounded-full bg-black/25 px-2.5 py-0.5 font-mono text-[10px] text-purple-100"
+                          className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 font-mono text-[10px] text-slate-100"
                         >
                           <Paperclip className="h-3 w-3" aria-hidden="true" />
                           <span>{name}</span>
@@ -873,25 +866,25 @@ export function PolicyAssistant({
                     </div>
                   )}
                 </div>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/8 text-white">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-indigo-200 bg-white text-[#14192e]">
                   <User className="h-4 w-4" aria-hidden="true" />
                 </span>
               </div>
 
               {/* AI Final Verdict Turn */}
-              <div className="flex items-start gap-3.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7c3aed] text-white shadow-[0_4px_14px_rgba(124,58,237,0.45)]">
-                  <Bot className="h-4.5 w-4.5" aria-hidden="true" />
+              <div className="flex items-start gap-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white shadow-sm">
+                  <Bot className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <div className="min-w-0 flex-1 space-y-3.5">
+                <div className="min-w-0 flex-1 space-y-3">
                   {turn.error ? (
                     <div
                       role="alert"
-                      className="rounded-2xl border border-rose-400/40 bg-rose-950/60 p-4 text-xs text-rose-100"
+                      className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-900"
                     >
                       <div className="flex items-start gap-2">
                         <AlertOctagon
-                          className="mt-0.5 h-4 w-4 shrink-0 text-rose-300"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-rose-600"
                           aria-hidden="true"
                         />
                         <div>
@@ -903,12 +896,11 @@ export function PolicyAssistant({
                       </div>
                     </div>
                   ) : turn.result ? (
-                    <div className="space-y-3.5">
-                      {/* Proof Forensics Cards FIRST */}
+                    <div className="space-y-3">
                       {turn.result.proofAnalyses.length > 0 && (
-                        <div className="space-y-3">
+                        <div className="space-y-2.5">
                           {turn.result.proofAnalyses.map((analysis) => (
-                            <StudioProofForensicsCard
+                            <LightProofForensicsCard
                               key={analysis.proof_id}
                               analysis={analysis}
                             />
@@ -917,18 +909,18 @@ export function PolicyAssistant({
                       )}
 
                       {/* Primary Verdict Card */}
-                      <div className="rounded-2xl border border-white/12 bg-[#1a1a25] p-5 shadow-md">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="animate-card-pop pearl-card rounded-2xl border border-indigo-200/80 p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           <DecisionBadge
                             decision={turn.result.data.decision}
                             size="lg"
                           />
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-full border border-white/12 bg-black/35 px-3 py-1 font-mono text-[11px] font-semibold text-zinc-100">
+                            <span className="rounded-full border border-indigo-200 bg-indigo-50/70 px-3 py-1 font-mono text-[11px] font-semibold text-[#14192e]">
                               {turn.result.data.reason_code}
                             </span>
                             {turn.result.decisionTrace?.stage_timings_ms && (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-black/25 px-2.5 py-1 font-mono text-[10px] text-zinc-400">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 font-mono text-[10px] text-[#5c6788]">
                                 <Clock className="h-3 w-3" aria-hidden="true" />
                                 {
                                   turn.result.decisionTrace.stage_timings_ms
@@ -940,7 +932,7 @@ export function PolicyAssistant({
                           </div>
                         </div>
 
-                        <p className="mt-3.5 text-sm leading-relaxed text-zinc-100">
+                        <p className="mt-3 text-sm leading-relaxed text-[#1e2640]">
                           {turn.result.data.explanation}
                         </p>
 
@@ -953,18 +945,18 @@ export function PolicyAssistant({
                               <div
                                 className={`mt-3 flex items-start gap-2 rounded-xl border px-3 py-2 text-xs ${
                                   isNoGap
-                                    ? "border-emerald-400/35 bg-emerald-500/12 text-emerald-100"
-                                    : "border-amber-400/35 bg-amber-500/12 text-amber-100"
+                                    ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                                    : "border-amber-200 bg-amber-50 text-amber-900"
                                 }`}
                               >
                                 {isNoGap ? (
                                   <CheckCircle2
-                                    className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300"
+                                    className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
                                     aria-hidden="true"
                                   />
                                 ) : (
                                   <AlertTriangle
-                                    className="mt-0.5 h-4 w-4 shrink-0 text-amber-300"
+                                    className="mt-0.5 h-4 w-4 shrink-0 text-amber-600"
                                     aria-hidden="true"
                                   />
                                 )}
@@ -975,13 +967,13 @@ export function PolicyAssistant({
 
                         {turn.result.data.missing_fields.length > 0 && (
                           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-[10px] font-bold tracking-wider text-zinc-400 uppercase">
+                            <span className="font-mono text-[10px] font-bold tracking-wider text-slate-500 uppercase">
                               Missing Required Info:
                             </span>
                             {turn.result.data.missing_fields.map((f) => (
                               <span
                                 key={f}
-                                className="rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 font-mono text-[11px] font-medium text-amber-200"
+                                className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-amber-900"
                               >
                                 {f}
                               </span>
@@ -989,28 +981,28 @@ export function PolicyAssistant({
                           </div>
                         )}
 
-                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-[10px] font-bold tracking-wider text-zinc-400 uppercase">
+                            <span className="font-mono text-[10px] font-bold tracking-wider text-slate-500 uppercase">
                               Verified Evidence:
                             </span>
                             {turn.result.data.evidence_ids.length > 0 ? (
                               turn.result.data.evidence_ids.map((id) => (
                                 <span
                                   key={id}
-                                  className="rounded-full border border-purple-400/35 bg-purple-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-purple-200"
+                                  className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-indigo-800"
                                 >
                                   {id}
                                 </span>
                               ))
                             ) : (
-                              <span className="text-xs text-zinc-500">None</span>
+                              <span className="text-xs text-slate-400">None</span>
                             )}
                           </div>
 
                           {turn.result.data.persuasion_flags.length > 0 && (
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="font-mono text-[10px] text-zinc-400 uppercase">
+                              <span className="font-mono text-[10px] text-slate-500 uppercase">
                                 Audit Flags:
                               </span>
                               {turn.result.data.persuasion_flags.map((flag) => (
@@ -1023,13 +1015,13 @@ export function PolicyAssistant({
 
                       {/* Rule-Check Timeline */}
                       {turn.result.decisionTrace && (
-                        <div className="rounded-2xl border border-white/10 bg-[#12121a] p-4">
-                          <div className="mb-2.5 flex items-center justify-between gap-2">
-                            <h3 className="font-mono text-[11px] font-bold tracking-wider text-[#d4ff00] uppercase">
+                        <div className="pearl-card rounded-2xl border border-indigo-100 p-4">
+                          <div className="mb-2 flex items-center justify-between gap-2">
+                            <h3 className="font-mono text-[10px] font-bold tracking-wider text-indigo-700 uppercase">
                               Deterministic Verification Steps (
                               {turn.policyUsed.id})
                             </h3>
-                            <span className="font-mono text-[10px] text-purple-300">
+                            <span className="font-mono text-[10px] text-slate-400">
                               {turn.result.decisionTrace.policy_family}
                             </span>
                           </div>
@@ -1038,29 +1030,29 @@ export function PolicyAssistant({
                               (chk, i) => (
                                 <li
                                   key={`${chk.step}-${i}`}
-                                  className="flex items-start gap-2 rounded-lg bg-[#0b0b10] px-3 py-2 text-xs"
+                                  className="flex items-start gap-2 rounded-lg bg-slate-50/90 px-3 py-2 text-xs"
                                 >
                                   {chk.status === "passed" ? (
                                     <CheckCircle2
-                                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400"
+                                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600"
                                       aria-hidden="true"
                                     />
                                   ) : chk.status === "blocked" ? (
                                     <AlertTriangle
-                                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400"
+                                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600"
                                       aria-hidden="true"
                                     />
                                   ) : (
                                     <XCircle
-                                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400"
+                                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600"
                                       aria-hidden="true"
                                     />
                                   )}
                                   <span>
-                                    <strong className="text-white">
+                                    <strong className="text-[#14192e]">
                                       {chk.step}:{" "}
                                     </strong>
-                                    <span className="text-zinc-300">
+                                    <span className="text-[#4a5578]">
                                       {chk.detail}
                                     </span>
                                   </span>
@@ -1075,9 +1067,9 @@ export function PolicyAssistant({
                       {turn.result.decisionTrace?.receipt_cross_check &&
                         turn.result.decisionTrace.receipt_cross_check.checks
                           .length > 0 && (
-                          <div className="rounded-2xl border border-white/10 bg-[#12121a] p-4">
-                            <div className="mb-2.5 flex items-center justify-between gap-2">
-                              <h3 className="font-mono text-[11px] font-bold tracking-wider text-[#d4ff00] uppercase">
+                          <div className="pearl-card rounded-2xl border border-indigo-100 p-4">
+                            <div className="mb-2 flex items-center justify-between gap-2">
+                              <h3 className="font-mono text-[10px] font-bold tracking-wider text-indigo-700 uppercase">
                                 Receipt vs. Database Cross-Check
                               </h3>
                               <StatusPill
@@ -1098,7 +1090,7 @@ export function PolicyAssistant({
                             <div className="overflow-x-auto">
                               <table className="w-full border-collapse text-left text-xs">
                                 <thead>
-                                  <tr className="border-b border-white/10 text-[10px] uppercase text-zinc-400">
+                                  <tr className="border-b border-slate-200 text-[10px] uppercase text-slate-400">
                                     <th className="py-1.5 pr-3">Field</th>
                                     <th className="py-1.5 pr-3">
                                       Uploaded Proof
@@ -1109,17 +1101,17 @@ export function PolicyAssistant({
                                     <th className="py-1.5">Status</th>
                                   </tr>
                                 </thead>
-                                <tbody className="divide-y divide-white/8">
+                                <tbody className="divide-y divide-slate-100">
                                   {turn.result.decisionTrace.receipt_cross_check.checks.map(
                                     (c, idx) => (
                                       <tr key={`${c.field}-${idx}`}>
-                                        <td className="py-2 pr-3 font-medium text-white">
+                                        <td className="py-2 pr-3 font-medium text-[#14192e]">
                                           {c.field}
                                         </td>
-                                        <td className="py-2 pr-3 font-mono text-zinc-300">
+                                        <td className="py-2 pr-3 font-mono text-[#374263]">
                                           {c.proof_value}
                                         </td>
-                                        <td className="py-2 pr-3 font-mono text-zinc-300">
+                                        <td className="py-2 pr-3 font-mono text-[#374263]">
                                           {c.record_value}
                                         </td>
                                         <td className="py-2">
@@ -1146,10 +1138,10 @@ export function PolicyAssistant({
                         )}
 
                       {/* Simulated Action Receipt */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0b0b10] px-4 py-2.5 text-xs text-zinc-300">
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200/80 bg-[#14192e] px-4 py-2.5 text-xs text-slate-200">
                         <div className="flex items-center gap-2">
                           <TerminalSquare
-                            className="h-4 w-4 text-[#d4ff00]"
+                            className="h-4 w-4 text-sky-300"
                             aria-hidden="true"
                           />
                           <span>
@@ -1159,7 +1151,7 @@ export function PolicyAssistant({
                             — {turn.result.data.simulated_action.description}
                           </span>
                         </div>
-                        <span className="rounded-full border border-[#d4ff00]/35 bg-[#d4ff00]/12 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#d4ff00] uppercase">
+                        <span className="rounded-full border border-sky-300/35 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-sky-200 uppercase">
                           SIMULATED · NOT EXECUTED
                         </span>
                       </div>
@@ -1175,17 +1167,17 @@ export function PolicyAssistant({
             <div
               role="status"
               aria-live="polite"
-              className="flex items-start gap-3.5 border-t border-white/10 pt-5"
+              className="flex items-start gap-3 border-t border-indigo-950/6 pt-4"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7c3aed] text-white">
-                <Bot className="h-4.5 w-4.5 animate-pulse" aria-hidden="true" />
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white">
+                <Bot className="h-4 w-4 animate-pulse" aria-hidden="true" />
               </span>
-              <div className="flex-1 rounded-2xl rounded-tl-sm border border-[#d4ff00]/30 bg-[#1a1a26] px-4 py-3.5 text-xs text-zinc-200">
-                <p className="font-bold text-[#d4ff00]">
+              <div className="pearl-card flex-1 rounded-2xl rounded-tl-sm border border-indigo-200 px-4 py-3 text-xs text-[#1e2640]">
+                <p className="font-bold text-indigo-700">
                   Verifying uploaded proof &amp; facts against{" "}
                   {selectedPolicy?.id}...
                 </p>
-                <p className="mt-1 text-zinc-400">
+                <p className="mt-1 text-[#525f82]">
                   Running pixel/DQT/entropy pre-scan, deterministic receipt math
                   &amp; date checks, AI-patch inspection, and TypeScript policy
                   rules.
@@ -1197,48 +1189,44 @@ export function PolicyAssistant({
           <div ref={bottomAnchorRef} />
         </div>
 
-        {/* Bottom Composer with Multi-Turn Proof Memory */}
-        <div className="border-t border-white/10 bg-[#101018] p-4 sm:p-5">
+        {/* Docked Bottom Composer */}
+        <div className="shrink-0 border-t border-indigo-950/6 bg-white/70 p-3.5 sm:p-4">
           {!selectedPolicy ? (
-            <p className="text-center text-xs text-zinc-400">
+            <p className="text-center text-xs text-[#5c6788]">
               Select one of the assistance options above to describe your issue
               and attach proof (bill, written order, or invoice).
             </p>
           ) : (
             <form
               onSubmit={(e) => void handleSubmitIssue(e)}
-              className="space-y-3"
+              className="space-y-2.5"
             >
-              {/* Multi-Turn Retained Memory Banner */}
               {retainedProofs.length > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-purple-400/35 bg-purple-500/12 px-3 py-2 text-[11px] text-purple-100">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/75 px-3 py-1.5 text-[11px] text-indigo-950">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <History
-                      className="h-3.5 w-3.5 shrink-0 text-[#d4ff00]"
+                      className="h-3.5 w-3.5 shrink-0 text-indigo-600"
                       aria-hidden="true"
                     />
-                    <span className="font-semibold">
-                      Multi-Turn Follow-Up Memory:
-                    </span>
+                    <span className="font-bold">Multi-Turn Memory:</span>
                     <span>
-                      Keeping {retainedProofs.length} prior proof file(s) (
+                      Keeping {retainedProofs.length} prior file(s) (
                       {retainedProofs
                         .map((p) => p.attachment.filename)
                         .join(", ")}
-                      ) — attach another file to merge evidence!
+                      )
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setRetainedProofs([])}
-                    className="rounded-full border border-white/15 bg-black/25 px-2.5 py-0.5 font-mono text-[10px] font-bold text-zinc-200 hover:border-rose-400 hover:text-rose-200"
+                    className="rounded-full border border-indigo-300 bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold text-indigo-700 hover:border-rose-400 hover:text-rose-700"
                   >
-                    Clear Memory
+                    Clear
                   </button>
                 </div>
               )}
 
-              {/* Newly Attached Proof Previews */}
               {proofs.length > 0 ? (
                 <div className="flex flex-wrap gap-2">
                   {proofs.map(({ attachment, previewUrl }) => {
@@ -1246,11 +1234,11 @@ export function PolicyAssistant({
                     return (
                       <div
                         key={attachment.id}
-                        className="flex items-center gap-2 rounded-xl border border-[#d4ff00]/35 bg-[#191926] px-2.5 py-1.5 text-xs text-white"
+                        className="flex items-center gap-2 rounded-xl border border-indigo-200 bg-white px-2.5 py-1 text-xs text-[#14192e] shadow-2xs"
                       >
                         {isPdf ? (
                           <FileText
-                            className="h-4 w-4 text-[#d4ff00]"
+                            className="h-4 w-4 text-indigo-600"
                             aria-hidden="true"
                           />
                         ) : (
@@ -1261,11 +1249,11 @@ export function PolicyAssistant({
                             className="h-6 w-6 rounded object-cover"
                           />
                         )}
-                        <span className="max-w-[180px] truncate font-medium">
+                        <span className="max-w-[160px] truncate font-medium">
                           {attachment.filename}
                         </span>
-                        <span className="font-mono text-[10px] text-emerald-300">
-                          Forensics Ready
+                        <span className="font-mono text-[10px] text-emerald-700">
+                          Ready
                         </span>
                         <button
                           type="button"
@@ -1277,7 +1265,7 @@ export function PolicyAssistant({
                             )
                           }
                           aria-label={`Remove ${attachment.filename}`}
-                          className="rounded-full p-0.5 text-zinc-400 hover:bg-white/10 hover:text-white"
+                          className="rounded-full p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-900"
                         >
                           <X className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -1286,16 +1274,15 @@ export function PolicyAssistant({
                   })}
                 </div>
               ) : retainedProofs.length === 0 ? (
-                <div className="flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200">
+                <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-1.5 text-[11px] text-amber-900">
                   <ScanSearch
-                    className="h-3.5 w-3.5 shrink-0 text-[#d4ff00]"
+                    className="h-3.5 w-3.5 shrink-0 text-amber-700"
                     aria-hidden="true"
                   />
                   <span>
                     <strong>Proof Required:</strong> Attach your bill, written
-                    order, or invoice (PDF, PNG, or JPEG). No verdict will pass
-                    until your file is inspected for AI generation, patches,
-                    receipt math, and facts.
+                    order, or invoice (PDF, PNG, or JPEG) before checking your
+                    verdict.
                   </span>
                 </div>
               ) : null}
@@ -1303,35 +1290,35 @@ export function PolicyAssistant({
               {uploadError && (
                 <div
                   role="alert"
-                  className="flex items-center gap-1.5 rounded-xl border border-rose-400/40 bg-rose-950/60 px-3 py-2 text-xs text-rose-100"
+                  className="flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800"
                 >
                   <AlertCircle
-                    className="h-3.5 w-3.5 shrink-0 text-rose-300"
+                    className="h-3.5 w-3.5 shrink-0 text-rose-600"
                     aria-hidden="true"
                   />
                   <span>{uploadError}</span>
                 </div>
               )}
 
-              <div className="rounded-2xl border border-white/12 bg-[#161622] p-2.5 focus-within:border-[#d4ff00] focus-within:ring-2 focus-within:ring-[#d4ff00]/15">
+              <div className="rounded-2xl border border-indigo-200/80 bg-white p-2 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/15">
                 <label htmlFor="assistant-issue-input" className="sr-only">
                   Describe your issue regarding {selectedPolicy.topicLabel}
                 </label>
                 <textarea
                   id="assistant-issue-input"
-                  rows={3}
+                  rows={2}
                   disabled={isEvaluating}
                   value={messageInput}
                   onChange={(e) => setMessageInput(e.target.value)}
                   placeholder={
                     retainedProofs.length > 0
-                      ? "Add follow-up details or attach an additional proof photo/PDF to merge into this verification..."
-                      : `Describe your ${selectedPolicy.topicLabel.toLowerCase()} issue and attach a bill, written order, or invoice (PDF, PNG, JPEG)...`
+                      ? "Add follow-up details or attach an additional proof photo/PDF..."
+                      : `Describe your ${selectedPolicy.topicLabel.toLowerCase()} issue and attach proof (PDF, PNG, JPEG)...`
                   }
-                  className="w-full resize-none bg-transparent px-2 py-1 text-sm text-white placeholder:text-zinc-500 focus:outline-none disabled:opacity-60"
+                  className="w-full resize-none bg-transparent px-2 py-1 text-sm text-[#14192e] placeholder:text-slate-400 focus:outline-none disabled:opacity-60"
                 />
 
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-white/8 pt-2">
+                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <input
                       ref={fileInputRef}
@@ -1345,7 +1332,7 @@ export function PolicyAssistant({
                     />
                     <label
                       htmlFor="assistant-proof-upload"
-                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#8b5cf6]/50 bg-[#7c3aed]/20 px-3.5 py-1.5 text-xs font-bold text-purple-100 transition-colors hover:border-[#d4ff00] hover:bg-[#7c3aed]/35 ${
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/75 px-3 py-1.5 text-xs font-bold text-indigo-800 transition-colors hover:border-indigo-400 hover:bg-indigo-100/80 ${
                         isEvaluating || availableUploadSlots <= 0
                           ? "pointer-events-none opacity-50"
                           : ""
@@ -1353,8 +1340,7 @@ export function PolicyAssistant({
                     >
                       <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>
-                        Attach Proof (PDF, PNG, JPEG · {totalProofsReady}/
-                        {MAX_FILES})
+                        Attach Proof ({totalProofsReady}/{MAX_FILES})
                       </span>
                     </label>
                   </div>
@@ -1366,12 +1352,10 @@ export function PolicyAssistant({
                       !messageInput.trim() ||
                       totalProofsReady === 0
                     }
-                    className="inline-flex items-center gap-2 rounded-full bg-[#d4ff00] px-5 py-2 text-xs font-extrabold tracking-wider text-[#0c0c10] uppercase shadow-[0_6px_18px_rgba(212,255,0,0.28)] transition-all hover:bg-[#e1ff4d] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#14192e] px-5 py-1.5 text-xs font-extrabold tracking-wider text-white uppercase shadow-xs transition-all hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <span>
-                      {isEvaluating
-                        ? "Verifying Proof & Facts..."
-                        : "Verify Proof & Get Verdict"}
+                      {isEvaluating ? "Verifying..." : "Verify & Get Verdict"}
                     </span>
                     <SendHorizontal
                       className="h-3.5 w-3.5"

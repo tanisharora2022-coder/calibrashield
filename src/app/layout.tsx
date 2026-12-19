@@ -28,14 +28,14 @@ const instrumentSerif = Instrument_Serif({
 export const metadata: Metadata = {
   title: "CalibraShield — Deterministic Policy Intelligence",
   description:
-    "Proof-first AI policy decision engine: interactive forensic screening, deterministic receipt math, custom B2B policy compiler, and auditable TypeScript verdicts.",
+    "Proof-first AI policy decision engine: iridescent light-studio UX, forensic proof screening, deterministic receipt math, custom B2B policy compiler, and auditable TypeScript verdicts.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#05070e",
+  themeColor: "#e8efff",
 };
 
 export default function RootLayout({
@@ -46,7 +46,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${syne.variable} ${instrumentSerif.variable} bg-[#05070e] text-[#f5f6fa] antialiased selection:bg-[#a78bfa] selection:text-[#05070e]`}
+        className={`${geistSans.variable} ${geistMono.variable} ${syne.variable} ${instrumentSerif.variable} bg-[#ebf1ff] text-[#14192e] antialiased selection:bg-[#6366f1] selection:text-white`}
       >
         {children}
       </body>

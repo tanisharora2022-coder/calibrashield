@@ -16,20 +16,20 @@ export default async function PromptsPage() {
   const content = await loadPromptsMarkdown();
 
   return (
-    <div className="min-h-screen bg-[#05070e] text-[#f5f6fa]">
-      <header className="border-b border-white/10 bg-[#05070e]/80 backdrop-blur-xl">
+    <div className="min-h-screen bg-gradient-to-br from-[#e8f0ff] via-[#f2f4ff] to-[#f7edff] text-[#14192e]">
+      <header className="border-b border-indigo-950/8 bg-white/80">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff7a2f] via-[#a78bfa] to-[#38e8ff] text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-sky-500 text-white">
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             </span>
-            <span className="font-display text-sm font-extrabold tracking-tight text-white uppercase">
+            <span className="font-display text-sm font-extrabold tracking-tight text-[#14192e] uppercase">
               CalibraShield · PROMPTS.md
             </span>
           </div>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-extrabold tracking-wider text-[#05070e] uppercase transition-colors hover:bg-slate-100"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#14192e] px-4 py-1.5 text-xs font-bold tracking-wider text-white uppercase transition-colors hover:bg-indigo-700"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Back to Stage</span>
@@ -38,8 +38,8 @@ export default async function PromptsPage() {
       </header>
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-        <article className="cosmic-glass rounded-3xl border border-white/12 p-6">
-          <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed text-slate-200">
+        <article className="pearl-stage-panel rounded-3xl border border-white p-6">
+          <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed text-[#1e2640]">
             {content}
           </pre>
         </article>

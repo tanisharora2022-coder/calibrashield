@@ -43,7 +43,7 @@ export function EmbedSnippetCard({ policy }: EmbedSnippetCardProps) {
 <script src="${origin}/embed.js"
   data-policy="${policyId}"
   data-label="Verify ${topicLabel} Claim"
-  data-accent="#d4ff00" defer></script>`;
+  data-accent="#6366f1" defer></script>`;
 
   const iframeSnippet = `<iframe
   src="${origin}/embed?topic=${encodeURIComponent(policyId)}"
@@ -90,19 +90,19 @@ export function EmbedSnippetCard({ policy }: EmbedSnippetCardProps) {
   return (
     <section
       aria-label="Drop-In B2B Embed and Webhook Integration"
-      className="cosmic-glass rounded-3xl border border-white/12 p-5 sm:p-6"
+      className="pearl-card rounded-2xl border border-indigo-200/80 p-5 sm:p-6"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/8 pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-indigo-100 pb-4">
         <div>
-          <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#d4ff00] uppercase">
+          <span className="font-mono text-[10px] font-bold tracking-[0.16em] text-indigo-600 uppercase">
             2-Minute B2B Deployment · Shopify · Zendesk · Custom App
           </span>
-          <h2 className="font-display mt-1 text-xl font-extrabold tracking-wide text-white uppercase">
+          <h2 className="font-display mt-1 text-lg font-extrabold tracking-wide text-[#14192e] uppercase">
             Drop-In Embed &amp; Webhook Snippet
           </h2>
-          <p className="mt-0.5 text-xs text-zinc-400">
+          <p className="mt-0.5 text-xs text-[#525f82]">
             Pre-configured for active policy{" "}
-            <code className="rounded bg-white/8 px-1.5 py-0.5 font-mono text-[11px] text-purple-300">
+            <code className="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-indigo-700">
               {policyId}
             </code>{" "}
             ({topicLabel}). Paste into any website or backend workflow—zero
@@ -114,7 +114,7 @@ export function EmbedSnippetCard({ policy }: EmbedSnippetCardProps) {
           href={`/embed?topic=${encodeURIComponent(policyId)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#8b5cf6]/60 bg-[#7c3aed]/20 px-3.5 py-1.5 text-xs font-bold tracking-wider text-purple-100 uppercase transition-colors hover:border-[#d4ff00] hover:text-[#d4ff00]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-1.5 text-xs font-bold tracking-wider text-indigo-700 uppercase transition-colors hover:border-indigo-400 hover:bg-indigo-100"
         >
           <span>Preview Live Widget</span>
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -126,7 +126,7 @@ export function EmbedSnippetCard({ policy }: EmbedSnippetCardProps) {
         <div
           role="tablist"
           aria-label="Integration snippet format"
-          className="inline-flex flex-wrap items-center gap-1 rounded-full border border-white/10 bg-[#0d0d14] p-1"
+          className="inline-flex flex-wrap items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50/50 p-1"
         >
           <button
             type="button"
@@ -138,8 +138,8 @@ export function EmbedSnippetCard({ policy }: EmbedSnippetCardProps) {
             }}
             className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
               tab === "widget"
-                ? "bg-[#d4ff00] text-[#0c0c10]"
-                : "text-zinc-400 hover:text-white"
+                ? "bg-[#14192e] text-white"
+                : "text-[#4a5578] hover:text-[#14192e]"
             }`}
           >
             <Globe className="h-3.5 w-3.5" aria-hidden="true" />
@@ -156,8 +156,8 @@ export function EmbedSnippetCard({ policy }: EmbedSnippetCardProps) {
             }}
             className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
               tab === "iframe"
-                ? "bg-[#d4ff00] text-[#0c0c10]"
-                : "text-zinc-400 hover:text-white"
+                ? "bg-[#14192e] text-white"
+                : "text-[#4a5578] hover:text-[#14192e]"
             }`}
           >
             <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -174,8 +174,8 @@ export function EmbedSnippetCard({ policy }: EmbedSnippetCardProps) {
             }}
             className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
               tab === "webhook"
-                ? "bg-[#d4ff00] text-[#0c0c10]"
-                : "text-zinc-400 hover:text-white"
+                ? "bg-[#14192e] text-white"
+                : "text-[#4a5578] hover:text-[#14192e]"
             }`}
           >
             <Webhook className="h-3.5 w-3.5" aria-hidden="true" />
@@ -186,7 +186,7 @@ export function EmbedSnippetCard({ policy }: EmbedSnippetCardProps) {
         <button
           type="button"
           onClick={() => void handleCopy()}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#d4ff00] px-4 py-1.5 text-xs font-extrabold tracking-wider text-[#0c0c10] uppercase transition-colors hover:bg-[#e1ff4d]"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#14192e] px-4 py-1.5 text-xs font-extrabold tracking-wider text-white uppercase transition-colors hover:bg-indigo-700"
         >
           {copied ? (
             <>
@@ -203,11 +203,11 @@ export function EmbedSnippetCard({ policy }: EmbedSnippetCardProps) {
       </div>
 
       {/* Code Display */}
-      <pre className="mt-3.5 overflow-x-auto rounded-2xl border border-white/10 bg-[#0b0b10] p-4 font-mono text-xs leading-relaxed text-zinc-200">
+      <pre className="mt-3.5 overflow-x-auto rounded-2xl border border-indigo-200/70 bg-[#14192e] p-4 font-mono text-xs leading-relaxed text-indigo-100">
         <code>{activeCode}</code>
       </pre>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#525f82]">
         <span>
           {tab === "widget"
             ? "Mounts a floating launcher button on any site that opens the proof-first verifier modal."
@@ -215,7 +215,7 @@ export function EmbedSnippetCard({ policy }: EmbedSnippetCardProps) {
               ? "Drop directly inside your Returns Portal, Help Center, or HR Self-Service page."
               : "Returns strict JSON with decision, reason_code, evidence_ids, proof forensics, and simulated_action.executed = false."}
         </span>
-        <span className="font-mono text-[10px] text-purple-300">
+        <span className="font-mono text-[10px] font-semibold text-indigo-700">
           Endpoint: POST /api/evaluate
         </span>
       </div>

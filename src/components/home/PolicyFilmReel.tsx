@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Film, Pause, Play, Sparkles } from "lucide-react";
+import { ArrowUpRight, Pause, Play, Sparkles } from "lucide-react";
 import {
   getDefaultManagedPolicies,
   loadFrontendPolicies,
@@ -16,7 +16,7 @@ export interface PolicyFilmReelProps {
   fillHeight?: boolean;
 }
 
-function FilmStripSegment({
+function PolicyTrackSegment({
   policies,
   duplicate,
   onSelectPolicy,
@@ -28,58 +28,44 @@ function FilmStripSegment({
   return (
     <div
       aria-hidden={duplicate ? "true" : undefined}
-      className="relative flex flex-col gap-3.5 px-8 pb-3.5 sm:px-9"
+      className="flex flex-col gap-2.5 px-3 pb-2.5"
     >
-      {/* Synchronized Moving Sprocket Perforation Rails */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 left-0 flex w-6 justify-center border-r border-white/10 bg-[#05070e]/90 sm:w-7"
-      >
-        <div className="film-sprocket-rail h-full w-3 opacity-80 sm:w-3.5" />
-      </div>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 right-0 flex w-6 justify-center border-l border-white/10 bg-[#05070e]/90 sm:w-7"
-      >
-        <div className="film-sprocket-rail h-full w-3 opacity-80 sm:w-3.5" />
-      </div>
-
       {policies.map((policy, idx) => {
-        const frameCode = `${String(idx + 1).padStart(2, "0")}A`;
+        const frameCode = String(idx + 1).padStart(2, "0");
         const cardInner = (
           <>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="rounded-full bg-[#a78bfa]/20 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-violet-200 uppercase ring-1 ring-violet-400/35">
+                  <span className="font-mono text-[9px] font-bold text-indigo-400">
+                    {frameCode}
+                  </span>
+                  <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-mono text-[9px] font-bold tracking-wider text-indigo-700 uppercase">
                     {policy.topicLabel}
                   </span>
-                  <span className="font-mono text-[10px] text-slate-400">
-                    v{policy.version}
-                  </span>
                   {(policy.isCustom || policy.modifiedLocally) && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 font-mono text-[9px] font-bold text-amber-300 uppercase">
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-1.5 py-0.5 font-mono text-[8px] font-bold text-amber-700 uppercase">
                       <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
-                      Frontend Edit
+                      Edit
                     </span>
                   )}
                 </div>
-                <h3 className="font-display mt-2 text-sm leading-snug font-bold tracking-wide text-white uppercase sm:text-base">
+                <h3 className="font-display mt-1.5 line-clamp-2 text-xs leading-snug font-bold tracking-tight text-[#14192e]">
                   {policy.name}
                 </h3>
               </div>
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/5 text-violet-200 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:bg-white group-hover:text-[#05070e]">
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:bg-indigo-600 group-hover:text-white">
+                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </span>
             </div>
 
-            <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-300/85">
+            <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[#525f82]">
               {policy.content}
             </p>
 
-            <div className="mt-2.5 flex items-center justify-between border-t border-white/10 pt-2 font-mono text-[10px] text-slate-400">
-              <span className="truncate">{policy.domain}</span>
-              <span className="shrink-0 font-semibold text-[#ff9b5e] group-hover:underline">
+            <div className="mt-2 flex items-center justify-between font-mono text-[9px] text-slate-400">
+              <span className="truncate">{policy.id}</span>
+              <span className="shrink-0 font-bold text-indigo-600 group-hover:underline">
                 Verify →
               </span>
             </div>
@@ -87,15 +73,10 @@ function FilmStripSegment({
         );
 
         const cardClass =
-          "cosmic-glass group block w-full rounded-2xl border border-white/12 p-3.5 text-left transition-all duration-300 hover:border-violet-400/60 hover:shadow-[0_0_26px_rgba(167,139,250,0.22)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400";
+          "pearl-card group block w-full rounded-2xl border border-indigo-950/6 p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400/50 hover:shadow-[0_10px_24px_-10px_rgba(99,102,241,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500";
 
         return (
           <div key={`${policy.id}-${duplicate ? "dup" : "orig"}`}>
-            <div className="mb-1 flex items-center justify-between px-1 font-mono text-[9px] tracking-[0.18em] text-[#ff9b5e]/85 uppercase">
-              <span>▸ {frameCode} · ACTIVE</span>
-              <span className="text-violet-300/80">{policy.id}</span>
-            </div>
-
             {onSelectPolicy ? (
               <button
                 type="button"
@@ -121,6 +102,10 @@ function FilmStripSegment({
   );
 }
 
+/**
+ * Seamless, outline-free narrow vertical "OUR POLICIES" track designed to live
+ * cleanly inside the right edge of the unified Overview panel.
+ */
 export function PolicyFilmReel({
   onSelectPolicy,
   onOpenSettings,
@@ -151,60 +136,58 @@ export function PolicyFilmReel({
 
   return (
     <section
-      aria-label="Our Policies Live Feed"
-      className={`cosmic-glass flex flex-col overflow-hidden rounded-3xl border border-white/14 text-white ${
+      aria-label="Our Policies Live Stream"
+      className={`flex flex-col overflow-hidden ${
         fillHeight ? "h-full min-h-0" : ""
       }`}
     >
-      {/* Header cleanly reads "OUR POLICIES" */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-black/30 px-4 py-3 sm:px-5">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#ff7a2f] to-[#a78bfa] text-white shadow-[0_4px_16px_rgba(167,139,250,0.4)]">
-            <Film className="h-4 w-4" aria-hidden="true" />
+      {/* Borderless Minimal Header */}
+      <div className="flex shrink-0 items-center justify-between gap-2 px-3.5 pt-4 pb-2.5">
+        <div className="flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-indigo-500" />
+          <h2 className="font-display text-xs font-extrabold tracking-[0.12em] text-[#14192e] uppercase">
+            Our Policies
+          </h2>
+          <span className="rounded-full bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[9px] font-bold text-indigo-700">
+            {policies.length}
           </span>
-          <div>
-            <h2 className="font-display text-sm font-extrabold tracking-wide text-white uppercase sm:text-base">
-              Our Policies
-            </h2>
-            <p className="font-mono text-[10px] tracking-wider text-slate-400 uppercase">
-              {policies.length} Active · Hover Pause · Tap to Verify
-            </p>
-          </div>
         </div>
+
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}
           aria-pressed={paused}
-          aria-label={paused ? "Resume policies reel" : "Pause policies reel"}
-          className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/6 px-3 py-1 font-mono text-[10px] font-bold tracking-wider text-slate-200 uppercase transition-colors hover:border-violet-400 hover:text-white"
+          aria-label={paused ? "Resume policies stream" : "Pause policies stream"}
+          className="inline-flex items-center gap-1 rounded-full bg-indigo-950/5 px-2.5 py-1 font-mono text-[9px] font-bold tracking-wider text-[#3e4a6d] uppercase transition-colors hover:bg-indigo-100 hover:text-indigo-700"
         >
           {paused ? (
             <>
-              <Play className="h-3 w-3" aria-hidden="true" />
+              <Play className="h-2.5 w-2.5" aria-hidden="true" />
               <span>Play</span>
             </>
           ) : (
             <>
-              <Pause className="h-3 w-3" aria-hidden="true" />
+              <Pause className="h-2.5 w-2.5" aria-hidden="true" />
               <span>Pause</span>
             </>
           )}
         </button>
       </div>
 
-      {/* Silky-Smooth Vertical Policy Strip Viewport */}
+      {/* Outline-Free Moving Vertical Policy Track */}
       <div
-        className={`film-reel-viewport relative overflow-hidden bg-[#05070e]/75 ${
-          fillHeight ? "min-h-0 flex-1" : "h-[600px]"
+        className={`film-reel-viewport relative overflow-hidden ${
+          fillHeight ? "min-h-0 flex-1" : "h-[540px]"
         }`}
       >
+        {/* Soft pearl fade masks top & bottom so cards float smoothly in/out */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-14 bg-gradient-to-b from-[#05070e] via-[#05070e]/80 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-10 bg-gradient-to-b from-[#f6f8ff] via-[#f6f8ff]/80 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-14 bg-gradient-to-t from-[#05070e] via-[#05070e]/80 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-10 bg-gradient-to-t from-[#f4f2ff] via-[#f4f2ff]/80 to-transparent"
         />
 
         <div
@@ -213,12 +196,12 @@ export function PolicyFilmReel({
             animationPlayState: paused ? "paused" : undefined,
           }}
         >
-          <FilmStripSegment
+          <PolicyTrackSegment
             policies={policies}
             duplicate={false}
             onSelectPolicy={onSelectPolicy}
           />
-          <FilmStripSegment
+          <PolicyTrackSegment
             policies={policies}
             duplicate={true}
             onSelectPolicy={onSelectPolicy}
@@ -226,23 +209,23 @@ export function PolicyFilmReel({
         </div>
       </div>
 
-      {/* Footer Strip */}
-      <div className="flex shrink-0 items-center justify-between border-t border-white/10 bg-black/30 px-4 py-2.5 font-mono text-[10px] text-slate-400 sm:px-5">
-        <span>SYNCED WITH B2B STUDIO</span>
+      {/* Subtle Footer Link */}
+      <div className="flex shrink-0 items-center justify-between px-3.5 py-2.5 font-mono text-[9px] text-slate-400">
+        <span>HOVER TO PAUSE</span>
         {onOpenSettings ? (
           <button
             type="button"
             onClick={onOpenSettings}
-            className="font-bold text-violet-300 underline-offset-4 hover:text-white hover:underline"
+            className="font-bold text-indigo-600 hover:underline"
           >
-            Customize →
+            Edit Policies →
           </button>
         ) : (
           <Link
             href="/settings"
-            className="font-bold text-violet-300 underline-offset-4 hover:text-white hover:underline"
+            className="font-bold text-indigo-600 hover:underline"
           >
-            Customize →
+            Edit Policies →
           </Link>
         )}
       </div>
