@@ -573,6 +573,7 @@ export async function analyzeProofImage(
       finalStatus = "suspected_ai_generated";
       finalConfidence = "high";
     } else if (
+      !binaryForensics.headerValid ||
       binaryForensics.selfAuthoredDocMatches.length > 0 ||
       failedCommercialStructureCheck ||
       (binaryForensics.editorMetadataMatches.length > 0 &&
@@ -583,6 +584,7 @@ export async function analyzeProofImage(
       if (finalStatus !== "suspected_ai_generated") {
         finalStatus = "suspected_tampered_or_patched";
         if (
+          !binaryForensics.headerValid ||
           binaryForensics.selfAuthoredDocMatches.length > 0 ||
           refinedFields.is_self_authored_text === true
         ) {
