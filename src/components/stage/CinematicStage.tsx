@@ -95,7 +95,7 @@ const AI_LAYERS = [
     title: "Deterministic Verdict Engine",
     icon: ShieldAlert,
     accent: "text-emerald-700 bg-emerald-50 border-emerald-200/80",
-    desc: "Isolates prompt injections and persuasion tactics; pure TypeScript policy logic produces transparent, auditable verdicts.",
+    desc: "Isolates prompt injections and persuasion tactics—our zero-trust rule engine delivers transparent, tamper-proof verdicts every time.",
   },
 ] as const;
 
@@ -431,9 +431,9 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
                       </h1>
 
                       <p className="mt-3.5 max-w-md text-sm leading-relaxed text-[#4a5578]">
-                        Upload a bill, invoice, or written order. CalibraShield
-                        screens for tampering, AI generation, and broken math
-                        before deterministic policy rules deliver a clear
+                        Tap the orb or start verifying. Every bill, invoice, or
+                        written order passes through pixel, math &amp; tamper
+                        forensics before our zero-trust policy engine seals the
                         verdict.
                       </p>
 
