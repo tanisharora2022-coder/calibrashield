@@ -1,4 +1,9 @@
 export {
+  compileCustomPolicyRules,
+  type CompiledCustomPolicyRules,
+} from "./policyCompiler";
+
+export {
   crossCheckProofsAgainstRecords,
   type ReceiptCrossCheckItem,
   type ReceiptCrossCheckSummary,

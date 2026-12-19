@@ -43,6 +43,14 @@ export {
 } from "./analyzeCase";
 
 export {
+  computeExactPurchaseAgeDays,
+  parseCurrencyAmount,
+  verifyReceiptArithmetic,
+  type ArithmeticCheckResult,
+  type DateCheckResult,
+} from "./receiptMath";
+
+export {
   ProofAnalysisResultSchema,
   ProofAuthenticityStatusSchema,
   ProofDocumentTypeSchema,

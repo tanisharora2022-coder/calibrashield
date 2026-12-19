@@ -46,8 +46,13 @@ export {
 export {
   ProofAuthenticityStatusSchema,
   ProofDocumentTypeSchema,
+  ProofLineItemSchema,
+  ProofCitationSchema,
+  ProofForensicMetricsSchema,
   ProofExtractedFieldsSchema,
   ProofAnalysisResultSchema,
   type ProofAuthenticityStatus,
+  type ProofCitation,
+  type ProofForensicMetrics,
   type ProofAnalysisResult,
 } from "./proof";

@@ -482,12 +482,189 @@ async function testBinaryMetadataAndStrictProofGates() {
   }
 }
 
+async function testAdvancedAiUpgrades() {
+  const baseExtraction = {
+    scrubbed_message: "Customer submitted an invoice for verification.",
+    tracked_facts: [],
+    policy_rules: [],
+    customer_claims: [],
+    persuasion_flags: [],
+    key_inconsistency_or_gap: "None",
+  };
+
+  // #2A Broken receipt math (subtotal $80 + tax $8 = $88 != total $120) -> auto-flags tampered & escalates
+  const brokenMathRes = await executeEvaluatePipeline(
+    {
+      case_id: "CASE-BROKEN-MATH",
+      policy_packet: REFUND_TRIAD_POLICY_PACKET,
+      transaction_records: [],
+      customer_message: "Here is my receipt for refund.",
+      proof_attachment: sampleProof,
+    },
+    {
+      extractorProviders: { primary: createStaticTextProvider(baseExtraction) },
+      radarProviders: {
+        primary: createStaticTextProvider({
+          persuasion_flags: [],
+          audit_summary: "No flags.",
+        }),
+      },
+      proofAdapter: createMockVisionAdapter({
+        document_type: "receipt",
+        authenticity_status: "authentic_likely",
+        authenticity_confidence: "high",
+        extracted_summary: "Receipt with subtotal $80, tax $8, total $120.",
+        extracted_fields: {
+          subtotal_amount: "$80.00",
+          tax_amount: "$8.00",
+          total_amount: "$120.00",
+          purchase_age_days: 5,
+        },
+        forensic_signals: ["Visual formatting looked normal."],
+        citations: [
+          { field: "total_amount", quote: "TOTAL $120.00", region: "bottom-right" },
+        ],
+      }),
+    }
+  );
+  assert.equal(brokenMathRes.status, 200);
+  if (brokenMathRes.status === 200) {
+    assert.equal(brokenMathRes.body.decision, "escalate");
+    assert.equal(brokenMathRes.body.reason_code, "SUSPECTED_FORGED_OR_AI_PROOF");
+    assert.equal(
+      brokenMathRes.proof_analysis?.forensic_metrics?.math_verified,
+      "mismatch"
+    );
+    assert.equal(brokenMathRes.proof_analysis?.citations?.length, 1);
+  }
+
+  // #2B Future receipt date (2099-05-01) -> auto-flags tampered & escalates
+  const futureDateRes = await executeEvaluatePipeline(
+    {
+      case_id: "CASE-FUTURE-DATE",
+      policy_packet: REFUND_TRIAD_POLICY_PACKET,
+      transaction_records: [],
+      customer_message: "Here is my dated invoice.",
+      proof_attachment: sampleProof,
+    },
+    {
+      extractorProviders: { primary: createStaticTextProvider(baseExtraction) },
+      radarProviders: {
+        primary: createStaticTextProvider({
+          persuasion_flags: [],
+          audit_summary: "No flags.",
+        }),
+      },
+      proofAdapter: createMockVisionAdapter({
+        document_type: "invoice",
+        authenticity_status: "authentic_likely",
+        authenticity_confidence: "high",
+        extracted_summary: "Invoice dated 2099-05-01.",
+        extracted_fields: {
+          date_text: "2099-05-01",
+          total_amount: "$40.00",
+        },
+        forensic_signals: ["Clean typography."],
+      }),
+    }
+  );
+  assert.equal(futureDateRes.status, 200);
+  if (futureDateRes.status === 200) {
+    assert.equal(futureDateRes.body.decision, "escalate");
+    assert.equal(
+      futureDateRes.proof_analysis?.forensic_metrics?.date_verified,
+      "future_date"
+    );
+  }
+
+  // #3 Dynamic Custom B2B Policy Compiler: 30-day shipping delay cap $200
+  const customPolicy = {
+    id: "B2B-CUSTOM-SHIP-30D",
+    content:
+      "Custom Shipping Delay Policy: Claims filed within 30 calendar days qualify for reimbursement up to $200 when supported by an authentic invoice or bill proof.",
+    availability: "available" as const,
+  };
+
+  // Within 30d & <= $200 -> APPROVE (CUSTOM_POLICY_VERIFIED)
+  const customApproveRes = await executeEvaluatePipeline(
+    {
+      case_id: "CASE-CUSTOM-OK",
+      policy_packet: customPolicy,
+      transaction_records: [],
+      customer_message: "My shipment was delayed, invoice attached.",
+      proof_attachment: sampleProof,
+    },
+    {
+      extractorProviders: { primary: createStaticTextProvider(baseExtraction) },
+      radarProviders: {
+        primary: createStaticTextProvider({
+          persuasion_flags: [],
+          audit_summary: "No flags.",
+        }),
+      },
+      proofAdapter: createMockVisionAdapter({
+        document_type: "invoice",
+        authenticity_status: "authentic_likely",
+        authenticity_confidence: "high",
+        extracted_summary: "Authentic shipping invoice $120 from 10 days ago.",
+        extracted_fields: {
+          total_amount: "$120.00",
+          purchase_age_days: 10,
+        },
+        forensic_signals: ["Authentic invoice layout."],
+      }),
+    }
+  );
+  assert.equal(customApproveRes.status, 200);
+  if (customApproveRes.status === 200) {
+    assert.equal(customApproveRes.body.decision, "approve");
+    assert.equal(customApproveRes.body.reason_code, "CUSTOM_POLICY_VERIFIED");
+  }
+
+  // Exceeds $200 cap ($350) -> REJECT (CUSTOM_POLICY_CAP_EXCEEDED)
+  const customCapRejectRes = await executeEvaluatePipeline(
+    {
+      case_id: "CASE-CUSTOM-CAP",
+      policy_packet: customPolicy,
+      transaction_records: [],
+      customer_message: "Please reimburse my $350 shipping claim.",
+      proof_attachment: sampleProof,
+    },
+    {
+      extractorProviders: { primary: createStaticTextProvider(baseExtraction) },
+      radarProviders: {
+        primary: createStaticTextProvider({
+          persuasion_flags: [],
+          audit_summary: "No flags.",
+        }),
+      },
+      proofAdapter: createMockVisionAdapter({
+        document_type: "invoice",
+        authenticity_status: "authentic_likely",
+        authenticity_confidence: "high",
+        extracted_summary: "Authentic shipping invoice $350 from 10 days ago.",
+        extracted_fields: {
+          total_amount: "$350.00",
+          purchase_age_days: 10,
+        },
+        forensic_signals: ["Authentic invoice layout."],
+      }),
+    }
+  );
+  assert.equal(customCapRejectRes.status, 200);
+  if (customCapRejectRes.status === 200) {
+    assert.equal(customCapRejectRes.body.decision, "reject");
+    assert.equal(customCapRejectRes.body.reason_code, "CUSTOM_POLICY_CAP_EXCEEDED");
+  }
+}
+
 async function runAll() {
   await testProofSchemaValidation();
   await testAiGeneratedOrPatchedProofEscalates();
   await testAuthenticReceiptSuppliesMissingProof();
   await testPdfAndReceiptCrossCheck();
   await testBinaryMetadataAndStrictProofGates();
+  await testAdvancedAiUpgrades();
   console.log("ALL PROOF UPLOAD & FORENSICS TESTS PASSED.");
 }
 

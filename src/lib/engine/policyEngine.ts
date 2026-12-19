@@ -1,4 +1,5 @@
 import type { ProofAnalysisResult } from "../ai/proofAnalyzer";
+import { parseCurrencyAmount } from "../ai/receiptMath";
 import type {
   Decision,
   ExtractionResult,
@@ -12,6 +13,7 @@ import {
   resolvePolicyBinding,
   type PolicyFamily,
 } from "./policyBinding";
+import { compileCustomPolicyRules } from "./policyCompiler";
 import {
   crossCheckProofsAgainstRecords,
   type ReceiptCrossCheckSummary,
@@ -1116,6 +1118,167 @@ export function evaluatePolicy(
       },
       "Deny refund citing expired standard refund window."
     );
+  }
+
+  // -------------------------------------------------------------------------
+  // DYNAMIC CUSTOM B2B POLICY COMPILER EVALUATION (For custom policies added in Settings)
+  // -------------------------------------------------------------------------
+  if (binding.family === "generic" && availablePolicyId !== null) {
+    const compiled = compileCustomPolicyRules(input.policy_packet);
+    const hasCompiledPredicates =
+      compiled.max_window_days !== null ||
+      compiled.max_claim_amount !== null ||
+      compiled.requires_documentary_proof;
+
+    if (hasCompiledPredicates && allProofAnalyses.length > 0) {
+      const authenticProofs = allProofAnalyses.filter(
+        (pa) => pa.authenticity_status === "authentic_likely"
+      );
+      const customEvidenceIds = dedupeStrings([
+        availablePolicyId,
+        ...authenticProofs.map((p) => p.proof_id),
+        ...allVerifiedRecordSourceIds,
+      ]);
+
+      ruleChecks.push({
+        step: "Custom Policy Compiler",
+        status: "passed",
+        detail: `Compiled custom B2B policy ${compiled.policy_id} (${[
+          compiled.max_window_days !== null
+            ? `window <= ${compiled.max_window_days}d`
+            : null,
+          compiled.max_claim_amount !== null
+            ? `cap <= $${compiled.max_claim_amount}`
+            : null,
+          compiled.requires_documentary_proof ? "documentary proof required" : null,
+        ]
+          .filter(Boolean)
+          .join(", ")}).`,
+      });
+
+      // Check compiled claim amount cap against parsed authentic proof total
+      if (compiled.max_claim_amount !== null) {
+        const proofWithAmount = authenticProofs.find(
+          (p) => parseCurrencyAmount(p.extracted_fields.total_amount) !== null
+        );
+        const parsedAmount = proofWithAmount
+          ? parseCurrencyAmount(proofWithAmount.extracted_fields.total_amount)
+          : null;
+
+        if (parsedAmount === null) {
+          ruleChecks.push({
+            step: "Custom Claim Cap Check",
+            status: "blocked",
+            detail: `Policy caps claims at $${compiled.max_claim_amount}, but proof total could not be read.`,
+          });
+          return withTrace(
+            {
+              decision: "request_info",
+              reason_code: "MISSING_REQUIRED_PROOF",
+              evidence_ids: customEvidenceIds,
+              missing_fields: ["proof_total_amount"],
+              explanation: `Compiled custom policy ${compiled.policy_id} enforces a maximum claim cap of $${compiled.max_claim_amount}, but no readable total amount was found on the uploaded proof. Please provide a clear itemized bill or invoice displaying the total amount.`,
+              key_inconsistency_or_gap:
+                "Readable total amount missing from uploaded proof for custom cap verification.",
+            },
+            "Request itemized bill or invoice clearly showing the total amount."
+          );
+        }
+
+        if (parsedAmount > compiled.max_claim_amount) {
+          ruleChecks.push({
+            step: "Custom Claim Cap Check",
+            status: "failed",
+            detail: `Proof amount ($${parsedAmount.toFixed(2)}) exceeds compiled policy cap ($${compiled.max_claim_amount.toFixed(2)}).`,
+          });
+          return withTrace(
+            {
+              decision: "reject",
+              reason_code: "CUSTOM_POLICY_CAP_EXCEEDED",
+              evidence_ids: customEvidenceIds,
+              missing_fields: [],
+              explanation: `Verified proof shows an amount of $${parsedAmount.toFixed(2)}, which exceeds the compiled maximum cap of $${compiled.max_claim_amount.toFixed(2)} under custom policy ${compiled.policy_id}. Because the verified claim amount exceeds the policy limit, the request is rejected.`,
+              key_inconsistency_or_gap: `Claim amount ($${parsedAmount.toFixed(2)}) exceeds custom policy cap ($${compiled.max_claim_amount.toFixed(2)}).`,
+            },
+            "Deny claim exceeding custom policy cap or advise partial-credit review."
+          );
+        }
+
+        ruleChecks.push({
+          step: "Custom Claim Cap Check",
+          status: "passed",
+          detail: `Verified proof amount ($${parsedAmount.toFixed(2)}) is within cap ($${compiled.max_claim_amount.toFixed(2)}).`,
+        });
+      }
+
+      // Check compiled window days against verified age (record or authentic proof)
+      if (compiled.max_window_days !== null) {
+        const proofAge = authenticProofs.find(
+          (p) => typeof p.extracted_fields.purchase_age_days === "number"
+        )?.extracted_fields.purchase_age_days;
+        const resolvedAge = purchaseAgeDays ?? proofAge ?? null;
+
+        if (resolvedAge === null) {
+          ruleChecks.push({
+            step: "Custom Eligibility Window",
+            status: "blocked",
+            detail: `Policy specifies a ${compiled.max_window_days}-day window, but no date/age could be verified.`,
+          });
+          return withTrace(
+            {
+              decision: "request_info",
+              reason_code: "MISSING_REQUIRED_PROOF",
+              evidence_ids: customEvidenceIds,
+              missing_fields: ["proof_purchase_date"],
+              explanation: `Compiled custom policy ${compiled.policy_id} requires verifying eligibility within ${compiled.max_window_days} days, but no purchase or event date could be confirmed from the uploaded proof. Please submit a dated bill, invoice, or written order.`,
+              key_inconsistency_or_gap:
+                "Verified date is missing to evaluate custom policy window.",
+            },
+            "Request a clearly dated proof document."
+          );
+        }
+
+        if (resolvedAge > compiled.max_window_days) {
+          ruleChecks.push({
+            step: "Custom Eligibility Window",
+            status: "failed",
+            detail: `Verified age (${resolvedAge} days) exceeds custom policy window (${compiled.max_window_days} days).`,
+          });
+          return withTrace(
+            {
+              decision: "reject",
+              reason_code: "CUSTOM_POLICY_WINDOW_EXCEEDED",
+              evidence_ids: customEvidenceIds,
+              missing_fields: [],
+              explanation: `Verified documentary proof establishes an age of ${resolvedAge} days, exceeding the ${compiled.max_window_days}-day eligibility window defined in custom policy ${compiled.policy_id}. With no verified exception, the request is rejected.`,
+              key_inconsistency_or_gap: `Verified age (${resolvedAge} days) exceeds the ${compiled.max_window_days}-day custom policy window.`,
+            },
+            "Deny request citing custom policy window expiration."
+          );
+        }
+
+        ruleChecks.push({
+          step: "Custom Eligibility Window",
+          status: "passed",
+          detail: `Verified age (${resolvedAge} days) is within custom policy window (${compiled.max_window_days} days).`,
+        });
+      }
+
+      if (authenticProofs.length > 0) {
+        return withTrace(
+          {
+            decision: "approve",
+            reason_code: "CUSTOM_POLICY_VERIFIED",
+            evidence_ids: customEvidenceIds,
+            missing_fields: [],
+            explanation: `Uploaded documentary proof passed forensic authenticity checks and satisfied all compiled rules of custom B2B policy ${compiled.policy_id}. The request is approved based on verified proof facts.`,
+            key_inconsistency_or_gap:
+              "None. Authentic proof satisfies all compiled custom policy constraints.",
+          },
+          `Approve request under compiled custom policy ${compiled.policy_id}.`
+        );
+      }
+    }
   }
 
   // -------------------------------------------------------------------------

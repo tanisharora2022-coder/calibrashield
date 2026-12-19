@@ -39,7 +39,6 @@ export function PolicySettingsStudio() {
     () => getDefaultManagedPolicies()[0]?.id ?? ""
   );
 
-  // Form draft fields for selected policy
   const [draftId, setDraftId] = useState("");
   const [draftName, setDraftName] = useState("");
   const [draftTopic, setDraftTopic] = useState("");
@@ -50,13 +49,12 @@ export function PolicySettingsStudio() {
   >("available");
   const [draftContent, setDraftContent] = useState("");
 
-  // Policy packet text blur privacy state (blurred by default!)
+  // Policy packet text remains blurred by default for confidentiality
   const [isPolicyTextBlurred, setIsPolicyTextBlurred] = useState(true);
 
   const [saveBanner, setSaveBanner] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Owner Backend Key publishing state
   const [ownerKey, setOwnerKey] = useState("");
   const [isPublishing, setIsPublishing] = useState(false);
   const [syncMeta, setSyncMeta] = useState<BackendSyncMeta | null>(null);
@@ -92,7 +90,7 @@ export function PolicySettingsStudio() {
         const data = (await res.json()) as BackendSyncMeta;
         setSyncMeta(data);
       } catch {
-        // Ignore non-fatal status check failure
+        // Non-fatal status check
       }
     };
     void fetchSyncStatus();
@@ -124,10 +122,10 @@ export function PolicySettingsStudio() {
       version: "1.0",
       benchmarkedAgainst: ["B2B Custom"],
       governingRulesSummary: [
-        "Requires supporting bill, written order, or invoice proof.",
+        "30-day eligibility window up to $250 with verified invoice or bill proof.",
       ],
       content:
-        "Custom B2B Policy: Requests under this policy require verified documentary proof (bill, invoice, or written order) verified for authenticity. Requests exceeding the stated eligibility window without a recorded written exception are rejected; if required verification is missing, request additional information.",
+        "Custom B2B Policy: Eligible requests submitted within 30 calendar days qualify for a credit up to $250 when backed by an authentic bill, written order, or invoice proof. Claims exceeding $250 or submitted past 30 days without written approval are rejected.",
       availability: "available",
       isCustom: true,
       modifiedLocally: true,
@@ -205,7 +203,7 @@ export function PolicySettingsStudio() {
     saveFrontendPolicies(next);
     notifyPolicyChange();
     setSaveBanner(
-      `Saved "${cleanName}" in Frontend Preview only. Live now on Page 1 (35mm Film Reel) and Page 2 (AI Assistant).`
+      `Saved "${cleanName}" in Frontend Preview only. Live now on Page 1 (Our Policies) and Page 2 (AI Assistant).`
     );
   };
 
@@ -313,37 +311,37 @@ export function PolicySettingsStudio() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-12 pb-12 sm:px-6 lg:px-8 lg:pt-8">
-      {/* Header Banner */}
-      <div className="petrol-card mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#5ec1da]/25 px-6 py-5 text-[#f3f1ea]">
+    <div className="mx-auto max-w-7xl px-4 pt-14 pb-14 sm:px-6 lg:px-8 lg:pt-8">
+      {/* Studio Header Banner */}
+      <div className="studio-hero-card mb-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-white/10 px-6 py-5">
         <div>
-          <span className="font-mono text-[10px] tracking-[0.2em] text-[#8fd4e6] uppercase">
+          <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#d4ff00] uppercase">
             03 · B2B Enterprise Policy Studio
           </span>
-          <h1 className="font-display mt-1 text-3xl font-bold tracking-[0.08em] text-[#f3f1ea] uppercase">
+          <h1 className="font-display mt-1 text-3xl font-extrabold tracking-tight text-white uppercase">
             Policy Settings &amp; Owner Sync
           </h1>
-          <p className="mt-1 max-w-2xl text-xs text-[#cde2ea]">
+          <p className="mt-1 max-w-2xl text-xs text-zinc-300">
             B2B teams can add or edit policies below for instant{" "}
-            <strong className="text-white">Frontend Preview</strong> (updates
-            Page 1&apos;s 35mm film reel and Page 2&apos;s AI Assistant in this
-            browser). Updating the production backend requires the{" "}
-            <strong className="text-[#8fd4e6]">Owner Backend Key</strong>.
+            <strong className="text-white">Frontend Preview</strong> (automatically
+            compiled by the custom B2B rule compiler and synced to Our Policies
+            &amp; AI Assistant in this browser). Backend publishing requires the{" "}
+            <strong className="text-[#d4ff00]">Owner Backend Key</strong>.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold tracking-wider text-[#f3f1ea] uppercase transition-colors hover:bg-white/20"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#8b5cf6]/60 bg-[#15151e] px-3.5 py-2 text-xs font-bold tracking-wider text-white uppercase transition-colors hover:border-[#d4ff00] hover:bg-[#7c3aed]/20"
           >
             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>View 35mm Reel</span>
+            <span>View Our Policies</span>
           </Link>
           <button
             type="button"
             onClick={handleResetDefaults}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#f3f1ea] px-3.5 py-2 text-xs font-bold tracking-wider text-[#061c26] uppercase transition-colors hover:bg-white"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#d4ff00] px-4 py-2 text-xs font-extrabold tracking-wider text-[#0c0c10] uppercase transition-colors hover:bg-[#e1ff4d]"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset Defaults</span>
@@ -352,18 +350,17 @@ export function PolicySettingsStudio() {
       </div>
 
       {/* Scope Notice Banner */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-100 backdrop-blur-md">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#d4ff00]/30 bg-[#d4ff00]/8 px-4 py-3 text-xs text-zinc-200">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+          <Sparkles className="h-4 w-4 shrink-0 text-[#d4ff00]" aria-hidden="true" />
           <span>
-            <strong className="text-amber-50">Frontend Preview Mode:</strong> Any
-            policy added or edited here saves locally to your browser only and
-            immediately drives the Overview Film Strip &amp; AI Assistant.
-            Production backend policies stay protected until authorized with the
-            Owner Backend Key.
+            <strong className="text-white">Frontend Preview Mode:</strong> Policy
+            edits save locally in your browser only and immediately power Our
+            Policies &amp; AI Assistant. Production backend rules remain locked
+            until authorized with the Owner Backend Key.
           </span>
         </div>
-        <span className="rounded-full border border-amber-300/35 bg-amber-400/15 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-amber-200 uppercase">
+        <span className="rounded-full border border-[#d4ff00]/40 bg-[#d4ff00]/15 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#d4ff00] uppercase">
           LOCAL BROWSER ONLY
         </span>
       </div>
@@ -371,15 +368,15 @@ export function PolicySettingsStudio() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* LEFT COLUMN: Policy Roster + Owner Backend Key Gate */}
         <aside className="space-y-4 lg:col-span-4">
-          <div className="glass-surface rounded-2xl border border-[#5ec1da]/20 p-4">
+          <div className="studio-card rounded-3xl border border-white/10 p-4">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="font-display text-base font-semibold tracking-wider text-[#f3f1ea] uppercase">
+              <h2 className="font-display text-base font-extrabold tracking-wide text-white uppercase">
                 Active Policies ({policies.length})
               </h2>
               <button
                 type="button"
                 onClick={handleCreateCustomPolicy}
-                className="inline-flex items-center gap-1 rounded-full bg-[#f3f1ea] px-3 py-1.5 text-[11px] font-bold tracking-wider text-[#061c26] uppercase transition-all hover:bg-white"
+                className="inline-flex items-center gap-1 rounded-full bg-[#d4ff00] px-3 py-1.5 text-[11px] font-extrabold tracking-wider text-[#0c0c10] uppercase transition-all hover:bg-[#e1ff4d]"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Add Policy</span>
@@ -394,26 +391,26 @@ export function PolicySettingsStudio() {
                     <button
                       type="button"
                       onClick={() => handleSelectPolicy(policy)}
-                      className={`w-full rounded-xl border p-3 text-left transition-all ${
+                      className={`w-full rounded-2xl border p-3 text-left transition-all ${
                         active
-                          ? "border-[#8fd4e6]/60 bg-gradient-to-r from-[#17556b] to-[#0b3140] text-[#f3f1ea] shadow-[0_8px_22px_rgba(0,0,0,0.4)]"
-                          : "border-white/10 bg-[#04141c]/70 text-[#d8ecf2] hover:border-[#5ec1da]/40 hover:bg-[#08222f]"
+                          ? "border-[#d4ff00]/65 bg-[#1e1e2e] text-white shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+                          : "border-white/8 bg-[#101018] text-zinc-300 hover:border-purple-400/45 hover:bg-[#171724]"
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className={`font-mono text-[10px] font-semibold ${
-                            active ? "text-[#9ee4f5]" : "text-[#7cc0d4]"
+                          className={`font-mono text-[10px] font-bold ${
+                            active ? "text-[#d4ff00]" : "text-purple-300"
                           }`}
                         >
                           {policy.id}
                         </span>
                         {(policy.isCustom || policy.modifiedLocally) && (
                           <span
-                            className={`rounded-full px-2 py-0.5 font-mono text-[9px] font-semibold uppercase ${
+                            className={`rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${
                               active
-                                ? "bg-amber-400/25 text-amber-200"
-                                : "bg-amber-500/20 text-amber-300"
+                                ? "bg-[#d4ff00]/20 text-[#d4ff00]"
+                                : "bg-purple-500/20 text-purple-200"
                             }`}
                           >
                             {policy.isCustom ? "Custom" : "Edited"}
@@ -423,11 +420,7 @@ export function PolicySettingsStudio() {
                       <p className="mt-1 text-xs font-semibold leading-snug">
                         {policy.name}
                       </p>
-                      <p
-                        className={`mt-0.5 text-[11px] ${
-                          active ? "text-[#cde6ee]" : "text-[#8db3c0]"
-                        }`}
-                      >
+                      <p className="mt-0.5 text-[11px] text-zinc-400">
                         Assistant Topic: {policy.topicLabel} · v{policy.version}
                       </p>
                     </button>
@@ -440,34 +433,34 @@ export function PolicySettingsStudio() {
           {/* OWNER BACKEND KEY GATE PANEL */}
           <section
             aria-label="Backend Policy Sync Authorization"
-            className="petrol-card rounded-2xl border border-[#5ec1da]/30 p-5 text-[#f3f1ea]"
+            className="studio-hero-card rounded-3xl border border-purple-500/35 p-5 text-white"
           >
-            <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-[#8fd4e6]">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#7c3aed] text-white">
                 <Lock className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="font-display text-base font-semibold tracking-wider text-[#f3f1ea] uppercase">
+                <h2 className="font-display text-base font-extrabold tracking-wide text-white uppercase">
                   Publish to Backend
                 </h2>
-                <p className="font-mono text-[10px] tracking-wider text-[#9bc8d6] uppercase">
+                <p className="font-mono text-[10px] tracking-wider text-purple-300 uppercase">
                   Owner Backend Key Required
                 </p>
               </div>
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed text-[#cfe3ea]">
+            <p className="mt-3 text-xs leading-relaxed text-zinc-300">
               B2B frontend edits stay isolated to your browser. To persist
               policy changes to the live CalibraShield backend server, enter the
               owner&apos;s secret{" "}
-              <code className="rounded bg-white/10 px-1 py-0.5 font-mono text-[11px] text-[#a8e2f0]">
+              <code className="rounded bg-white/10 px-1 py-0.5 font-mono text-[11px] text-[#d4ff00]">
                 ADMIN_POLICY_KEY
               </code>
               .
             </p>
 
             {syncMeta && (
-              <div className="mt-3 rounded-xl border border-white/12 bg-black/30 px-3 py-2 font-mono text-[10px] text-[#b4dae6]">
+              <div className="mt-3 rounded-xl border border-white/10 bg-black/35 px-3 py-2 font-mono text-[10px] text-zinc-300">
                 <p>
                   Server Gate:{" "}
                   <strong className="text-white">
@@ -492,13 +485,13 @@ export function PolicySettingsStudio() {
               <div>
                 <label
                   htmlFor="owner-backend-key"
-                  className="mb-1 block font-mono text-[10px] font-semibold tracking-wider text-[#a8e2f0] uppercase"
+                  className="mb-1 block font-mono text-[10px] font-bold tracking-wider text-purple-200 uppercase"
                 >
                   Owner Backend Key
                 </label>
                 <div className="relative">
                   <KeyRound
-                    className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#8bb6c4]"
+                    className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400"
                     aria-hidden="true"
                   />
                   <input
@@ -508,7 +501,7 @@ export function PolicySettingsStudio() {
                     value={ownerKey}
                     onChange={(e) => setOwnerKey(e.target.value)}
                     placeholder="Enter owner secret key..."
-                    className="w-full rounded-xl border border-white/20 bg-[#041219] py-2 pr-3 pl-9 font-mono text-xs text-white placeholder:text-[#6d94a3] focus:border-[#8fd4e6] focus:outline-none"
+                    className="w-full rounded-xl border border-white/15 bg-[#0c0c12] py-2 pr-3 pl-9 font-mono text-xs text-white placeholder:text-zinc-500 focus:border-[#d4ff00] focus:outline-none"
                   />
                 </div>
               </div>
@@ -516,7 +509,7 @@ export function PolicySettingsStudio() {
               <button
                 type="submit"
                 disabled={isPublishing}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#f3f1ea] px-4 py-2 text-xs font-bold tracking-wider text-[#061c26] uppercase transition-colors hover:bg-white disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#d4ff00] px-4 py-2 text-xs font-extrabold tracking-wider text-[#0c0c10] uppercase transition-colors hover:bg-[#e1ff4d] disabled:opacity-50"
               >
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>
@@ -553,20 +546,20 @@ export function PolicySettingsStudio() {
           </section>
         </aside>
 
-        {/* RIGHT COLUMN: Frontend Policy Editor Form (with Blurred Governing Policy Packet Text) */}
+        {/* RIGHT COLUMN: Frontend Policy Editor Form (Governing Policy Packet Text Blurred by Default) */}
         <section className="lg:col-span-8">
           <form
             onSubmit={handleSaveFrontend}
-            className="glass-surface rounded-2xl border border-[#5ec1da]/20 p-6"
+            className="studio-card rounded-3xl border border-white/10 p-6"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-4">
               <div>
-                <h2 className="font-display text-xl font-bold tracking-wider text-[#f3f1ea] uppercase">
+                <h2 className="font-display text-xl font-extrabold tracking-wide text-white uppercase">
                   Frontend Policy Editor
                 </h2>
-                <p className="text-xs text-[#9ec6d4]">
-                  Customize rules, wording, or topics for B2B client demos in
-                  this browser.
+                <p className="text-xs text-zinc-400">
+                  Customize rules, claim caps, window limits, or topics for B2B
+                  demos in this browser.
                 </p>
               </div>
               {selectedPolicy?.isCustom && (
@@ -611,7 +604,7 @@ export function PolicySettingsStudio() {
               <div>
                 <label
                   htmlFor="policy-id-input"
-                  className="mb-1 block font-mono text-[11px] font-semibold tracking-wider text-[#9ee4f5] uppercase"
+                  className="mb-1 block font-mono text-[11px] font-bold tracking-wider text-purple-300 uppercase"
                 >
                   Policy ID
                 </label>
@@ -620,14 +613,14 @@ export function PolicySettingsStudio() {
                   type="text"
                   value={draftId}
                   onChange={(e) => setDraftId(e.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-[#04131b] px-3 py-2 font-mono text-xs text-[#f3f1ea] focus:border-[#8fd4e6] focus:outline-none"
+                  className="w-full rounded-xl border border-white/12 bg-[#0d0d14] px-3 py-2 font-mono text-xs text-white focus:border-[#d4ff00] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="policy-topic-input"
-                  className="mb-1 block font-mono text-[11px] font-semibold tracking-wider text-[#9ee4f5] uppercase"
+                  className="mb-1 block font-mono text-[11px] font-bold tracking-wider text-purple-300 uppercase"
                 >
                   Assistant Option Label
                 </label>
@@ -637,14 +630,14 @@ export function PolicySettingsStudio() {
                   value={draftTopic}
                   onChange={(e) => setDraftTopic(e.target.value)}
                   placeholder="e.g., Refund, Warranty, Shipping Claim"
-                  className="w-full rounded-xl border border-white/15 bg-[#04131b] px-3 py-2 text-xs text-[#f3f1ea] placeholder:text-[#638897] focus:border-[#8fd4e6] focus:outline-none"
+                  className="w-full rounded-xl border border-white/12 bg-[#0d0d14] px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-[#d4ff00] focus:outline-none"
                 />
               </div>
 
               <div className="sm:col-span-2">
                 <label
                   htmlFor="policy-name-input"
-                  className="mb-1 block font-mono text-[11px] font-semibold tracking-wider text-[#9ee4f5] uppercase"
+                  className="mb-1 block font-mono text-[11px] font-bold tracking-wider text-purple-300 uppercase"
                 >
                   Policy Title
                 </label>
@@ -653,14 +646,14 @@ export function PolicySettingsStudio() {
                   type="text"
                   value={draftName}
                   onChange={(e) => setDraftName(e.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-[#04131b] px-3 py-2 text-xs text-[#f3f1ea] focus:border-[#8fd4e6] focus:outline-none"
+                  className="w-full rounded-xl border border-white/12 bg-[#0d0d14] px-3 py-2 text-xs text-white focus:border-[#d4ff00] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="policy-domain-input"
-                  className="mb-1 block font-mono text-[11px] font-semibold tracking-wider text-[#9ee4f5] uppercase"
+                  className="mb-1 block font-mono text-[11px] font-bold tracking-wider text-purple-300 uppercase"
                 >
                   Business Domain
                 </label>
@@ -669,7 +662,7 @@ export function PolicySettingsStudio() {
                   type="text"
                   value={draftDomain}
                   onChange={(e) => setDraftDomain(e.target.value)}
-                  className="w-full rounded-xl border border-white/15 bg-[#04131b] px-3 py-2 text-xs text-[#f3f1ea] focus:border-[#8fd4e6] focus:outline-none"
+                  className="w-full rounded-xl border border-white/12 bg-[#0d0d14] px-3 py-2 text-xs text-white focus:border-[#d4ff00] focus:outline-none"
                 />
               </div>
 
@@ -677,7 +670,7 @@ export function PolicySettingsStudio() {
                 <div>
                   <label
                     htmlFor="policy-version-input"
-                    className="mb-1 block font-mono text-[11px] font-semibold tracking-wider text-[#9ee4f5] uppercase"
+                    className="mb-1 block font-mono text-[11px] font-bold tracking-wider text-purple-300 uppercase"
                   >
                     Version
                   </label>
@@ -686,13 +679,13 @@ export function PolicySettingsStudio() {
                     type="text"
                     value={draftVersion}
                     onChange={(e) => setDraftVersion(e.target.value)}
-                    className="w-full rounded-xl border border-white/15 bg-[#04131b] px-3 py-2 font-mono text-xs text-[#f3f1ea] focus:border-[#8fd4e6] focus:outline-none"
+                    className="w-full rounded-xl border border-white/12 bg-[#0d0d14] px-3 py-2 font-mono text-xs text-white focus:border-[#d4ff00] focus:outline-none"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="policy-availability-select"
-                    className="mb-1 block font-mono text-[11px] font-semibold tracking-wider text-[#9ee4f5] uppercase"
+                    className="mb-1 block font-mono text-[11px] font-bold tracking-wider text-purple-300 uppercase"
                   >
                     Source Status
                   </label>
@@ -704,7 +697,7 @@ export function PolicySettingsStudio() {
                         e.target.value as "available" | "offline"
                       )
                     }
-                    className="w-full rounded-xl border border-white/15 bg-[#04131b] px-3 py-2 text-xs text-[#f3f1ea] focus:border-[#8fd4e6] focus:outline-none"
+                    className="w-full rounded-xl border border-white/12 bg-[#0d0d14] px-3 py-2 text-xs text-white focus:border-[#d4ff00] focus:outline-none"
                   >
                     <option value="available">available</option>
                     <option value="offline">offline</option>
@@ -712,19 +705,19 @@ export function PolicySettingsStudio() {
                 </div>
               </div>
 
-              {/* BLURRED GOVERNING POLICY PACKET TEXT AREA */}
+              {/* BLURRED GOVERNING POLICY PACKET TEXT */}
               <div className="sm:col-span-2">
                 <div className="mb-1.5 flex items-center justify-between gap-2">
                   <label
                     htmlFor="policy-content-textarea"
-                    className="block font-mono text-[11px] font-semibold tracking-wider text-[#9ee4f5] uppercase"
+                    className="block font-mono text-[11px] font-bold tracking-wider text-purple-300 uppercase"
                   >
                     Governing Policy Packet Text
                   </label>
                   <button
                     type="button"
                     onClick={() => setIsPolicyTextBlurred((prev) => !prev)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#8fd4e6]/30 bg-white/6 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#bcecf8] uppercase transition-colors hover:border-[#8fd4e6] hover:bg-white/12"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#8b5cf6]/50 bg-[#7c3aed]/15 px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider text-purple-200 uppercase transition-colors hover:border-[#d4ff00] hover:text-[#d4ff00]"
                   >
                     {isPolicyTextBlurred ? (
                       <>
@@ -740,38 +733,37 @@ export function PolicySettingsStudio() {
                   </button>
                 </div>
 
-                <div className="relative overflow-hidden rounded-xl border border-white/15 bg-[#04131b]">
+                <div className="relative overflow-hidden rounded-2xl border border-white/12 bg-[#0d0d14]">
                   <textarea
                     id="policy-content-textarea"
                     rows={10}
                     readOnly={isPolicyTextBlurred}
                     value={draftContent}
                     onChange={(e) => setDraftContent(e.target.value)}
-                    className={`w-full bg-transparent p-3.5 font-mono text-xs leading-relaxed text-[#e2f1f6] transition-all duration-300 focus:outline-none ${
+                    className={`w-full bg-transparent p-3.5 font-mono text-xs leading-relaxed text-zinc-200 transition-all duration-300 focus:outline-none ${
                       isPolicyTextBlurred
-                        ? "pointer-events-none select-none blur-[6px] opacity-65"
+                        ? "pointer-events-none select-none blur-[6px] opacity-60"
                         : "blur-0 opacity-100"
                     }`}
                   />
 
                   {isPolicyTextBlurred && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[#04131b]/35 p-4 text-center backdrop-blur-[3px]">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#8fd4e6]/35 bg-[#082431]/90 text-[#8fd4e6] shadow-md">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[#0c0c12]/45 p-4 text-center backdrop-blur-[3px]">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#7c3aed] text-white shadow-[0_6px_18px_rgba(124,58,237,0.5)]">
                         <Lock className="h-4.5 w-4.5" aria-hidden="true" />
                       </span>
                       <div>
-                        <p className="font-display text-sm font-semibold tracking-[0.14em] text-[#f3f1ea] uppercase">
+                        <p className="font-display text-sm font-extrabold tracking-wider text-white uppercase">
                           Protected Policy Packet
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#b4d9e5]">
-                          Internal governing clauses are blurred by default for
-                          confidentiality.
+                        <p className="mt-0.5 text-[11px] text-zinc-300">
+                          Internal governing clauses are blurred by default.
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => setIsPolicyTextBlurred(false)}
-                        className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-[#f3f1ea] px-4 py-1.5 text-[11px] font-bold tracking-wider text-[#061c26] uppercase shadow-sm transition-colors hover:bg-white"
+                        className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-[#d4ff00] px-4 py-1.5 text-[11px] font-extrabold tracking-wider text-[#0c0c10] uppercase shadow-sm transition-colors hover:bg-[#e1ff4d]"
                       >
                         <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Click to Reveal &amp; Edit</span>
@@ -782,14 +774,14 @@ export function PolicySettingsStudio() {
               </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
-              <p className="text-[11px] text-[#8db6c4]">
-                Saves to browser <code className="font-mono text-[#bcecf8]">localStorage</code>{" "}
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/8 pt-4">
+              <p className="text-[11px] text-zinc-400">
+                Saves to browser <code className="font-mono text-purple-300">localStorage</code>{" "}
                 only. Backend remains unchanged unless synced with Owner Key.
               </p>
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-full bg-[#f3f1ea] px-5 py-2.5 text-xs font-bold tracking-wider text-[#061c26] uppercase shadow-sm transition-all hover:bg-white"
+                className="inline-flex items-center gap-2 rounded-full bg-[#d4ff00] px-5 py-2.5 text-xs font-extrabold tracking-wider text-[#0c0c10] uppercase shadow-[0_6px_18px_rgba(212,255,0,0.28)] transition-all hover:bg-[#e1ff4d]"
               >
                 <Save className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Save Frontend Changes</span>

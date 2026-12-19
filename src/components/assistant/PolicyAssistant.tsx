@@ -16,7 +16,9 @@ import {
   FileSearch,
   FileText,
   HelpCircle,
+  History,
   Paperclip,
+  Quote,
   RotateCcw,
   ScanSearch,
   SendHorizontal,
@@ -67,6 +69,7 @@ interface EvaluatedTurn {
   id: string;
   userMessage: string;
   attachedFilenames: string[];
+  mergedPriorProofCount: number;
   policyUsed: ManagedPolicy;
   result?: {
     data: EvaluateOutput;
@@ -87,8 +90,7 @@ const AUTH_META: Record<
 > = {
   authentic_likely: {
     label: "Verified Authentic",
-    badgeClass:
-      "border-emerald-400/40 bg-emerald-500/15 text-emerald-200",
+    badgeClass: "border-emerald-400/40 bg-emerald-500/15 text-emerald-200",
     icon: ShieldCheck,
   },
   suspected_ai_generated: {
@@ -112,7 +114,11 @@ function getMatchingScenariosForPolicy(policyId: string): ScenarioDefinition[] {
   return SCENARIO_REGISTRY.filter((s) => s.policy_packet.id === policyId);
 }
 
-function DarkProofForensicsCard({ analysis }: { analysis: ProofAnalysisResult }) {
+function StudioProofForensicsCard({
+  analysis,
+}: {
+  analysis: ProofAnalysisResult;
+}) {
   const meta = AUTH_META[analysis.authenticity_status];
   const Icon = meta.icon;
   const fields = analysis.extracted_fields;
@@ -124,19 +130,23 @@ function DarkProofForensicsCard({ analysis }: { analysis: ProofAnalysisResult })
   if (typeof fields.purchase_age_days === "number") {
     extractedList.push(["Purchase Age", `${fields.purchase_age_days} days`]);
   }
+  if (fields.subtotal_amount) {
+    extractedList.push(["Subtotal", fields.subtotal_amount]);
+  }
+  if (fields.tax_amount) extractedList.push(["Tax", fields.tax_amount]);
   if (fields.total_amount) extractedList.push(["Total", fields.total_amount]);
   if (typeof fields.shows_damage === "boolean") {
     extractedList.push(["Damage Visible", fields.shows_damage ? "Yes" : "No"]);
   }
 
   return (
-    <div className="rounded-2xl border border-[#5ec1da]/25 bg-[#051822]/90 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+    <div className="rounded-2xl border border-white/10 bg-[#12121a] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 pb-3">
         <div>
-          <p className="font-mono text-[11px] font-semibold tracking-wider text-[#9ee4f5] uppercase">
-            Proof Forensics · AI-Generation &amp; Patch Check
+          <p className="font-mono text-[11px] font-bold tracking-wider text-[#d4ff00] uppercase">
+            Proof Forensics · Pixel, Math &amp; AI-Patch Check
           </p>
-          <p className="mt-0.5 text-[11px] text-[#8db6c4]">
+          <p className="mt-0.5 text-[11px] text-zinc-400">
             {analysis.filename} · {analysis.document_type.replace("_", " ")} ·
             confidence: {analysis.authenticity_confidence}
           </p>
@@ -150,22 +160,86 @@ function DarkProofForensicsCard({ analysis }: { analysis: ProofAnalysisResult })
       </div>
 
       <div className="mt-3 space-y-3">
-        <div className="flex items-start gap-2 text-xs leading-relaxed text-[#d7eaf0]">
+        <div className="flex items-start gap-2 text-xs leading-relaxed text-zinc-200">
           <FileSearch
-            className="mt-0.5 h-4 w-4 shrink-0 text-[#8fd4e6]"
+            className="mt-0.5 h-4 w-4 shrink-0 text-purple-300"
             aria-hidden="true"
           />
           <p>{analysis.extracted_summary}</p>
         </div>
 
+        {/* Numerical Structural & Deterministic Verification Strip */}
+        {analysis.forensic_metrics && (
+          <div className="grid grid-cols-2 gap-2 rounded-xl border border-white/8 bg-[#0b0b10] p-2.5 font-mono text-[10px] sm:grid-cols-3 lg:grid-cols-6">
+            <div>
+              <span className="block text-zinc-500 uppercase">Header</span>
+              <span
+                className={
+                  analysis.forensic_metrics.header_valid
+                    ? "font-bold text-emerald-300"
+                    : "font-bold text-rose-300"
+                }
+              >
+                {analysis.forensic_metrics.header_valid ? "Valid" : "Mismatch"}
+              </span>
+            </div>
+            <div>
+              <span className="block text-zinc-500 uppercase">EXIF/Meta</span>
+              <span className="font-bold text-zinc-200">
+                {analysis.forensic_metrics.exif_present ? "Present" : "Stripped"}
+              </span>
+            </div>
+            <div>
+              <span className="block text-zinc-500 uppercase">JPEG DQT</span>
+              <span className="font-bold text-zinc-200">
+                {analysis.forensic_metrics.dqt_table_count}
+              </span>
+            </div>
+            <div>
+              <span className="block text-zinc-500 uppercase">Entropy Var</span>
+              <span className="font-bold text-zinc-200">
+                {analysis.forensic_metrics.entropy_variance.toFixed(2)}
+              </span>
+            </div>
+            <div>
+              <span className="block text-zinc-500 uppercase">Receipt Math</span>
+              <span
+                className={
+                  analysis.forensic_metrics.math_verified === "mismatch"
+                    ? "font-bold text-rose-300"
+                    : analysis.forensic_metrics.math_verified === "passed"
+                      ? "font-bold text-emerald-300"
+                      : "text-zinc-400"
+                }
+              >
+                {analysis.forensic_metrics.math_verified}
+              </span>
+            </div>
+            <div>
+              <span className="block text-zinc-500 uppercase">Date Check</span>
+              <span
+                className={
+                  analysis.forensic_metrics.date_verified === "future_date"
+                    ? "font-bold text-rose-300"
+                    : analysis.forensic_metrics.date_verified === "passed"
+                      ? "font-bold text-emerald-300"
+                      : "text-zinc-400"
+                }
+              >
+                {analysis.forensic_metrics.date_verified}
+              </span>
+            </div>
+          </div>
+        )}
+
         {extractedList.length > 0 && (
-          <dl className="grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-black/25 p-3 sm:grid-cols-3">
+          <dl className="grid grid-cols-2 gap-2 rounded-xl border border-white/8 bg-[#0b0b10] p-3 sm:grid-cols-4">
             {extractedList.map(([label, val]) => (
               <div key={label}>
-                <dt className="font-mono text-[10px] tracking-wider text-[#7ca9b8] uppercase">
+                <dt className="font-mono text-[10px] tracking-wider text-zinc-500 uppercase">
                   {label}
                 </dt>
-                <dd className="mt-0.5 truncate font-mono text-xs font-semibold text-[#f3f1ea]">
+                <dd className="mt-0.5 truncate font-mono text-xs font-semibold text-white">
                   {val}
                 </dd>
               </div>
@@ -173,15 +247,43 @@ function DarkProofForensicsCard({ analysis }: { analysis: ProofAnalysisResult })
           </dl>
         )}
 
+        {/* Grounded Verbatim Citations & Regions */}
+        {analysis.citations && analysis.citations.length > 0 && (
+          <div>
+            <p className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-wider text-purple-300 uppercase">
+              <Quote className="h-3 w-3" aria-hidden="true" />
+              <span>Grounded Document Citations</span>
+            </p>
+            <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+              {analysis.citations.map((cit, idx) => (
+                <li
+                  key={`${cit.field}-${idx}`}
+                  className="rounded-lg border border-purple-400/20 bg-purple-500/8 px-2.5 py-1.5 text-[11px]"
+                >
+                  <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-purple-300 uppercase">
+                    <span>{cit.field}</span>
+                    {cit.region && (
+                      <span className="text-zinc-400">{cit.region}</span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 font-mono text-zinc-200">
+                    &ldquo;{cit.quote}&rdquo;
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {analysis.forensic_signals.length > 0 && (
           <div>
-            <p className="mb-1.5 font-mono text-[10px] font-semibold tracking-wider text-[#8bb6c4] uppercase">
-              Patch, Metadata &amp; Authenticity Signals
+            <p className="mb-1.5 font-mono text-[10px] font-bold tracking-wider text-zinc-400 uppercase">
+              Forensic Signals
             </p>
-            <ul className="space-y-1 text-xs text-[#cde3ea]">
+            <ul className="space-y-1 text-xs text-zinc-300">
               {analysis.forensic_signals.map((sig, idx) => (
                 <li key={idx} className="flex items-start gap-1.5">
-                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#6cc0d6]" />
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d4ff00]" />
                   <span>{sig}</span>
                 </li>
               ))}
@@ -189,7 +291,7 @@ function DarkProofForensicsCard({ analysis }: { analysis: ProofAnalysisResult })
           </div>
         )}
 
-        <p className="border-t border-white/10 pt-2 text-[11px] text-[#7ea6b4]">
+        <p className="border-t border-white/8 pt-2 text-[11px] text-zinc-500">
           {analysis.forensic_caveat}
         </p>
       </div>
@@ -205,13 +307,14 @@ export function PolicyAssistant() {
     getDefaultManagedPolicies()
   );
   const [selectedPolicyId, setSelectedPolicyId] = useState<string | null>(null);
-  // Default to "none" — ZERO hardcoded scenario records; AI verifies live from uploaded proof + policy!
   const [selectedRecordPresetId, setSelectedRecordPresetId] =
     useState<string>("none");
   const [showRecordContext, setShowRecordContext] = useState(false);
 
   const [messageInput, setMessageInput] = useState("");
   const [proofs, setProofs] = useState<UploadedProofItem[]>([]);
+  // Multi-Turn Follow-Up Memory (#6): preserves previously uploaded proofs across turns
+  const [retainedProofs, setRetainedProofs] = useState<UploadedProofItem[]>([]);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [turns, setTurns] = useState<EvaluatedTurn[]>([]);
@@ -257,7 +360,6 @@ export function PolicyAssistant() {
     return getMatchingScenariosForPolicy(selectedPolicy.id);
   }, [selectedPolicy]);
 
-  // Pure live proof mode by default (zero hardcoded transaction records unless explicitly selected)
   const activeTransactionRecords: TransactionRecord[] = useMemo(() => {
     if (!selectedPolicy || selectedRecordPresetId === "none") return [];
     const chosenScenario = matchingScenarios.find(
@@ -278,6 +380,7 @@ export function PolicyAssistant() {
     setTurns([]);
     setMessageInput("");
     setProofs([]);
+    setRetainedProofs([]);
     setUploadError(null);
   };
 
@@ -287,23 +390,28 @@ export function PolicyAssistant() {
     setTurns([]);
     setMessageInput("");
     setProofs([]);
+    setRetainedProofs([]);
     setUploadError(null);
     setShowRecordContext(false);
   };
+
+  const availableUploadSlots = Math.max(
+    0,
+    MAX_FILES - retainedProofs.length - proofs.length
+  );
 
   const handleFilesSelected = async (fileList: FileList | null | undefined) => {
     setUploadError(null);
     if (!fileList || fileList.length === 0) return;
 
-    const remaining = MAX_FILES - proofs.length;
-    if (remaining <= 0) {
+    if (availableUploadSlots <= 0) {
       setUploadError(
-        `You can attach up to ${MAX_FILES} proof files per request.`
+        `Maximum ${MAX_FILES} proof files allowed per thread (including retained follow-up proofs).`
       );
       return;
     }
 
-    const picked = Array.from(fileList).slice(0, remaining);
+    const picked = Array.from(fileList).slice(0, availableUploadSlots);
     const added: UploadedProofItem[] = [];
 
     for (let i = 0; i < picked.length; i += 1) {
@@ -334,7 +442,8 @@ export function PolicyAssistant() {
       }
 
       const base64Data = dataUrl.slice(commaIdx + 1);
-      const nextNum = proofs.length + added.length + 1;
+      const nextNum =
+        retainedProofs.length + proofs.length + added.length + 1;
       const prefix = file.type === "application/pdf" ? "PROOF-PDF" : "PROOF-IMG";
       const id = `${prefix}-0${nextNum}`;
 
@@ -365,8 +474,13 @@ export function PolicyAssistant() {
       return;
     }
 
-    // Strict proof gate: No verdict may run before proof is attached & verified!
-    if (proofs.length === 0) {
+    // Merge retained follow-up proofs + newly attached proofs (normalized with unique IDs)
+    const combinedProofItems = [...retainedProofs, ...proofs].slice(
+      0,
+      MAX_FILES
+    );
+
+    if (combinedProofItems.length === 0) {
       setUploadError(
         "Proof is required before any verdict can be issued. Please attach a bill, written order, or invoice (PDF, PNG, or JPEG) for AI authenticity & patch verification."
       );
@@ -375,8 +489,27 @@ export function PolicyAssistant() {
 
     setUploadError(null);
 
+    const normalizedAttachments: ProofAttachment[] = combinedProofItems.map(
+      (item, index) => {
+        const prefix =
+          item.attachment.mime_type === "application/pdf"
+            ? "PROOF-PDF"
+            : "PROOF-IMG";
+        return {
+          ...item.attachment,
+          id: `${prefix}-0${index + 1}`,
+        };
+      }
+    );
+
+    // Combine prior user context cleanly on follow-up turns
+    const priorMessages = turns.map((t) => t.userMessage).slice(-2);
+    const fullCustomerMessage =
+      priorMessages.length > 0
+        ? `Prior context: ${priorMessages.join(" | ")}\nFollow-up update: ${trimmed}`
+        : trimmed;
+
     const turnId = `CASE-${Date.now().toString(36).toUpperCase()}`;
-    const attachments = proofs.map((p) => p.attachment);
     const requestPayload: EvaluateRequest = {
       case_id: turnId,
       policy_packet: {
@@ -385,19 +518,22 @@ export function PolicyAssistant() {
         availability: selectedPolicy.availability,
       },
       transaction_records: activeTransactionRecords,
-      customer_message: trimmed,
-      ...(attachments.length === 1
-        ? { proof_attachment: attachments[0] }
-        : { proof_attachments: attachments }),
+      customer_message: fullCustomerMessage,
+      ...(normalizedAttachments.length === 1
+        ? { proof_attachment: normalizedAttachments[0] }
+        : { proof_attachments: normalizedAttachments }),
     };
 
     setIsEvaluating(true);
-    const attachedNames = proofs.map((p) => p.attachment.filename);
+    const newlyAttachedNames = proofs.map((p) => p.attachment.filename);
+    const mergedPriorCount = retainedProofs.length;
 
     const apiResponse = await evaluateCaseApi(requestPayload);
 
     setIsEvaluating(false);
     setMessageInput("");
+    // Retain proofs in multi-turn session memory for follow-ups
+    setRetainedProofs(combinedProofItems);
     setProofs([]);
 
     if (apiResponse.ok) {
@@ -406,7 +542,8 @@ export function PolicyAssistant() {
         {
           id: turnId,
           userMessage: trimmed,
-          attachedFilenames: attachedNames,
+          attachedFilenames: newlyAttachedNames,
+          mergedPriorProofCount: mergedPriorCount,
           policyUsed: selectedPolicy,
           result: {
             data: apiResponse.data,
@@ -422,7 +559,8 @@ export function PolicyAssistant() {
         {
           id: turnId,
           userMessage: trimmed,
-          attachedFilenames: attachedNames,
+          attachedFilenames: newlyAttachedNames,
+          mergedPriorProofCount: mergedPriorCount,
           policyUsed: selectedPolicy,
           error: {
             title: apiResponse.error.title,
@@ -434,21 +572,23 @@ export function PolicyAssistant() {
     }
   };
 
+  const totalProofsReady = retainedProofs.length + proofs.length;
+
   return (
-    <div className="mx-auto max-w-5xl px-4 pt-12 pb-12 sm:px-6 lg:px-8 lg:pt-8">
-      {/* Compact Editorial Banner */}
-      <div className="petrol-card mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#5ec1da]/25 px-6 py-5 text-[#f3f1ea]">
+    <div className="mx-auto max-w-5xl px-4 pt-14 pb-14 sm:px-6 lg:px-8 lg:pt-8">
+      {/* Studio Banner */}
+      <div className="studio-hero-card mb-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-white/10 px-6 py-5">
         <div>
-          <span className="font-mono text-[10px] tracking-[0.2em] text-[#8fd4e6] uppercase">
-            02 · Proof-First Policy Verification
+          <span className="font-mono text-[10px] font-bold tracking-[0.18em] text-[#d4ff00] uppercase">
+            02 · Proof-First Verification &amp; Multi-Turn Memory
           </span>
-          <h1 className="font-display mt-1 text-3xl font-bold tracking-[0.08em] text-[#f3f1ea] uppercase">
+          <h1 className="font-display mt-1 text-3xl font-extrabold tracking-tight text-white uppercase">
             CalibraShield AI Assistant
           </h1>
-          <p className="mt-1 text-xs text-[#cde2ea]">
-            Zero hardcoded outcomes. Select a topic, describe your issue, and
+          <p className="mt-1 text-xs text-zinc-300">
+            Zero hardcoded outcomes. Select a topic, explain your issue, and
             attach your bill, written order, or invoice (PDF, PNG, JPEG) for
-            forensic AI-generation, patch, and policy verification.
+            pixel, math, AI-patch, and policy verification.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -456,7 +596,7 @@ export function PolicyAssistant() {
             <button
               type="button"
               onClick={handleResetChat}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold tracking-wider text-[#f3f1ea] uppercase transition-colors hover:bg-white/20"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#8b5cf6]/60 bg-[#15151e] px-3.5 py-2 text-xs font-bold tracking-wider text-white uppercase transition-colors hover:border-[#d4ff00] hover:bg-[#7c3aed]/20"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>New Inquiry</span>
@@ -464,7 +604,7 @@ export function PolicyAssistant() {
           )}
           <Link
             href="/settings"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#f3f1ea] px-3.5 py-2 text-xs font-bold tracking-wider text-[#061c26] uppercase transition-colors hover:bg-white"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#d4ff00] px-4 py-2 text-xs font-extrabold tracking-wider text-[#0c0c10] uppercase transition-colors hover:bg-[#e1ff4d]"
           >
             <span>Edit Policies</span>
           </Link>
@@ -472,26 +612,25 @@ export function PolicyAssistant() {
       </div>
 
       {/* Main Conversational Surface */}
-      <div className="glass-surface overflow-hidden rounded-2xl border border-[#5ec1da]/20">
-        {/* Conversation Stream */}
+      <div className="studio-card overflow-hidden rounded-3xl border border-white/10">
         <div className="space-y-6 p-5 sm:p-7">
           {/* AI Greeting Turn */}
           <div className="flex items-start gap-3.5">
-            <span className="petrol-card-soft flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#8fd4e6]/30 text-[#8fd4e6]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7c3aed] text-white shadow-[0_4px_14px_rgba(124,58,237,0.45)]">
               <Bot className="h-4.5 w-4.5" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1 space-y-3.5">
-              <div className="inline-block rounded-2xl rounded-tl-sm border border-[#7ecee4]/20 bg-[#07202c]/90 px-4 py-3 text-sm text-[#f3f1ea]">
-                <p className="font-semibold text-white">
+              <div className="inline-block rounded-2xl rounded-tl-sm border border-white/10 bg-[#1c1c28] px-4 py-3 text-sm text-white">
+                <p className="font-bold text-white">
                   How can I assist you today?
                 </p>
-                <p className="mt-1 text-xs text-[#a5cddb]">
-                  Choose a policy category below. Every verdict requires live
-                  proof verification (authenticity, patch detection &amp; facts).
+                <p className="mt-1 text-xs text-zinc-400">
+                  Pick a policy category below. Every verdict verifies proof
+                  authenticity, receipt math, and policy clauses first.
                 </p>
               </div>
 
-              {/* Dynamic Topic Options from Active Policies */}
+              {/* Dynamic Topic Option Pills */}
               <div
                 role="group"
                 aria-label="Choose assistance topic"
@@ -505,10 +644,10 @@ export function PolicyAssistant() {
                       type="button"
                       onClick={() => handleSelectTopic(policy)}
                       aria-pressed={isSelected}
-                      className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8fd4e6] ${
+                      className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4ff00] ${
                         isSelected
-                          ? "border-[#8fd4e6] bg-[#f3f1ea] text-[#061c26] shadow-[0_0_20px_rgba(143,212,230,0.28)]"
-                          : "border-[#7ecee4]/25 bg-[#07202c]/80 text-[#d8ecf2] hover:border-[#8fd4e6]/70 hover:bg-[#0d3345]"
+                          ? "border-[#d4ff00] bg-[#d4ff00] text-[#0c0c10] shadow-[0_6px_20px_rgba(212,255,0,0.3)]"
+                          : "border-white/12 bg-[#12121a] text-zinc-200 hover:border-purple-400/60 hover:bg-[#1c1c2a]"
                       }`}
                     >
                       <span>{policy.topicLabel}</span>
@@ -516,8 +655,8 @@ export function PolicyAssistant() {
                         <span
                           className={`rounded-full px-1.5 py-0.5 font-mono text-[9px] uppercase ${
                             isSelected
-                              ? "bg-amber-600/15 text-amber-900"
-                              : "bg-amber-400/20 text-amber-200"
+                              ? "bg-[#0c0c10]/15 text-[#0c0c10]"
+                              : "bg-purple-500/25 text-purple-200"
                           }`}
                         >
                           Custom
@@ -533,60 +672,58 @@ export function PolicyAssistant() {
           {/* Selected Option + Unified Dynamic Follow-Up Prompt (Never hardcoded per option) */}
           {selectedPolicy && (
             <>
-              {/* User Chosen Topic Bubble */}
               <div className="flex items-start justify-end gap-3">
-                <div className="rounded-2xl rounded-tr-sm border border-[#8fd4e6]/30 bg-gradient-to-r from-[#195a70] to-[#0e3c4e] px-4 py-2.5 text-sm font-medium text-white shadow-sm">
+                <div className="rounded-2xl rounded-tr-sm bg-[#7c3aed] px-4 py-2.5 text-sm font-semibold text-white shadow-sm">
                   {selectedPolicy.topicLabel}
                 </div>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[#f3f1ea]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/8 text-white">
                   <User className="h-4 w-4" aria-hidden="true" />
                 </span>
               </div>
 
-              {/* Unified Dynamic Follow-Up Prompt */}
               <div className="flex items-start gap-3.5">
-                <span className="petrol-card-soft flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#8fd4e6]/30 text-[#8fd4e6]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7c3aed] text-white shadow-[0_4px_14px_rgba(124,58,237,0.45)]">
                   <Bot className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1 space-y-2.5">
-                  <div className="rounded-2xl rounded-tl-sm border border-[#7ecee4]/20 bg-[#07202c]/90 px-4 py-3.5 text-sm leading-relaxed text-[#e6f3f7]">
+                  <div className="rounded-2xl rounded-tl-sm border border-white/10 bg-[#1c1c28] px-4 py-3.5 text-sm leading-relaxed text-zinc-100">
                     <p>
                       How can I assist you regarding your{" "}
-                      <span className="font-semibold text-[#9ee4f5]">
+                      <span className="font-bold text-[#d4ff00]">
                         {selectedPolicy.topicLabel}
                       </span>
                       ? Please tell me your issue and attach proof such as a{" "}
-                      <span className="font-medium text-white">
+                      <span className="font-semibold text-white">
                         bill, written order, or invoice
                       </span>{" "}
                       (PDF, PNG, or JPEG).
                     </p>
                   </div>
 
-                  {/* Active Policy & Proof Gate Status Pills */}
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#9ac6d4]">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/12 px-2.5 py-1 font-mono font-medium text-emerald-200">
+                  {/* Status Pills */}
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-zinc-400">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d4ff00]/35 bg-[#d4ff00]/10 px-2.5 py-1 font-mono font-bold text-[#d4ff00]">
                       <ScanSearch className="h-3 w-3" aria-hidden="true" />
-                      Proof Forensic Check Mandatory
+                      Pixel + Math + Patch Check Active
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#7ecee4]/20 bg-[#061c26] px-2.5 py-1 font-mono font-medium text-[#b5dce8]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#12121a] px-2.5 py-1 font-mono text-zinc-300">
                       <ShieldCheck
-                        className="h-3 w-3 text-[#8fd4e6]"
+                        className="h-3 w-3 text-purple-300"
                         aria-hidden="true"
                       />
                       Policy: {selectedPolicy.id} (v{selectedPolicy.version})
                     </span>
                     {(selectedPolicy.isCustom || selectedPolicy.modifiedLocally) && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-1 font-mono text-[10px] font-semibold text-amber-200">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-purple-400/40 bg-purple-500/15 px-2.5 py-1 font-mono text-[10px] font-bold text-purple-200">
                         <Sparkles className="h-3 w-3" aria-hidden="true" />
-                        Frontend Preview Override
+                        Custom Compiler Ready
                       </span>
                     )}
                     {matchingScenarios.length > 0 && (
                       <button
                         type="button"
                         onClick={() => setShowRecordContext((prev) => !prev)}
-                        className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 font-medium text-[#cbe5ee] transition-colors hover:bg-white/10"
+                        className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/5 px-2.5 py-1 font-medium text-zinc-300 transition-colors hover:border-purple-400/50 hover:text-white"
                       >
                         <Database className="h-3 w-3" aria-hidden="true" />
                         <span>
@@ -606,9 +743,9 @@ export function PolicyAssistant() {
                   </div>
 
                   {showRecordContext && matchingScenarios.length > 0 && (
-                    <div className="rounded-xl border border-white/12 bg-[#04141d]/90 p-3.5 text-xs">
+                    <div className="rounded-xl border border-white/10 bg-[#101018] p-3.5 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-[#e6f3f7]">
+                        <span className="font-semibold text-white">
                           Optional Backend Ledger Cross-Check
                         </span>
                         <select
@@ -617,7 +754,7 @@ export function PolicyAssistant() {
                           onChange={(e) =>
                             setSelectedRecordPresetId(e.target.value)
                           }
-                          className="rounded-lg border border-white/15 bg-[#07202c] px-2.5 py-1 text-xs font-medium text-[#f3f1ea]"
+                          className="rounded-lg border border-white/15 bg-[#191926] px-2.5 py-1 text-xs font-medium text-white"
                         >
                           <option value="none">
                             None — Verify Live from Uploaded Proof Only (Default)
@@ -630,20 +767,20 @@ export function PolicyAssistant() {
                         </select>
                       </div>
                       {activeTransactionRecords.length === 0 ? (
-                        <p className="mt-2 text-[11px] text-[#8db6c4]">
+                        <p className="mt-2 text-[11px] text-zinc-400">
                           No pre-loaded backend records attached. CalibraShield
-                          will verify every fact directly from your uploaded
-                          proof file(s) and governing policy.
+                          verifies every fact live from your uploaded proof
+                          file(s) and governing policy.
                         </p>
                       ) : (
                         <ul className="mt-2.5 space-y-1.5">
                           {activeTransactionRecords.map((rec) => (
                             <li
                               key={rec.id}
-                              className="rounded-lg border border-white/10 bg-[#07202c] px-3 py-2"
+                              className="rounded-lg border border-white/8 bg-[#161622] px-3 py-2"
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <span className="font-mono text-[11px] font-semibold text-[#9ee4f5]">
+                                <span className="font-mono text-[11px] font-semibold text-purple-300">
                                   {rec.id}
                                 </span>
                                 <span
@@ -656,7 +793,7 @@ export function PolicyAssistant() {
                                   {rec.availability}
                                 </span>
                               </div>
-                              <p className="mt-1 text-[11px] leading-relaxed text-[#b7d6e0]">
+                              <p className="mt-1 text-[11px] leading-relaxed text-zinc-300">
                                 {rec.content ||
                                   "(Source offline — no record content available)"}
                               </p>
@@ -674,18 +811,27 @@ export function PolicyAssistant() {
           {/* Evaluated Conversation Turns */}
           {turns.map((turn) => (
             <div key={turn.id} className="space-y-5 border-t border-white/10 pt-5">
-              {/* User Submitted Issue + Attached Proof Files */}
+              {/* User Turn */}
               <div className="flex items-start justify-end gap-3">
-                <div className="max-w-2xl space-y-2 rounded-2xl rounded-tr-sm border border-[#8fd4e6]/30 bg-gradient-to-r from-[#195a70] to-[#0e3c4e] px-4 py-3 text-sm text-white shadow-sm">
+                <div className="max-w-2xl space-y-2 rounded-2xl rounded-tr-sm bg-[#7c3aed] px-4 py-3 text-sm text-white shadow-sm">
                   <p className="whitespace-pre-wrap leading-relaxed">
                     {turn.userMessage}
                   </p>
-                  {turn.attachedFilenames.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 border-t border-white/15 pt-2">
+                  {(turn.attachedFilenames.length > 0 ||
+                    turn.mergedPriorProofCount > 0) && (
+                    <div className="flex flex-wrap gap-1.5 border-t border-white/20 pt-2">
+                      {turn.mergedPriorProofCount > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#d4ff00]/20 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#eaff80]">
+                          <History className="h-3 w-3" aria-hidden="true" />
+                          <span>
+                            +{turn.mergedPriorProofCount} Prior Proof Merged
+                          </span>
+                        </span>
+                      )}
                       {turn.attachedFilenames.map((name, idx) => (
                         <span
                           key={`${name}-${idx}`}
-                          className="inline-flex items-center gap-1 rounded-full bg-black/25 px-2.5 py-0.5 font-mono text-[10px] text-[#c7edf7]"
+                          className="inline-flex items-center gap-1 rounded-full bg-black/25 px-2.5 py-0.5 font-mono text-[10px] text-purple-100"
                         >
                           <Paperclip className="h-3 w-3" aria-hidden="true" />
                           <span>{name}</span>
@@ -694,14 +840,14 @@ export function PolicyAssistant() {
                     </div>
                   )}
                 </div>
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-[#f3f1ea]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-white/8 text-white">
                   <User className="h-4 w-4" aria-hidden="true" />
                 </span>
               </div>
 
-              {/* AI Policy Engine Final Verdict Bubble */}
+              {/* AI Final Verdict Turn */}
               <div className="flex items-start gap-3.5">
-                <span className="petrol-card-soft flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#8fd4e6]/30 text-[#8fd4e6]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7c3aed] text-white shadow-[0_4px_14px_rgba(124,58,237,0.45)]">
                   <Bot className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1 space-y-3.5">
@@ -725,11 +871,11 @@ export function PolicyAssistant() {
                     </div>
                   ) : turn.result ? (
                     <div className="space-y-3.5">
-                      {/* Proof Forensics Cards FIRST so user sees image verification immediately */}
+                      {/* Proof Forensics Cards FIRST */}
                       {turn.result.proofAnalyses.length > 0 && (
                         <div className="space-y-3">
                           {turn.result.proofAnalyses.map((analysis) => (
-                            <DarkProofForensicsCard
+                            <StudioProofForensicsCard
                               key={analysis.proof_id}
                               analysis={analysis}
                             />
@@ -738,18 +884,18 @@ export function PolicyAssistant() {
                       )}
 
                       {/* Primary Verdict Card */}
-                      <div className="rounded-2xl border border-[#5ec1da]/25 bg-[#07202c]/95 p-5 shadow-md">
+                      <div className="rounded-2xl border border-white/12 bg-[#1a1a25] p-5 shadow-md">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <DecisionBadge
                             decision={turn.result.data.decision}
                             size="lg"
                           />
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-full border border-white/15 bg-black/30 px-3 py-1 font-mono text-[11px] font-semibold text-[#e6f3f7]">
+                            <span className="rounded-full border border-white/12 bg-black/35 px-3 py-1 font-mono text-[11px] font-semibold text-zinc-100">
                               {turn.result.data.reason_code}
                             </span>
                             {turn.result.decisionTrace?.stage_timings_ms && (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/25 px-2.5 py-1 font-mono text-[10px] text-[#9ec6d4]">
+                              <span className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-black/25 px-2.5 py-1 font-mono text-[10px] text-zinc-400">
                                 <Clock className="h-3 w-3" aria-hidden="true" />
                                 {
                                   turn.result.decisionTrace.stage_timings_ms
@@ -761,7 +907,7 @@ export function PolicyAssistant() {
                           </div>
                         </div>
 
-                        <p className="mt-3.5 text-sm leading-relaxed text-[#e6f3f7]">
+                        <p className="mt-3.5 text-sm leading-relaxed text-zinc-100">
                           {turn.result.data.explanation}
                         </p>
 
@@ -794,10 +940,9 @@ export function PolicyAssistant() {
                             );
                           })()}
 
-                        {/* Missing Fields */}
                         {turn.result.data.missing_fields.length > 0 && (
                           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-[10px] font-semibold tracking-wider text-[#8bb6c4] uppercase">
+                            <span className="font-mono text-[10px] font-bold tracking-wider text-zinc-400 uppercase">
                               Missing Required Info:
                             </span>
                             {turn.result.data.missing_fields.map((f) => (
@@ -811,31 +956,28 @@ export function PolicyAssistant() {
                           </div>
                         )}
 
-                        {/* Evidence IDs & Persuasion Flags */}
                         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-[10px] font-semibold tracking-wider text-[#8bb6c4] uppercase">
+                            <span className="font-mono text-[10px] font-bold tracking-wider text-zinc-400 uppercase">
                               Verified Evidence:
                             </span>
                             {turn.result.data.evidence_ids.length > 0 ? (
                               turn.result.data.evidence_ids.map((id) => (
                                 <span
                                   key={id}
-                                  className="rounded-full border border-[#7ecee4]/30 bg-white/8 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#c9effa]"
+                                  className="rounded-full border border-purple-400/35 bg-purple-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-purple-200"
                                 >
                                   {id}
                                 </span>
                               ))
                             ) : (
-                              <span className="text-xs text-[#7fa7b5]">
-                                None
-                              </span>
+                              <span className="text-xs text-zinc-500">None</span>
                             )}
                           </div>
 
                           {turn.result.data.persuasion_flags.length > 0 && (
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="font-mono text-[10px] text-[#8bb6c4] uppercase">
+                              <span className="font-mono text-[10px] text-zinc-400 uppercase">
                                 Audit Flags:
                               </span>
                               {turn.result.data.persuasion_flags.map((flag) => (
@@ -848,13 +990,13 @@ export function PolicyAssistant() {
 
                       {/* Rule-Check Timeline */}
                       {turn.result.decisionTrace && (
-                        <div className="rounded-2xl border border-white/12 bg-[#051822]/85 p-4">
+                        <div className="rounded-2xl border border-white/10 bg-[#12121a] p-4">
                           <div className="mb-2.5 flex items-center justify-between gap-2">
-                            <h3 className="font-mono text-[11px] font-semibold tracking-wider text-[#9ee4f5] uppercase">
+                            <h3 className="font-mono text-[11px] font-bold tracking-wider text-[#d4ff00] uppercase">
                               Deterministic Verification Steps (
                               {turn.policyUsed.id})
                             </h3>
-                            <span className="font-mono text-[10px] text-[#7ca9b8]">
+                            <span className="font-mono text-[10px] text-purple-300">
                               {turn.result.decisionTrace.policy_family}
                             </span>
                           </div>
@@ -863,7 +1005,7 @@ export function PolicyAssistant() {
                               (chk, i) => (
                                 <li
                                   key={`${chk.step}-${i}`}
-                                  className="flex items-start gap-2 rounded-lg bg-black/25 px-3 py-2 text-xs"
+                                  className="flex items-start gap-2 rounded-lg bg-[#0b0b10] px-3 py-2 text-xs"
                                 >
                                   {chk.status === "passed" ? (
                                     <CheckCircle2
@@ -885,7 +1027,7 @@ export function PolicyAssistant() {
                                     <strong className="text-white">
                                       {chk.step}:{" "}
                                     </strong>
-                                    <span className="text-[#cde3ea]">
+                                    <span className="text-zinc-300">
                                       {chk.detail}
                                     </span>
                                   </span>
@@ -900,9 +1042,9 @@ export function PolicyAssistant() {
                       {turn.result.decisionTrace?.receipt_cross_check &&
                         turn.result.decisionTrace.receipt_cross_check.checks
                           .length > 0 && (
-                          <div className="rounded-2xl border border-white/12 bg-[#051822]/85 p-4">
+                          <div className="rounded-2xl border border-white/10 bg-[#12121a] p-4">
                             <div className="mb-2.5 flex items-center justify-between gap-2">
-                              <h3 className="font-mono text-[11px] font-semibold tracking-wider text-[#9ee4f5] uppercase">
+                              <h3 className="font-mono text-[11px] font-bold tracking-wider text-[#d4ff00] uppercase">
                                 Receipt vs. Database Cross-Check
                               </h3>
                               <StatusPill
@@ -923,7 +1065,7 @@ export function PolicyAssistant() {
                             <div className="overflow-x-auto">
                               <table className="w-full border-collapse text-left text-xs">
                                 <thead>
-                                  <tr className="border-b border-white/10 text-[10px] uppercase text-[#8bb6c4]">
+                                  <tr className="border-b border-white/10 text-[10px] uppercase text-zinc-400">
                                     <th className="py-1.5 pr-3">Field</th>
                                     <th className="py-1.5 pr-3">
                                       Uploaded Proof
@@ -941,10 +1083,10 @@ export function PolicyAssistant() {
                                         <td className="py-2 pr-3 font-medium text-white">
                                           {c.field}
                                         </td>
-                                        <td className="py-2 pr-3 font-mono text-[#cde3ea]">
+                                        <td className="py-2 pr-3 font-mono text-zinc-300">
                                           {c.proof_value}
                                         </td>
-                                        <td className="py-2 pr-3 font-mono text-[#cde3ea]">
+                                        <td className="py-2 pr-3 font-mono text-zinc-300">
                                           {c.record_value}
                                         </td>
                                         <td className="py-2">
@@ -971,10 +1113,10 @@ export function PolicyAssistant() {
                         )}
 
                       {/* Simulated Action Receipt */}
-                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#7ecee4]/20 bg-black/40 px-4 py-2.5 text-xs text-[#d6e8ee]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#0b0b10] px-4 py-2.5 text-xs text-zinc-300">
                         <div className="flex items-center gap-2">
                           <TerminalSquare
-                            className="h-4 w-4 text-[#8fd4e6]"
+                            className="h-4 w-4 text-[#d4ff00]"
                             aria-hidden="true"
                           />
                           <span>
@@ -984,7 +1126,7 @@ export function PolicyAssistant() {
                             — {turn.result.data.simulated_action.description}
                           </span>
                         </div>
-                        <span className="rounded-full border border-[#8fd4e6]/30 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-[#a8e2f0] uppercase">
+                        <span className="rounded-full border border-[#d4ff00]/35 bg-[#d4ff00]/12 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#d4ff00] uppercase">
                           SIMULATED · NOT EXECUTED
                         </span>
                       </div>
@@ -995,25 +1137,25 @@ export function PolicyAssistant() {
             </div>
           ))}
 
-          {/* Honest Live Processing Indicator */}
+          {/* Honest Processing Indicator */}
           {isEvaluating && (
             <div
               role="status"
               aria-live="polite"
               className="flex items-start gap-3.5 border-t border-white/10 pt-5"
             >
-              <span className="petrol-card-soft flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#8fd4e6]/40 text-[#8fd4e6]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#7c3aed] text-white">
                 <Bot className="h-4.5 w-4.5 animate-pulse" aria-hidden="true" />
               </span>
-              <div className="flex-1 rounded-2xl rounded-tl-sm border border-[#7ecee4]/25 bg-[#07222f] px-4 py-3.5 text-xs text-[#e6f3f7]">
-                <p className="font-semibold text-[#9ee4f5]">
+              <div className="flex-1 rounded-2xl rounded-tl-sm border border-[#d4ff00]/30 bg-[#1a1a26] px-4 py-3.5 text-xs text-zinc-200">
+                <p className="font-bold text-[#d4ff00]">
                   Verifying uploaded proof &amp; facts against{" "}
                   {selectedPolicy?.id}...
                 </p>
-                <p className="mt-1 text-[#a5cddb]">
-                  Running binary metadata scan, AI-generation &amp; patch
-                  forensics, factual extraction, and deterministic TypeScript
-                  policy checks.
+                <p className="mt-1 text-zinc-400">
+                  Running pixel/DQT/entropy pre-scan, deterministic receipt math
+                  &amp; date checks, AI-patch inspection, and TypeScript policy
+                  rules.
                 </p>
               </div>
             </div>
@@ -1022,10 +1164,10 @@ export function PolicyAssistant() {
           <div ref={bottomAnchorRef} />
         </div>
 
-        {/* Bottom Composer */}
-        <div className="border-t border-white/10 bg-[#04141d]/85 p-4 sm:p-5">
+        {/* Bottom Composer with Multi-Turn Proof Memory */}
+        <div className="border-t border-white/10 bg-[#101018] p-4 sm:p-5">
           {!selectedPolicy ? (
-            <p className="text-center text-xs text-[#8cb5c4]">
+            <p className="text-center text-xs text-zinc-400">
               Select one of the assistance options above to describe your issue
               and attach proof (bill, written order, or invoice).
             </p>
@@ -1034,7 +1176,36 @@ export function PolicyAssistant() {
               onSubmit={(e) => void handleSubmitIssue(e)}
               className="space-y-3"
             >
-              {/* Attached Proof Previews */}
+              {/* Multi-Turn Retained Memory Banner */}
+              {retainedProofs.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-purple-400/35 bg-purple-500/12 px-3 py-2 text-[11px] text-purple-100">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <History
+                      className="h-3.5 w-3.5 shrink-0 text-[#d4ff00]"
+                      aria-hidden="true"
+                    />
+                    <span className="font-semibold">
+                      Multi-Turn Follow-Up Memory:
+                    </span>
+                    <span>
+                      Keeping {retainedProofs.length} prior proof file(s) (
+                      {retainedProofs
+                        .map((p) => p.attachment.filename)
+                        .join(", ")}
+                      ) — attach another file to merge evidence!
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setRetainedProofs([])}
+                    className="rounded-full border border-white/15 bg-black/25 px-2.5 py-0.5 font-mono text-[10px] font-bold text-zinc-200 hover:border-rose-400 hover:text-rose-200"
+                  >
+                    Clear Memory
+                  </button>
+                </div>
+              )}
+
+              {/* Newly Attached Proof Previews */}
               {proofs.length > 0 ? (
                 <div className="flex flex-wrap gap-2">
                   {proofs.map(({ attachment, previewUrl }) => {
@@ -1042,11 +1213,11 @@ export function PolicyAssistant() {
                     return (
                       <div
                         key={attachment.id}
-                        className="flex items-center gap-2 rounded-xl border border-[#7ecee4]/30 bg-[#082431] px-2.5 py-1.5 text-xs text-[#f3f1ea]"
+                        className="flex items-center gap-2 rounded-xl border border-[#d4ff00]/35 bg-[#191926] px-2.5 py-1.5 text-xs text-white"
                       >
                         {isPdf ? (
                           <FileText
-                            className="h-4 w-4 text-[#8fd4e6]"
+                            className="h-4 w-4 text-[#d4ff00]"
                             aria-hidden="true"
                           />
                         ) : (
@@ -1061,7 +1232,7 @@ export function PolicyAssistant() {
                           {attachment.filename}
                         </span>
                         <span className="font-mono text-[10px] text-emerald-300">
-                          Ready for Forensics
+                          Forensics Ready
                         </span>
                         <button
                           type="button"
@@ -1073,7 +1244,7 @@ export function PolicyAssistant() {
                             )
                           }
                           aria-label={`Remove ${attachment.filename}`}
-                          className="rounded-full p-0.5 text-[#8cb5c4] hover:bg-white/10 hover:text-white"
+                          className="rounded-full p-0.5 text-zinc-400 hover:bg-white/10 hover:text-white"
                         >
                           <X className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -1081,20 +1252,20 @@ export function PolicyAssistant() {
                     );
                   })}
                 </div>
-              ) : (
-                <div className="flex items-center gap-2 rounded-xl border border-amber-400/25 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200">
+              ) : retainedProofs.length === 0 ? (
+                <div className="flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200">
                   <ScanSearch
-                    className="h-3.5 w-3.5 shrink-0 text-amber-300"
+                    className="h-3.5 w-3.5 shrink-0 text-[#d4ff00]"
                     aria-hidden="true"
                   />
                   <span>
                     <strong>Proof Required:</strong> Attach your bill, written
                     order, or invoice (PDF, PNG, or JPEG). No verdict will pass
-                    until your file is inspected for AI generation, patches, and
-                    facts.
+                    until your file is inspected for AI generation, patches,
+                    receipt math, and facts.
                   </span>
                 </div>
-              )}
+              ) : null}
 
               {uploadError && (
                 <div
@@ -1109,7 +1280,7 @@ export function PolicyAssistant() {
                 </div>
               )}
 
-              <div className="rounded-2xl border border-[#7ecee4]/25 bg-[#061c26] p-2.5 focus-within:border-[#8fd4e6] focus-within:ring-2 focus-within:ring-[#8fd4e6]/20">
+              <div className="rounded-2xl border border-white/12 bg-[#161622] p-2.5 focus-within:border-[#d4ff00] focus-within:ring-2 focus-within:ring-[#d4ff00]/15">
                 <label htmlFor="assistant-issue-input" className="sr-only">
                   Describe your issue regarding {selectedPolicy.topicLabel}
                 </label>
@@ -1119,11 +1290,15 @@ export function PolicyAssistant() {
                   disabled={isEvaluating}
                   value={messageInput}
                   onChange={(e) => setMessageInput(e.target.value)}
-                  placeholder={`Describe your ${selectedPolicy.topicLabel.toLowerCase()} issue and attach a bill, written order, or invoice (PDF, PNG, JPEG)...`}
-                  className="w-full resize-none bg-transparent px-2 py-1 text-sm text-[#f3f1ea] placeholder:text-[#6e98a7] focus:outline-none disabled:opacity-60"
+                  placeholder={
+                    retainedProofs.length > 0
+                      ? "Add follow-up details or attach an additional proof photo/PDF to merge into this verification..."
+                      : `Describe your ${selectedPolicy.topicLabel.toLowerCase()} issue and attach a bill, written order, or invoice (PDF, PNG, JPEG)...`
+                  }
+                  className="w-full resize-none bg-transparent px-2 py-1 text-sm text-white placeholder:text-zinc-500 focus:outline-none disabled:opacity-60"
                 />
 
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-white/8 pt-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <input
                       ref={fileInputRef}
@@ -1131,21 +1306,21 @@ export function PolicyAssistant() {
                       type="file"
                       multiple
                       accept="application/pdf,image/png,image/jpeg"
-                      disabled={isEvaluating || proofs.length >= MAX_FILES}
+                      disabled={isEvaluating || availableUploadSlots <= 0}
                       onChange={(e) => void handleFilesSelected(e.target.files)}
                       className="sr-only"
                     />
                     <label
                       htmlFor="assistant-proof-upload"
-                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#8fd4e6]/35 bg-[#0c3140] px-3.5 py-1.5 text-xs font-semibold text-[#d6f2fa] transition-colors hover:border-[#8fd4e6] hover:bg-[#13465a] ${
-                        isEvaluating || proofs.length >= MAX_FILES
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#8b5cf6]/50 bg-[#7c3aed]/20 px-3.5 py-1.5 text-xs font-bold text-purple-100 transition-colors hover:border-[#d4ff00] hover:bg-[#7c3aed]/35 ${
+                        isEvaluating || availableUploadSlots <= 0
                           ? "pointer-events-none opacity-50"
                           : ""
                       }`}
                     >
                       <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>
-                        Attach Proof (PDF, PNG, JPEG · {proofs.length}/
+                        Attach Proof (PDF, PNG, JPEG · {totalProofsReady}/
                         {MAX_FILES})
                       </span>
                     </label>
@@ -1154,9 +1329,11 @@ export function PolicyAssistant() {
                   <button
                     type="submit"
                     disabled={
-                      isEvaluating || !messageInput.trim() || proofs.length === 0
+                      isEvaluating ||
+                      !messageInput.trim() ||
+                      totalProofsReady === 0
                     }
-                    className="inline-flex items-center gap-2 rounded-full bg-[#f3f1ea] px-5 py-2 text-xs font-bold tracking-wider text-[#061c26] uppercase shadow-sm transition-all hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#d4ff00] px-5 py-2 text-xs font-extrabold tracking-wider text-[#0c0c10] uppercase shadow-[0_6px_18px_rgba(212,255,0,0.28)] transition-all hover:bg-[#e1ff4d] disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <span>
                       {isEvaluating

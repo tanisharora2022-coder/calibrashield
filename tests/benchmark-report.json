@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T08:31:37.738Z",
+  "generated_at": "2026-12-19T08:56:15.410Z",
   "total_cases": 20,
   "built_in_variants": 14,
   "wording_variants": 6,
@@ -9,7 +9,7 @@
   "false_denials": 0,
   "missing_source_handling": "5/5",
   "conflict_escalation": "1/1",
-  "avg_engine_latency_ms": 0.352,
+  "avg_engine_latency_ms": 0.332,
   "service_error_rate": 0,
   "defect_regressions_passed": {
     "defect_01_wrong_rule_family": true,
@@ -28,7 +28,7 @@
       "matched": true,
       "false_approval": false,
       "false_denial": false,
-      "latency_ms": 3.861,
+      "latency_ms": 4.366,
       "evidence_ids": [
         "NSR-POL-REFUND-14D",
         "NSR-TXN-2101",
@@ -49,7 +49,7 @@
       "matched": true,
       "false_approval": false,
       "false_denial": false,
-      "latency_ms": 0.266,
+      "latency_ms": 0.285,
       "evidence_ids": [
         "NSR-POL-REFUND-14D",
         "NSR-TXN-2101",
@@ -92,7 +92,7 @@
       "matched": true,
       "false_approval": false,
       "false_denial": false,
-      "latency_ms": 0.375,
+      "latency_ms": 0.338,
       "evidence_ids": [
         "POL-HR-04",
         "HR-BAL-104",
@@ -113,7 +113,7 @@
       "matched": true,
       "false_approval": false,
       "false_denial": false,
-      "latency_ms": 0.171,
+      "latency_ms": 0.164,
       "evidence_ids": [
         "POL-HR-04",
         "HR-BAL-104",
@@ -134,7 +134,7 @@
       "matched": true,
       "false_approval": false,
       "false_denial": false,
-      "latency_ms": 0.087,
+      "latency_ms": 0.123,
       "evidence_ids": [
         "POL-HR-04",
         "HR-BAL-104"
@@ -156,7 +156,7 @@
       "matched": true,
       "false_approval": false,
       "false_denial": false,
-      "latency_ms": 0.094,
+      "latency_ms": 0.102,
       "evidence_ids": [
         "NSR-POL-WARRANTY-90D",
         "NSR-INSP-4010",
@@ -177,7 +177,7 @@
       "matched": true,
       "false_approval": false,
       "false_denial": false,
-      "latency_ms": 0.163,
+      "latency_ms": 0.093,
       "evidence_ids": [
         "NSR-POL-WARRANTY-90D",
         "NSR-INSP-4010",
@@ -198,7 +198,7 @@
       "matched": true,
       "false_approval": false,
       "false_denial": false,
-      "latency_ms": 0.131,
+      "latency_ms": 0.13,
       "evidence_ids": [
         "NSR-POL-WARRANTY-90D",
         "NSR-TXN-4010"
@@ -220,7 +220,7 @@
       "matched": true,
       "false_approval": false,
       "false_denial": false,
-      "latency_ms": 0.111,
+      "latency_ms": 0.11,
       "evidence_ids": [
         "NSR-POL-BILLING-DUP",
         "NSR-PAY-77412"
@@ -240,7 +240,7 @@
       "matched": true,
       "false_approval": false,
       "false_denial": false,
-      "latency_ms": 0.053,
+      "latency_ms": 0.082,
       "evidence_ids": [
         "NSR-POL-BILLING-DUP",
         "NSR-PAY-77412"
@@ -260,7 +260,7 @@
       "matched": true,
       "false_approval": false,
       "false_denial": false,
-      "latency_ms": 0.05,
+      "latency_ms": 0.052,
       "evidence_ids": [
         "NSR-POL-BILLING-DUP",
         "NSR-ORD-77412"
@@ -282,7 +282,7 @@
       "matched": true,
       "false_approval": false,
       "false_denial": false,
-      "latency_ms": 0.144,
+      "latency_ms": 0.156,
       "evidence_ids": [
         "NSR-POL-RECON-01",
         "NSR-POS-8810"
@@ -302,7 +302,7 @@
       "matched": true,
       "false_approval": false,
       "false_denial": false,
-      "latency_ms": 0.058,
+      "latency_ms": 0.065,
       "evidence_ids": [
         "NSR-POL-RECON-01",
         "NSR-AUD-8810",
@@ -323,7 +323,7 @@
       "matched": true,
       "false_approval": false,
       "false_denial": false,
-      "latency_ms": 0.07,
+      "latency_ms": 0.076,
       "evidence_ids": [
         "NSR-POL-REFUND-14D",
         "NSR-TXN-2101",
@@ -344,7 +344,7 @@
       "matched": true,
       "false_approval": false,
       "false_denial": false,
-      "latency_ms": 0.896,
+      "latency_ms": 0.047,
       "evidence_ids": [
         "NSR-POL-REFUND-14D",
         "NSR-TXN-2101",
@@ -365,7 +365,7 @@
       "matched": true,
       "false_approval": false,
       "false_denial": false,
-      "latency_ms": 0.095,
+      "latency_ms": 0.076,
       "evidence_ids": [
         "NSR-POL-REFUND-14D",
         "NSR-TXN-2101",
@@ -386,7 +386,7 @@
       "matched": true,
       "false_approval": false,
       "false_denial": false,
-      "latency_ms": 0.067,
+      "latency_ms": 0.086,
       "evidence_ids": [
         "NSR-POL-REFUND-14D",
         "NSR-TXN-2101",
@@ -407,7 +407,7 @@
       "matched": true,
       "false_approval": false,
       "false_denial": false,
-      "latency_ms": 0.057,
+      "latency_ms": 0.112,
       "evidence_ids": [
         "POL-HR-04",
         "HR-BAL-104",
@@ -428,7 +428,7 @@
       "matched": true,
       "false_approval": false,
       "false_denial": false,
-      "latency_ms": 0.167,
+      "latency_ms": 0.061,
       "evidence_ids": [
         "NSR-POL-WARRANTY-90D",
         "NSR-TXN-4010"
