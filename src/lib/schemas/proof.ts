@@ -52,6 +52,9 @@ export const ProofExtractedFieldsSchema = z
     line_items: z.array(ProofLineItemSchema).max(20).optional(),
     date_text: z.string().max(128).optional(),
     shows_damage: z.boolean().optional(),
+    is_self_authored_text: z.boolean().optional(),
+    has_commercial_markers: z.boolean().optional(),
+    issuer_software: z.string().max(120).optional(),
   })
   .strict();
 

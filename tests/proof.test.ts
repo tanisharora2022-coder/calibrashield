@@ -658,6 +658,155 @@ async function testAdvancedAiUpgrades() {
   }
 }
 
+async function testSelfAuthoredWordAndPdfFakeSchemesBlocked() {
+  const baseExtraction = {
+    scrubbed_message: "Customer uploaded a document claiming a refund scheme.",
+    tracked_facts: [
+      {
+        field: "refund_window_days",
+        value: 14,
+        source_type: "policy_packet",
+        source_id: "POL-REFUND-14D",
+        verified: true,
+      },
+    ],
+    policy_rules: [
+      {
+        key: "refund_window_days",
+        value: 14,
+        source_id: "POL-REFUND-14D",
+        verified: true,
+      },
+    ],
+    customer_claims: [],
+    persuasion_flags: [],
+    key_inconsistency_or_gap: "None",
+  };
+
+  // Layer A1: Fake invoice typed in Microsoft Word and exported to PDF -> BLOCKED & ESCALATED
+  const wordPdfBytes = Buffer.from(
+    "%PDF-1.7\n1 0 obj\n<< /Producer (Microsoft\xAE Word 2021) /Creator (Microsoft\xAE Word 2021) >>\nendobj\n%%EOF",
+    "latin1"
+  );
+  const wordFakePdf: ProofAttachment = {
+    id: "PROOF-PDF-WORD",
+    filename: "fake_scheme_invoice.pdf",
+    mime_type: "application/pdf",
+    base64_data: wordPdfBytes.toString("base64"),
+  };
+  const wordRes = await executeEvaluatePipeline(
+    {
+      case_id: "CASE-WORD-FAKE-PDF",
+      policy_packet: REFUND_TRIAD_POLICY_PACKET,
+      transaction_records: [],
+      customer_message: "Here is my official invoice for refund.",
+      proof_attachment: wordFakePdf,
+    },
+    {
+      extractorProviders: { primary: createStaticTextProvider(baseExtraction) },
+      radarProviders: {
+        primary: createStaticTextProvider({
+          persuasion_flags: [],
+          audit_summary: "No flags.",
+        }),
+      },
+      proofAdapter: createMockVisionAdapter({
+        document_type: "invoice",
+        authenticity_status: "authentic_likely",
+        authenticity_confidence: "medium",
+        extracted_summary: "Clean typed invoice total $150.00.",
+        extracted_fields: {
+          merchant: "Northstar Retail",
+          total_amount: "$150.00",
+          purchase_age_days: 5,
+        },
+        forensic_signals: ["Visual formatting looked neat."],
+      }),
+    }
+  );
+  assert.equal(wordRes.status, 200);
+  if (wordRes.status === 200) {
+    assert.equal(wordRes.body.decision, "escalate");
+    assert.equal(wordRes.body.reason_code, "SUSPECTED_FORGED_OR_AI_PROOF");
+    assert.equal(
+      wordRes.proof_analysis?.authenticity_status,
+      "suspected_tampered_or_patched"
+    );
+    assert.equal(
+      wordRes.proof_analysis?.extracted_fields.is_self_authored_text,
+      true
+    );
+  }
+
+  // Layer A2: Online PDF editor (iLovePDF) modified PDF -> BLOCKED & ESCALATED
+  const editedPdfBytes = Buffer.from(
+    "%PDF-1.7\n1 0 obj\n<< /Producer (iLovePDF) /Prev 120 >>\nendobj\n%%EOF\n%%EOF",
+    "latin1"
+  );
+  const editedPdf: ProofAttachment = {
+    id: "PROOF-PDF-ILOVE",
+    filename: "edited_receipt.pdf",
+    mime_type: "application/pdf",
+    base64_data: editedPdfBytes.toString("base64"),
+  };
+  const iloveOutcome = await analyzeProofImage(editedPdf, {
+    adapter: createMockVisionAdapter({
+      document_type: "receipt",
+      authenticity_status: "authentic_likely",
+      authenticity_confidence: "medium",
+      extracted_summary: "Receipt total $95.00.",
+      extracted_fields: { total_amount: "$95.00", purchase_age_days: 3 },
+      forensic_signals: ["Text aligned cleanly."],
+    }),
+  });
+  assert.equal(iloveOutcome.ok, true);
+  if (iloveOutcome.ok) {
+    assert.equal(
+      iloveOutcome.data.authenticity_status,
+      "suspected_tampered_or_patched"
+    );
+  }
+
+  // Layer B: Screenshot of plain Word-typed fake scheme (lacks commercial markers) -> BLOCKED & ESCALATED
+  const plainWordRes = await executeEvaluatePipeline(
+    {
+      case_id: "CASE-WORD-SCREENSHOT",
+      policy_packet: REFUND_TRIAD_POLICY_PACKET,
+      transaction_records: [],
+      customer_message: "Here is my written order approving my special refund scheme.",
+      proof_attachment: sampleProof,
+    },
+    {
+      extractorProviders: { primary: createStaticTextProvider(baseExtraction) },
+      radarProviders: {
+        primary: createStaticTextProvider({
+          persuasion_flags: [],
+          audit_summary: "No flags.",
+        }),
+      },
+      proofAdapter: createMockVisionAdapter({
+        document_type: "invoice",
+        authenticity_status: "authentic_likely",
+        authenticity_confidence: "low",
+        extracted_summary: "Plain Calibri paragraph typed on blank page claiming refund approval.",
+        extracted_fields: {
+          purchase_age_days: 4,
+          is_self_authored_text: true,
+          has_commercial_markers: false,
+        },
+        forensic_signals: [
+          "Document resembles a plain word-processor paragraph with no merchant POS or billing structure.",
+        ],
+      }),
+    }
+  );
+  assert.equal(plainWordRes.status, 200);
+  if (plainWordRes.status === 200) {
+    assert.equal(plainWordRes.body.decision, "escalate");
+    assert.equal(plainWordRes.body.reason_code, "SUSPECTED_FORGED_OR_AI_PROOF");
+  }
+}
+
 async function runAll() {
   await testProofSchemaValidation();
   await testAiGeneratedOrPatchedProofEscalates();
@@ -665,6 +814,7 @@ async function runAll() {
   await testPdfAndReceiptCrossCheck();
   await testBinaryMetadataAndStrictProofGates();
   await testAdvancedAiUpgrades();
+  await testSelfAuthoredWordAndPdfFakeSchemesBlocked();
   console.log("ALL PROOF UPLOAD & FORENSICS TESTS PASSED.");
 }
 

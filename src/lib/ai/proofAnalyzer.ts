@@ -45,6 +45,10 @@ interface BinaryForensicFindings {
   entropyVariance: number;
   aiMetadataMatches: string[];
   editorMetadataMatches: string[];
+  selfAuthoredDocMatches: string[];
+  pdfIncrementalRevisions: number;
+  pdfDigitallySigned: boolean;
+  detectedProducer?: string;
   signals: string[];
 }
 
@@ -95,6 +99,38 @@ const EDITOR_PATCH_PATTERNS: ReadonlyArray<{ label: string; regex: RegExp }> = [
   {
     label: "Snapseed / Lightroom retouch tag",
     regex: /\bSnapseed\b|Adobe\s*Photoshop\s*Lightroom/i,
+  },
+];
+
+// Layer A: Consumer Word Processors & Online PDF Editors used to forge self-authored bills/schemes
+const SELF_AUTHORED_DOC_PATTERNS: ReadonlyArray<{ label: string; regex: RegExp }> = [
+  {
+    label: "Microsoft Word",
+    regex: /Microsoft(?:\xAE|®|\s)*Word|Word\s+for\s+(?:Microsoft|Office|Windows|Mac)|MS\s*Word/i,
+  },
+  {
+    label: "Google Docs / Sheets",
+    regex: /Google\s*Docs|Google\s*Sheets|Skia\/PDF\s*m\d+\s*Google\s*Docs/i,
+  },
+  {
+    label: "LibreOffice / OpenOffice Writer",
+    regex: /LibreOffice|OpenOffice|Apache\s*OpenOffice/i,
+  },
+  {
+    label: "Apple Pages",
+    regex: /\bApple\s*Pages\b|\/Creator\s*\(\s*Pages\b/i,
+  },
+  {
+    label: "WPS Office / Kingsoft",
+    regex: /\bWPS\s*Office\b|\bWPS\s*Writer\b|Kingsoft/i,
+  },
+  {
+    label: "Online PDF Editor (iLovePDF / Smallpdf / Sejda / PDFescape / DocHub)",
+    regex: /\biLovePDF\b|\bSmallpdf\b|\bSejda\b|\bPDFescape\b|\bDocHub\b|\bPDF24\b|\bSoda\s*PDF\b|Foxit\s*PDF\s*Editor/i,
+  },
+  {
+    label: "Canva Design Export",
+    regex: /\bCanva\b/i,
   },
 ];
 
@@ -157,6 +193,7 @@ export function inspectProofBinaryForensics(
   const signals: string[] = [];
   const aiMetadataMatches: string[] = [];
   const editorMetadataMatches: string[] = [];
+  const selfAuthoredDocMatches: string[] = [];
 
   let buf: Buffer;
   try {
@@ -169,6 +206,9 @@ export function inspectProofBinaryForensics(
       entropyVariance: 0,
       aiMetadataMatches: [],
       editorMetadataMatches: [],
+      selfAuthoredDocMatches: [],
+      pdfIncrementalRevisions: 0,
+      pdfDigitallySigned: false,
       signals: ["Uploaded proof base64 payload could not be decoded cleanly."],
     };
   }
@@ -240,6 +280,45 @@ export function inspectProofBinaryForensics(
     }
   }
 
+  let pdfIncrementalRevisions = 0;
+  let pdfDigitallySigned = false;
+  let detectedProducer: string | undefined;
+
+  if (proof.mime_type === "application/pdf") {
+    const producerMatch = /\/(?:Producer|Creator)\s*\(([^)]{2,120})\)/.exec(
+      metadataText
+    );
+    if (producerMatch) {
+      detectedProducer = producerMatch[1].replace(/[^\x20-\x7E]/g, "").trim();
+    }
+
+    for (const pattern of SELF_AUTHORED_DOC_PATTERNS) {
+      if (pattern.regex.test(metadataText)) {
+        selfAuthoredDocMatches.push(pattern.label);
+        signals.push(
+          `Self-authored / consumer editor PDF detected (${pattern.label}): genuine commercial invoices and official bills are issued by POS, billing, or ERP systems—not word processors or online PDF editors.`
+        );
+      }
+    }
+
+    const eofMatches = metadataText.match(/%%EOF/g);
+    pdfIncrementalRevisions = eofMatches ? eofMatches.length : 0;
+    if (pdfIncrementalRevisions >= 2 && /\/Prev\s+\d+/.test(metadataText)) {
+      signals.push(
+        `PDF contains ${pdfIncrementalRevisions} incremental %%EOF revision layers (possible post-issuance edit).`
+      );
+    }
+
+    pdfDigitallySigned =
+      /\/ByteRange\s*\[/.test(metadataText) &&
+      /\/Type\s*\/Sig|\/SubFilter\s*\/adbe\.pkcs7/i.test(metadataText);
+    if (pdfDigitallySigned) {
+      signals.push(
+        "Cryptographic PDF digital signature (/ByteRange + /Sig) detected."
+      );
+    }
+  }
+
   return {
     headerValid,
     exifPresent,
@@ -247,6 +326,10 @@ export function inspectProofBinaryForensics(
     entropyVariance,
     aiMetadataMatches,
     editorMetadataMatches,
+    selfAuthoredDocMatches,
+    pdfIncrementalRevisions,
+    pdfDigitallySigned,
+    detectedProducer,
     signals,
   };
 }
@@ -281,12 +364,15 @@ B. AI-GENERATED SYNTHETIC ARTIFACTS ("suspected_ai_generated"):
    - Inspect micro-text, fine print, merchant logos, and barcodes/QR codes for melted, warped, or gibberish characters.
    - Check lighting/shadows, unnatural glossy/plastic paper texture, impossible folds/perspective, or nonsensical receipt structure.
    - Respect any server-supplied binary metadata findings (e.g. C2PA trainedAlgorithmicMedia, Midjourney, Stable Diffusion, Firefly).
-C. AUTHENTIC LIKELY ("authentic_likely"):
-   - Consistent typography, coherent line-item math, natural sensor/paper grain, crisp non-garbled fine print, and zero visible patch seams or generative artifacts.
-D. INCONCLUSIVE ("inconclusive"):
+C. SELF-AUTHORED WORD / FAKE SCHEME DETECTION ("suspected_tampered_or_patched"):
+   - Carefully distinguish a GENUINELY ISSUED commercial bill/invoice/receipt/official notice (merchant branding/header, structured POS or billing table, invoice/order reference, tax/VAT/GST or payment method details) from a SELF-AUTHORED document written in Microsoft Word, Google Docs, Notepad, or a plain text screenshot fabricating a fake scheme, refund approval, or made-up receipt.
+   - If the upload is plain user-typed prose, generic word-processor paragraphs on a blank page, or lacks basic commercial/official issuance structure, set "is_self_authored_text": true, "has_commercial_markers": false, and "authenticity_status": "suspected_tampered_or_patched".
+D. AUTHENTIC LIKELY ("authentic_likely"):
+   - Genuine issued document layout, consistent typography, coherent line-item math, commercial/official markers present ("has_commercial_markers": true, "is_self_authored_text": false), and zero visible patch seams or generative artifacts.
+E. INCONCLUSIVE ("inconclusive"):
    - Image is too blurry, heavily cropped, low-resolution, or missing key document fields to verify authenticity reliably.
 
-Be rigorous yet fair: do NOT falsely flag normal smartphone camera noise or mild JPEG compression as tampering when typography, alignment, and math are coherent.
+Be rigorous yet fair: do NOT falsely flag normal smartphone camera noise or mild JPEG compression as tampering when typography, alignment, commercial structure, and math are coherent.
 
 Return ONLY a single valid JSON object matching this exact schema (omit optional keys if not clearly visible):
 {
@@ -303,7 +389,10 @@ Return ONLY a single valid JSON object matching this exact schema (omit optional
     "tax_amount"?: string,
     "line_items"?: [{ "label": string, "amount": string }],
     "date_text"?: string,
-    "shows_damage"?: boolean
+    "shows_damage"?: boolean,
+    "is_self_authored_text"?: boolean,
+    "has_commercial_markers"?: boolean,
+    "issuer_software"?: string
   },
   "forensic_signals": string[],
   "citations"?: [
@@ -463,14 +552,29 @@ export async function analyzeProofImage(
       // Trust deterministic TypeScript date calculation over LLM date subtraction
       refinedFields.purchase_age_days = dateCheck.computedAgeDays;
     }
+    if (binaryForensics.detectedProducer && !refinedFields.issuer_software) {
+      refinedFields.issuer_software = binaryForensics.detectedProducer;
+    }
+    if (binaryForensics.selfAuthoredDocMatches.length > 0) {
+      refinedFields.is_self_authored_text = true;
+    }
 
-    // Fuse deterministic metadata + arithmetic + date findings with vision forensics
+    const isClaimedCommercialDoc =
+      parsed.document_type === "receipt" || parsed.document_type === "invoice";
+    const failedCommercialStructureCheck =
+      refinedFields.is_self_authored_text === true ||
+      (isClaimedCommercialDoc &&
+        refinedFields.has_commercial_markers === false);
+
+    // Fuse deterministic metadata + word-processor producer + commercial structure + math + date findings
     let finalStatus: ProofAuthenticityStatus = parsed.authenticity_status;
     let finalConfidence = parsed.authenticity_confidence;
     if (binaryForensics.aiMetadataMatches.length > 0) {
       finalStatus = "suspected_ai_generated";
       finalConfidence = "high";
     } else if (
+      binaryForensics.selfAuthoredDocMatches.length > 0 ||
+      failedCommercialStructureCheck ||
       (binaryForensics.editorMetadataMatches.length > 0 &&
         proof.mime_type !== "application/pdf") ||
       mathCheck.status === "mismatch" ||
@@ -478,7 +582,14 @@ export async function analyzeProofImage(
     ) {
       if (finalStatus !== "suspected_ai_generated") {
         finalStatus = "suspected_tampered_or_patched";
-        if (finalConfidence === "low") finalConfidence = "medium";
+        if (
+          binaryForensics.selfAuthoredDocMatches.length > 0 ||
+          refinedFields.is_self_authored_text === true
+        ) {
+          finalConfidence = "high";
+        } else if (finalConfidence === "low") {
+          finalConfidence = "medium";
+        }
       }
     }
 
@@ -486,6 +597,14 @@ export async function analyzeProofImage(
     if (mathCheck.signal) extraDeterministicSignals.push(mathCheck.signal);
     if (dateCheck.signal && dateCheck.status === "future_date") {
       extraDeterministicSignals.push(dateCheck.signal);
+    }
+    if (
+      failedCommercialStructureCheck &&
+      binaryForensics.selfAuthoredDocMatches.length === 0
+    ) {
+      extraDeterministicSignals.push(
+        "Commercial structure check failed: document appears to be self-authored text (e.g., typed in a word processor) and lacks genuine POS/ERP issuance markers."
+      );
     }
 
     const mergedSignals = Array.from(

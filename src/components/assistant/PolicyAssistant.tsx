@@ -138,6 +138,22 @@ function LightProofForensicsCard({
   if (typeof fields.shows_damage === "boolean") {
     extractedList.push(["Damage Visible", fields.shows_damage ? "Yes" : "No"]);
   }
+  if (fields.issuer_software) {
+    extractedList.push(["Issuer Software", fields.issuer_software]);
+  }
+  if (typeof fields.is_self_authored_text === "boolean") {
+    extractedList.push([
+      "Document Origin",
+      fields.is_self_authored_text
+        ? "Self-Authored / Word Doc"
+        : "Commercial / Issued",
+    ]);
+  } else if (typeof fields.has_commercial_markers === "boolean") {
+    extractedList.push([
+      "Commercial Structure",
+      fields.has_commercial_markers ? "Verified Issued Layout" : "Missing Markers",
+    ]);
+  }
 
   return (
     <div className="animate-card-pop pearl-card rounded-2xl border border-indigo-200/70 p-4">
