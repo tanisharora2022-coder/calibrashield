@@ -18,6 +18,8 @@ import { RawJsonEditor } from "@/components/workbench/RawJsonEditor";
 import { ScenarioSelector } from "@/components/workbench/ScenarioSelector";
 import {
   COMPARISON_GROUPS,
+  getScenarioById,
+  SCENARIO_REGISTRY,
   type ComparisonGroupId,
   type ScenarioDefinition,
 } from "@/lib/fixtures/scenarios";
@@ -122,10 +124,10 @@ export function InputPanel({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* SIMPLE MODE: Compact single-card scenario + variant selector */}
+      {/* SIMPLE MODE: Clean autonomous single-case selector (no A/B/C test buttons) */}
       {!advancedMode ? (
         <SectionCard
-          title="1. Choose a Case"
+          title="1. Select Case"
           action={
             activeRequest ? (
               <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-zinc-700">
@@ -136,77 +138,42 @@ export function InputPanel({
             )
           }
         >
-          <div className="space-y-3.5">
-            <div>
-              <label
-                htmlFor="simple-group-select"
-                className="mb-1.5 block text-xs font-medium text-zinc-600"
-              >
-                Scenario
-              </label>
-              <select
-                id="simple-group-select"
-                value={activeGroupId ?? ""}
-                disabled={isEvaluating}
-                onChange={(e) =>
-                  onSelectGroup(
-                    e.target.value
-                      ? (e.target.value as ComparisonGroupId)
-                      : null
-                  )
+          <div className="space-y-2.5">
+            <label
+              htmlFor="simple-case-select"
+              className="block text-xs font-medium text-zinc-600"
+            >
+              Incoming Request
+            </label>
+            <select
+              id="simple-case-select"
+              value={activeScenario?.id ?? ""}
+              disabled={isEvaluating}
+              onChange={(e) => {
+                const chosen = getScenarioById(e.target.value);
+                if (chosen) {
+                  onSelectVariant(chosen);
+                } else {
+                  onSelectGroup(null);
                 }
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-sm font-medium text-zinc-900 focus-visible:border-zinc-900 focus-visible:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
-              >
-                {COMPARISON_GROUPS.map((group) => (
-                  <option key={group.id} value={group.id}>
-                    {group.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {groupVariants.length > 0 && (
-              <div
-                role="radiogroup"
-                aria-label="Case variant"
-                className="flex flex-col gap-2"
-              >
-                {groupVariants.map((variant) => {
-                  const isActive = variant.id === activeScenario?.id;
-                  return (
-                    <button
-                      key={variant.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={isActive}
-                      disabled={isEvaluating}
-                      onClick={() => onSelectVariant(variant)}
-                      className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs transition-all ${
-                        isActive
-                          ? "aura-cta border-transparent font-semibold text-white shadow-[0_4px_14px_rgba(192,38,211,0.28)]"
-                          : "border-purple-200/80 bg-white font-medium text-zinc-700 hover:border-purple-400 hover:bg-purple-50/40"
-                      }`}
-                    >
-                      <span>{variant.variant_label}</span>
-                      <span
-                        className={`font-mono text-[10px] ${
-                          isActive ? "text-purple-100" : "text-zinc-400"
-                        }`}
-                      >
-                        {variant.case_id}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
+              }}
+              className="w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2.5 text-sm font-medium text-zinc-900 focus-visible:border-zinc-900 focus-visible:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+            >
+              {COMPARISON_GROUPS.map((group) => (
+                <optgroup key={group.id} label={group.label}>
+                  {SCENARIO_REGISTRY.filter(
+                    (s) => s.comparison_group === group.id
+                  ).map((scenario) => (
+                    <option key={scenario.id} value={scenario.id}>
+                      {scenario.title} ({scenario.case_id})
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
             {activeScenario && (
-              <p className="rounded-lg bg-fuchsia-50/70 px-3 py-2 font-mono text-[11px] text-zinc-800">
-                <span className="font-semibold text-fuchsia-700">
-                  Active Record:
-                </span>{" "}
-                {activeScenario.changed_record_description}
+              <p className="text-xs leading-relaxed text-zinc-500">
+                {activeScenario.description}
               </p>
             )}
           </div>
