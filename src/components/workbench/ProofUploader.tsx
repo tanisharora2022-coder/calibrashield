@@ -20,6 +20,8 @@ export interface UploadedProofItem {
 
 export interface ProofUploaderProps {
   proofs: readonly UploadedProofItem[];
+  required?: boolean;
+  requiredHint?: string;
   disabled?: boolean;
   onAddProofs: (items: UploadedProofItem[]) => void;
   onRemoveProof: (proofId: string) => void;
@@ -27,6 +29,8 @@ export interface ProofUploaderProps {
 
 export function ProofUploader({
   proofs,
+  required = false,
+  requiredHint,
   disabled = false,
   onAddProofs,
   onRemoveProof,
@@ -102,9 +106,15 @@ export function ProofUploader({
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-900">
           Receipt, Invoice or PDF Proof{" "}
-          <span className="font-normal normal-case tracking-normal text-zinc-400">
-            (Optional · up to {MAX_FILES})
-          </span>
+          {required ? (
+            <span className="ml-1 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-900">
+              Required
+            </span>
+          ) : (
+            <span className="font-normal normal-case tracking-normal text-zinc-400">
+              (Optional · up to {MAX_FILES})
+            </span>
+          )}
         </span>
         {proofs.length > 0 && (
           <span className="font-mono text-[11px] text-zinc-500">
@@ -112,6 +122,13 @@ export function ProofUploader({
           </span>
         )}
       </div>
+
+      {required && proofs.length === 0 && (
+        <p className="rounded-lg border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs text-amber-900">
+          {requiredHint ??
+            "Please upload a receipt, invoice, or photo proof (Image or PDF) to verify this request."}
+        </p>
+      )}
 
       {proofs.length > 0 && (
         <ul className="space-y-2">

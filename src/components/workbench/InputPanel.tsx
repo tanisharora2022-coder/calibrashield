@@ -121,9 +121,25 @@ export function InputPanel({
     }
   };
 
+  const proofRequired =
+    !advancedMode &&
+    (activeGroupId === "refund_triad" ||
+      activeGroupId === "damaged_warranty" ||
+      activeGroupId === "duplicate_charge");
+
+  const proofRequiredHint =
+    activeGroupId === "refund_triad"
+      ? "Refund check requires your store receipt or PDF invoice (Image or PDF)."
+      : activeGroupId === "damaged_warranty"
+        ? "Warranty check requires a damage photo or purchase invoice (Image or PDF)."
+        : "Duplicate charge check requires your payment receipt or bank/billing statement (Image or PDF).";
+
   const highlightedSet = new Set(highlightedEvidenceIds);
   const canEvaluate =
-    !isEvaluating && activeRequest !== null && rawJsonError === null;
+    !isEvaluating &&
+    activeRequest !== null &&
+    rawJsonError === null &&
+    (!proofRequired || uploadedProofs.length > 0);
   const showRecordsOpen = advancedMode || recordsExpanded;
 
   return (
@@ -273,6 +289,8 @@ export function InputPanel({
 
                 <ProofUploader
                   proofs={uploadedProofs}
+                  required={proofRequired}
+                  requiredHint={proofRequiredHint}
                   disabled={isEvaluating}
                   onAddProofs={onAddProofs}
                   onRemoveProof={onRemoveProof}
@@ -426,7 +444,15 @@ export function InputPanel({
         aria-label="Evaluate case against deterministic policy engine"
         className="aura-cta inline-flex w-full items-center justify-center gap-2 rounded-full border border-transparent px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-[0_8px_22px_rgba(192,38,211,0.28)] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-700 disabled:cursor-not-allowed disabled:border-zinc-200 disabled:bg-zinc-200 disabled:bg-none disabled:text-zinc-400 disabled:shadow-none"
       >
-        <span>{isEvaluating ? "Evaluating Case…" : "Evaluate Case"}</span>
+        <span>
+          {isEvaluating
+            ? "Evaluating Case…"
+            : proofRequired && uploadedProofs.length === 0
+              ? "Upload Proof (Image or PDF) to Check"
+              : proofRequired
+                ? "Verify Proof & Evaluate"
+                : "Evaluate Case"}
+        </span>
         <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </button>
     </div>

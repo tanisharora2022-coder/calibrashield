@@ -177,11 +177,21 @@ export function Workbench() {
     if (!activeRequest) return;
     const combined = [...uploadedProofs, ...items].slice(0, 3);
     setUploadedProofs(combined);
-    syncRequest({
+    const updatedRequest: EvaluateRequest = {
       ...activeRequest,
       proof_attachments: combined.map((c) => c.attachment),
-    });
+    };
+    syncRequest(updatedRequest);
     setRawJsonError(null);
+
+    if (
+      !advancedMode &&
+      (activeGroupId === "refund_triad" ||
+        activeGroupId === "damaged_warranty" ||
+        activeGroupId === "duplicate_charge")
+    ) {
+      void runEvaluation(updatedRequest);
+    }
   };
 
   const handleRemoveProof = (proofId: string) => {
@@ -390,7 +400,15 @@ export function Workbench() {
     setActiveGroupId(variant.comparison_group);
     setActiveScenario(variant);
     syncRequest(nextRequest);
-    void runEvaluation(nextRequest);
+
+    const requiresProofInSimpleMode =
+      variant.comparison_group === "refund_triad" ||
+      variant.comparison_group === "damaged_warranty" ||
+      variant.comparison_group === "duplicate_charge";
+
+    if (!requiresProofInSimpleMode) {
+      void runEvaluation(nextRequest);
+    }
   };
 
   const handleEvaluate = async () => {
