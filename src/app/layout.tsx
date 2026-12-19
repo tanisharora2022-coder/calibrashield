@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Geist, Geist_Mono, Oswald } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,23 +12,22 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
+const oswald = Oswald({
+  variable: "--font-oswald",
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "CalibraShield — Policy Decision Intelligence",
+  title: "CalibraShield — Deterministic Policy Intelligence",
   description:
-    "Editorial enterprise reviewer workbench for CalibraShield: isolated LLM claim extraction paired with a deterministic TypeScript policy decision engine.",
+    "Petrol-teal editorial policy decision platform: isolated LLM extraction, multimodal receipt & PDF forensics, deterministic TypeScript verification, and B2B policy management.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f1f1f5",
+  themeColor: "#0a2a38",
 };
 
 export default function RootLayout({
@@ -39,7 +38,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} min-h-screen bg-[#f1f1f5] text-zinc-950 antialiased selection:bg-fuchsia-200 selection:text-purple-950`}
+        className={`${geistSans.variable} ${geistMono.variable} ${oswald.variable} min-h-screen bg-[#e7e6e2] text-[#071e28] antialiased selection:bg-[#1e6077] selection:text-white`}
       >
         {children}
       </body>
