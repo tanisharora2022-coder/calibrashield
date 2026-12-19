@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif, Syne } from "next/font/google";
+import {
+  Geist,
+  Geist_Mono,
+  Instrument_Serif,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,8 +17,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const syne = Syne({
-  variable: "--font-syne",
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-display",
   subsets: ["latin"],
   weight: ["600", "700", "800"],
 });
@@ -26,9 +31,9 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "CalibraShield — Deterministic Policy Intelligence",
+  title: "CalibraShield — Policy Decision Intelligence",
   description:
-    "Proof-first AI policy decision engine: iridescent light-studio UX, forensic proof screening, deterministic receipt math, custom B2B policy compiler, and auditable TypeScript verdicts.",
+    "Proof-first AI policy decision engine: forensic document inspection, deterministic receipt verification, custom B2B policy rules, and auditable verdicts.",
 };
 
 export const viewport: Viewport = {
@@ -46,7 +51,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${syne.variable} ${instrumentSerif.variable} bg-[#ebf1ff] text-[#14192e] antialiased selection:bg-[#6366f1] selection:text-white`}
+        className={`${geistSans.variable} ${geistMono.variable} ${plusJakarta.variable} ${instrumentSerif.variable} bg-[#ebf1ff] text-[#14192e] antialiased selection:bg-[#6366f1] selection:text-white`}
       >
         {children}
       </body>

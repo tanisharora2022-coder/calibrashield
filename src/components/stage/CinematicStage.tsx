@@ -1,12 +1,10 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import Link from "next/link";
 import {
   ArrowUpRight,
   Calculator,
   Cpu,
-  FileCode2,
   FileSearch,
   Film,
   MessageSquareText,
@@ -25,6 +23,7 @@ import {
 } from "@/components/stage/AmbientCanvas";
 import { LivingAiOrb } from "@/components/stage/LivingAiOrb";
 import {
+  getDefaultManagedPolicies,
   loadFrontendPolicies,
   POLICY_STORAGE_KEY,
 } from "@/lib/client/policyStore";
@@ -56,7 +55,7 @@ const TABS: ReadonlyArray<{
   {
     id: "settings",
     index: "03",
-    label: "B2B Settings",
+    label: "Settings",
     shortLabel: "Settings",
     icon: Settings2,
   },
@@ -65,38 +64,38 @@ const TABS: ReadonlyArray<{
 const AI_LAYERS = [
   {
     code: "01",
-    title: "Pixel & Metadata Forensics",
+    title: "Document & Pixel Forensics",
     icon: FileSearch,
     accent: "text-sky-700 bg-sky-50 border-sky-200/80",
-    desc: "Scans raw magic bytes, EXIF presence, JPEG DQT tables, entropy variance, and AI/editor tags before vision.",
+    desc: "Scans magic headers, EXIF/PDF producers (Word, Docs, Photoshop, iLovePDF), JPEG DQT tables, entropy variance, and AI-generation artifacts.",
   },
   {
     code: "02",
     title: "Deterministic Math & Dates",
     icon: Calculator,
     accent: "text-amber-700 bg-amber-50 border-amber-200/80",
-    desc: "TypeScript verifies subtotal + tax = total and computes exact purchase age—catching broken math & future dates.",
+    desc: "Verifies subtotal + tax = total and computes exact elapsed days from receipt dates—flagging broken math and impossible future dates.",
   },
   {
     code: "03",
-    title: "Custom B2B Rule Compiler",
+    title: "Custom Policy Compiler",
     icon: Cpu,
     accent: "text-violet-700 bg-violet-50 border-violet-200/80",
-    desc: "Compiles any custom policy edited in Settings into cached deterministic window, cap, and proof rules.",
+    desc: "Compiles any custom B2B policy added in Settings into cached deterministic window limits, claim caps, and proof checks.",
   },
   {
     code: "04",
-    title: "Citations & Turn Memory",
+    title: "Citations & Multi-Turn Memory",
     icon: Quote,
     accent: "text-indigo-700 bg-indigo-50 border-indigo-200/80",
-    desc: "Returns verbatim proof quotes with regions and merges multi-turn follow-up proofs automatically.",
+    desc: "Extracts verbatim proof quotes with regions and carries verified proofs across follow-up turns automatically.",
   },
   {
     code: "05",
-    title: "Zero-Hallucination Engine",
+    title: "Deterministic Verdict Engine",
     icon: ShieldAlert,
     accent: "text-emerald-700 bg-emerald-50 border-emerald-200/80",
-    desc: "Prompt injections & fake authority stay isolated; pure TypeScript outputs auditable verdicts.",
+    desc: "Isolates prompt injections and persuasion tactics; pure TypeScript policy logic produces transparent, auditable verdicts.",
   },
 ] as const;
 
@@ -115,7 +114,10 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
     "hero"
   );
   const [health, setHealth] = useState<HealthState>("checking");
-  const [hasLocalOverrides, setHasLocalOverrides] = useState(false);
+  const [policyCount, setPolicyCount] = useState<number>(
+    () => getDefaultManagedPolicies().length
+  );
+  const [hasCustomRules, setHasCustomRules] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -133,18 +135,19 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
     };
     void checkHealth();
 
-    const syncLocalFlag = () => {
+    const syncPoliciesMeta = () => {
       const policies = loadFrontendPolicies();
       if (active) {
-        setHasLocalOverrides(
+        setPolicyCount(policies.length);
+        setHasCustomRules(
           policies.some((p) => p.isCustom || p.modifiedLocally)
         );
       }
     };
-    syncLocalFlag();
+    syncPoliciesMeta();
 
     const onStorage = (e: StorageEvent) => {
-      if (!e.key || e.key === POLICY_STORAGE_KEY) syncLocalFlag();
+      if (!e.key || e.key === POLICY_STORAGE_KEY) syncPoliciesMeta();
     };
     const onPopState = () => {
       const p = window.location.pathname;
@@ -158,12 +161,15 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
     };
 
     window.addEventListener("storage", onStorage);
-    window.addEventListener("calibrashield:policies-updated", syncLocalFlag);
+    window.addEventListener("calibrashield:policies-updated", syncPoliciesMeta);
     window.addEventListener("popstate", onPopState);
     return () => {
       active = false;
       window.removeEventListener("storage", onStorage);
-      window.removeEventListener("calibrashield:policies-updated", syncLocalFlag);
+      window.removeEventListener(
+        "calibrashield:policies-updated",
+        syncPoliciesMeta
+      );
       window.removeEventListener("popstate", onPopState);
     };
   }, []);
@@ -197,10 +203,9 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
 
   return (
     <div className="relative flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#ebf1ff] text-[#14192e]">
-      {/* Pure-CSS Lightweight Iridescent Sky-Pearl Background */}
       <AmbientCanvas activeTab={activeTab} />
 
-      {/* Crazy Lightweight Tab-Switch Energy Overlay */}
+      {/* Crisp Tab-Switch Transition Accent */}
       {transitionKey > 0 && (
         <div
           key={`fx-${transitionKey}`}
@@ -215,8 +220,8 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
               style={{
                 borderColor:
                   activeTab === "assistant"
-                    ? "rgba(99, 102, 241, 0.55)"
-                    : "rgba(56, 189, 248, 0.55)",
+                    ? "rgba(99, 102, 241, 0.52)"
+                    : "rgba(56, 189, 248, 0.52)",
               }}
             />
           )}
@@ -224,7 +229,7 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
       )}
 
       {/* TOP BAR */}
-      <header className="relative z-30 shrink-0 px-4 pt-3 pb-2 sm:px-6 lg:px-8">
+      <header className="relative z-30 shrink-0 px-4 pt-3.5 pb-2.5 sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
           {/* Brand Wordmark */}
           <button
@@ -232,20 +237,20 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
             onClick={() => switchTab("overview")}
             className="group flex items-center gap-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-500 to-sky-400 text-white shadow-[0_6px_18px_rgba(99,102,241,0.35)] transition-transform group-hover:scale-105 sm:h-9 sm:w-9">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-500 to-sky-400 text-white shadow-[0_6px_18px_rgba(99,102,241,0.32)] transition-transform group-hover:scale-105">
               <ShieldCheck className="h-4.5 w-4.5" aria-hidden="true" />
             </span>
-            <div className="leading-none">
-              <span className="font-display block text-base font-extrabold tracking-tight text-[#14192e] sm:text-lg">
-                CALIBRASHIELD
+            <div className="leading-tight">
+              <span className="font-display block text-base font-extrabold text-[#14192e] sm:text-lg">
+                CalibraShield
               </span>
-              <span className="hidden font-mono text-[9px] tracking-[0.16em] text-[#5c6788] uppercase sm:block">
-                Deterministic Policy OS
+              <span className="hidden font-mono text-[10px] tracking-[0.12em] text-[#5c6788] uppercase sm:block">
+                Policy Decision Engine
               </span>
             </div>
           </button>
 
-          {/* Desktop Center Floating Pearl Navigation Pill */}
+          {/* Desktop Center Floating Navigation Pill */}
           <nav
             aria-label="Primary stage navigation"
             className="floating-pill-dock hidden items-center gap-1 rounded-full p-1 md:flex"
@@ -259,9 +264,9 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
                   type="button"
                   onClick={() => switchTab(tab.id)}
                   aria-current={active ? "page" : undefined}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${
                     active
-                      ? "bg-[#14192e] text-white shadow-[0_6px_18px_rgba(20,25,46,0.22)]"
+                      ? "bg-[#14192e] text-white shadow-[0_6px_18px_rgba(20,25,46,0.2)]"
                       : "text-[#4a5578] hover:bg-indigo-50 hover:text-[#14192e]"
                   }`}
                 >
@@ -279,27 +284,27 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
             })}
           </nav>
 
-          {/* Right Status Badges */}
+          {/* Right Live Status Badges */}
           <div className="flex items-center gap-2">
-            {hasLocalOverrides && (
+            {hasCustomRules && (
               <button
                 type="button"
                 onClick={() => switchTab("settings")}
-                className="hidden items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 font-mono text-[10px] font-bold text-amber-800 uppercase sm:inline-flex"
+                className="hidden items-center gap-1.5 rounded-full border border-indigo-200 bg-white/90 px-2.5 py-1 font-mono text-[10px] font-semibold text-indigo-700 sm:inline-flex"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                <span>Local Edit</span>
+                <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
+                <span>Custom Rules</span>
               </button>
             )}
 
             <span
               role="status"
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] font-bold tracking-wide uppercase ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[10px] font-semibold tracking-wide uppercase ${
                 health === "operational"
-                  ? "border-emerald-200 bg-emerald-50/90 text-emerald-800"
+                  ? "border-emerald-200 bg-emerald-50/95 text-emerald-800"
                   : health === "checking"
-                    ? "border-slate-200 bg-white/80 text-slate-600"
-                    : "border-rose-200 bg-rose-50/90 text-rose-800"
+                    ? "border-slate-200 bg-white/85 text-slate-600"
+                    : "border-rose-200 bg-rose-50/95 text-rose-800"
               }`}
             >
               <span
@@ -313,50 +318,40 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
               />
               <span>
                 {health === "operational"
-                  ? "API Live"
+                  ? "System Live"
                   : health === "checking"
                     ? "Checking"
                     : "Offline"}
               </span>
             </span>
-
-            <Link
-              href="/prompts"
-              className="hidden items-center gap-1 rounded-full border border-indigo-200/80 bg-white/80 px-3 py-1 font-mono text-[10px] font-bold tracking-wider text-[#334168] uppercase transition-colors hover:border-indigo-400 hover:bg-white sm:inline-flex"
-            >
-              <FileCode2 className="h-3 w-3" aria-hidden="true" />
-              <span>PROMPTS</span>
-            </Link>
           </div>
         </div>
       </header>
 
-      {/* MAIN VIEWPORT STAGE (Zero outer page scroll; crazy animation per tab!) */}
+      {/* MAIN VIEWPORT STAGE */}
       <main className="relative z-20 min-h-0 flex-1 overflow-hidden px-3 pt-1 pb-20 sm:px-6 md:pb-5 lg:px-8">
         <div
           key={`${activeTab}-${transitionKey}`}
           className={`mx-auto h-full max-w-6xl ${tabAnimClass}`}
         >
-          {/* ===============================================================
-              TAB 01: SINGLE UNIFIED PANEL (AI Orb Stage + Narrow Outline-Free Policies Stream)
-              =============================================================== */}
+          {/* TAB 01: SINGLE UNIFIED OVERVIEW PANEL */}
           {activeTab === "overview" && (
             <div className="flex h-full min-h-0 flex-col gap-2.5">
-              {/* Mobile Compact Sub-View Switcher */}
+              {/* Mobile Sub-View Switcher */}
               <div className="flex shrink-0 items-center justify-center lg:hidden">
-                <div className="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-white/85 p-1 shadow-xs">
+                <div className="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-white/90 p-1 shadow-xs">
                   {(
                     [
-                      ["hero", "Orb & Stage"],
+                      ["hero", "Overview"],
                       ["policies", "Our Policies"],
-                      ["stack", "5 AI Layers"],
+                      ["stack", "How It Works"],
                     ] as const
                   ).map(([id, label]) => (
                     <button
                       key={id}
                       type="button"
                       onClick={() => setOverviewView(id)}
-                      className={`rounded-full px-3.5 py-1 text-[11px] font-bold transition-all ${
+                      className={`rounded-full px-3.5 py-1 text-[11px] font-semibold transition-all ${
                         overviewView === id
                           ? "bg-[#14192e] text-white"
                           : "text-[#4a5578]"
@@ -368,46 +363,46 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
                 </div>
               </div>
 
-              {/* ONE SINGLE UNIFIED PEARL PANEL (Both Orb Hero + Narrow Outline-Free Policy Track inside!) */}
+              {/* Unified Single Pearl Panel */}
               <div className="pearl-stage-panel flex min-h-0 flex-1 flex-col overflow-hidden rounded-[28px] border border-white/95 lg:flex-row">
-                {/* LEFT MAIN AREA (~70%): Living AI Orb + Editorial Headline OR 5 AI Layers */}
+                {/* LEFT MAIN AREA (~70%) */}
                 <section
-                  className={`relative flex min-h-0 flex-1 flex-col justify-between overflow-hidden p-5 sm:p-7 ${
+                  className={`relative flex min-h-0 flex-1 flex-col justify-between overflow-hidden p-5 sm:p-8 ${
                     overviewView === "policies" ? "hidden lg:flex" : "flex"
                   }`}
                 >
-                  {/* Top Pill Row */}
+                  {/* Top Bar Inside Panel */}
                   <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-3 py-1 font-mono text-[10px] font-bold tracking-[0.14em] text-indigo-700 uppercase shadow-2xs">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-white/90 px-3 py-1 font-mono text-[11px] font-semibold tracking-wide text-indigo-700 shadow-2xs">
                       <Sparkles
-                        className="h-3 w-3 text-indigo-500"
+                        className="h-3.5 w-3.5 text-indigo-500"
                         aria-hidden="true"
                       />
-                      Envision · Verify · Decide
+                      Proof-First Policy Intelligence
                     </span>
 
-                    <div className="hidden items-center gap-1 rounded-full border border-indigo-200/70 bg-white/80 p-0.5 lg:inline-flex">
+                    <div className="hidden items-center gap-1 rounded-full border border-indigo-200/70 bg-white/85 p-0.5 lg:inline-flex">
                       <button
                         type="button"
                         onClick={() => setDesktopHeroMode("hero")}
-                        className={`rounded-full px-3 py-1 font-mono text-[10px] font-bold uppercase transition-colors ${
+                        className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
                           desktopHeroMode === "hero"
                             ? "bg-[#14192e] text-white"
                             : "text-[#4a5578] hover:text-[#14192e]"
                         }`}
                       >
-                        AI Orb
+                        Overview
                       </button>
                       <button
                         type="button"
                         onClick={() => setDesktopHeroMode("stack")}
-                        className={`rounded-full px-3 py-1 font-mono text-[10px] font-bold uppercase transition-colors ${
+                        className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
                           desktopHeroMode === "stack"
                             ? "bg-[#14192e] text-white"
                             : "text-[#4a5578] hover:text-[#14192e]"
                         }`}
                       >
-                        5 AI Layers
+                        How It Works
                       </button>
                     </div>
                   </div>
@@ -426,46 +421,50 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
                         onClick={() => switchTab("assistant")}
                       />
 
-                      <h1 className="mt-5 text-3xl leading-[1.06] tracking-tight text-[#14192e] sm:text-5xl">
-                        <span className="font-editorial italic text-indigo-600">
+                      <h1 className="mt-6 text-3xl leading-[1.08] text-[#14192e] sm:text-5xl">
+                        <span className="font-editorial italic font-normal text-indigo-600">
                           Decisions that verify
                         </span>{" "}
-                        <span className="font-display animate-gradient-text block bg-gradient-to-r from-[#14192e] via-indigo-600 to-sky-600 bg-clip-text font-extrabold text-transparent uppercase">
+                        <span className="font-display animate-gradient-text mt-1 block bg-gradient-to-r from-[#14192e] via-indigo-700 to-sky-600 bg-clip-text font-extrabold text-transparent">
                           Proof First.
                         </span>
                       </h1>
 
-                      <p className="mt-3 max-w-lg text-xs leading-relaxed text-[#4a5578] sm:text-sm">
-                        Tap the orb or open the AI Assistant. Every bill,
-                        invoice, or written order undergoes pixel, math &amp;
-                        AI-patch forensics before pure TypeScript rules decide.
+                      <p className="mt-3.5 max-w-md text-sm leading-relaxed text-[#4a5578]">
+                        Upload a bill, invoice, or written order. CalibraShield
+                        screens for tampering, AI generation, and broken math
+                        before deterministic policy rules deliver a clear
+                        verdict.
                       </p>
 
-                      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                         <button
                           type="button"
                           onClick={() => switchTab("assistant")}
-                          className="inline-flex items-center gap-2 rounded-full bg-[#14192e] px-5 py-2.5 text-xs font-extrabold tracking-wider text-white uppercase shadow-[0_12px_28px_-8px_rgba(20,25,46,0.45)] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-indigo-700"
+                          className="inline-flex items-center gap-2 rounded-full bg-[#14192e] px-6 py-2.5 text-xs font-bold tracking-wide text-white shadow-[0_12px_28px_-8px_rgba(20,25,46,0.42)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-700"
                         >
-                          <span>Launch AI Assistant</span>
+                          <span>Start Verification</span>
                           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={() => switchTab("settings")}
-                          className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white/90 px-5 py-2.5 text-xs font-bold tracking-wider text-[#14192e] uppercase transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400 hover:bg-white"
+                          className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white/95 px-5 py-2.5 text-xs font-bold tracking-wide text-[#14192e] transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400 hover:bg-white"
                         >
-                          <Settings2 className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
-                          <span>B2B Settings</span>
+                          <Settings2
+                            className="h-3.5 w-3.5 text-indigo-600"
+                            aria-hidden="true"
+                          />
+                          <span>Manage Policies</span>
                         </button>
                       </div>
                     </div>
                   ) : null}
 
-                  {/* 5 AI Layers View */}
+                  {/* 5 Verification Layers View */}
                   <div
                     key="ai-stack-stage"
-                    className={`animate-card-pop stage-scroll my-auto min-h-0 flex-1 overflow-y-auto py-3 ${
+                    className={`animate-card-pop stage-scroll my-auto min-h-0 flex-1 overflow-y-auto py-4 ${
                       overviewView === "stack"
                         ? "block lg:hidden"
                         : desktopHeroMode === "stack"
@@ -473,14 +472,14 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
                           : "hidden"
                     }`}
                   >
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {AI_LAYERS.map((layer, idx) => {
                         const Icon = layer.icon;
                         return (
                           <div
                             key={layer.code}
                             style={{ animationDelay: `${idx * 55}ms` }}
-                            className={`animate-card-pop pearl-card rounded-2xl border border-indigo-950/6 p-3.5 transition-transform duration-200 hover:-translate-y-0.5 ${
+                            className={`animate-card-pop pearl-card rounded-2xl border border-indigo-950/6 p-4 transition-transform duration-200 hover:-translate-y-0.5 ${
                               idx === AI_LAYERS.length - 1 ? "sm:col-span-2" : ""
                             }`}
                           >
@@ -490,14 +489,14 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
                               >
                                 <Icon className="h-4 w-4" aria-hidden="true" />
                               </span>
-                              <span className="font-mono text-[10px] font-bold text-slate-400">
+                              <span className="font-mono text-[10px] font-semibold text-slate-400">
                                 LAYER {layer.code}
                               </span>
                             </div>
-                            <h3 className="font-display mt-2 text-sm font-bold text-[#14192e] uppercase">
+                            <h3 className="font-display mt-2.5 text-sm font-bold text-[#14192e]">
                               {layer.title}
                             </h3>
-                            <p className="mt-1 text-[11px] leading-relaxed text-[#4a5578]">
+                            <p className="mt-1 text-xs leading-relaxed text-[#4a5578]">
                               {layer.desc}
                             </p>
                           </div>
@@ -506,36 +505,36 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
                     </div>
                   </div>
 
-                  {/* Bottom Telemetry Metrics Strip */}
-                  <div className="grid shrink-0 grid-cols-3 gap-2 border-t border-indigo-950/8 pt-3 text-center sm:text-left">
+                  {/* Clean Product Metrics Strip */}
+                  <div className="grid shrink-0 grid-cols-3 gap-3 border-t border-indigo-950/8 pt-3.5 text-center sm:text-left">
                     <div>
                       <span className="font-display block text-lg font-extrabold text-[#14192e] sm:text-xl">
-                        20/20
+                        {policyCount}
                       </span>
-                      <span className="font-mono text-[9px] tracking-wider text-[#5c6788] uppercase">
-                        Benchmark Score
+                      <span className="font-mono text-[10px] tracking-wide text-[#5c6788] uppercase">
+                        Active Policies
                       </span>
                     </div>
                     <div>
                       <span className="font-display block text-lg font-extrabold text-indigo-600 sm:text-xl">
-                        0%
+                        5 Layers
                       </span>
-                      <span className="font-mono text-[9px] tracking-wider text-[#5c6788] uppercase">
-                        False Approvals
+                      <span className="font-mono text-[10px] tracking-wide text-[#5c6788] uppercase">
+                        Forensic Checks
                       </span>
                     </div>
                     <div>
                       <span className="font-display block text-lg font-extrabold text-sky-600 sm:text-xl">
                         100%
                       </span>
-                      <span className="font-mono text-[9px] tracking-wider text-[#5c6788] uppercase">
+                      <span className="font-mono text-[10px] tracking-wide text-[#5c6788] uppercase">
                         Proof-Verified
                       </span>
                     </div>
                   </div>
                 </section>
 
-                {/* RIGHT NARROW OUTLINE-FREE POLICY STREAM (Inside the SAME unified panel!) */}
+                {/* RIGHT NARROW OUTLINE-FREE POLICY STREAM */}
                 <div
                   className={`min-h-0 bg-gradient-to-b from-indigo-50/45 via-white/35 to-violet-50/45 lg:w-[290px] lg:shrink-0 lg:border-l lg:border-indigo-950/6 xl:w-[315px] ${
                     overviewView === "policies"
@@ -555,14 +554,12 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
             </div>
           )}
 
-          {/* ===============================================================
-              TAB 02: AI ASSISTANT
-              =============================================================== */}
+          {/* TAB 02: AI ASSISTANT */}
           {activeTab === "assistant" && (
             <Suspense
               fallback={
                 <div className="flex h-full items-center justify-center font-mono text-xs text-[#5c6788]">
-                  Initializing AI Verification Stage...
+                  Loading AI Assistant...
                 </div>
               }
             >
@@ -574,9 +571,7 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
             </Suspense>
           )}
 
-          {/* ===============================================================
-              TAB 03: B2B SETTINGS
-              =============================================================== */}
+          {/* TAB 03: B2B SETTINGS */}
           {activeTab === "settings" && (
             <PolicySettingsStudio
               stageMode
@@ -586,7 +581,7 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
         </div>
       </main>
 
-      {/* MOBILE BOTTOM FLOATING PEARL DOCK */}
+      {/* MOBILE BOTTOM FLOATING DOCK */}
       <nav
         aria-label="Mobile stage navigation"
         className="floating-pill-dock fixed bottom-3 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-full p-1 md:hidden"
@@ -600,7 +595,7 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
               type="button"
               onClick={() => switchTab(tab.id)}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold whitespace-nowrap transition-all ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap transition-all ${
                 active
                   ? "bg-[#14192e] text-white shadow-sm"
                   : "text-[#4a5578]"

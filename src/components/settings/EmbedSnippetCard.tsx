@@ -116,7 +116,7 @@ export function EmbedSnippetCard({ policy }: EmbedSnippetCardProps) {
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-1.5 text-xs font-bold tracking-wider text-indigo-700 uppercase transition-colors hover:border-indigo-400 hover:bg-indigo-100"
         >
-          <span>Preview Live Widget</span>
+          <span>Open Live Widget</span>
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </div>

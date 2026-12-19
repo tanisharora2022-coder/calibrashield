@@ -37,25 +37,25 @@ function PolicyTrackSegment({
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="font-mono text-[9px] font-bold text-indigo-400">
+                  <span className="font-mono text-[10px] font-semibold text-indigo-400">
                     {frameCode}
                   </span>
-                  <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-mono text-[9px] font-bold tracking-wider text-indigo-700 uppercase">
+                  <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-indigo-700">
                     {policy.topicLabel}
                   </span>
                   {(policy.isCustom || policy.modifiedLocally) && (
-                    <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-1.5 py-0.5 font-mono text-[8px] font-bold text-amber-700 uppercase">
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-amber-700">
                       <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
-                      Edit
+                      Custom
                     </span>
                   )}
                 </div>
-                <h3 className="font-display mt-1.5 line-clamp-2 text-xs leading-snug font-bold tracking-tight text-[#14192e]">
+                <h3 className="font-display mt-1.5 line-clamp-2 text-[13px] leading-snug font-bold text-[#14192e]">
                   {policy.name}
                 </h3>
               </div>
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:bg-indigo-600 group-hover:text-white">
-                <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
             </div>
 
@@ -63,9 +63,9 @@ function PolicyTrackSegment({
               {policy.content}
             </p>
 
-            <div className="mt-2 flex items-center justify-between font-mono text-[9px] text-slate-400">
+            <div className="mt-2 flex items-center justify-between font-mono text-[10px] text-slate-400">
               <span className="truncate">{policy.id}</span>
-              <span className="shrink-0 font-bold text-indigo-600 group-hover:underline">
+              <span className="shrink-0 font-semibold text-indigo-600 group-hover:underline">
                 Verify →
               </span>
             </div>
@@ -73,7 +73,7 @@ function PolicyTrackSegment({
         );
 
         const cardClass =
-          "pearl-card group block w-full rounded-2xl border border-indigo-950/6 p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400/50 hover:shadow-[0_10px_24px_-10px_rgba(99,102,241,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500";
+          "pearl-card group block w-full rounded-2xl border border-indigo-950/6 p-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400/50 hover:shadow-[0_10px_24px_-10px_rgba(99,102,241,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500";
 
         return (
           <div key={`${policy.id}-${duplicate ? "dup" : "orig"}`}>
@@ -102,10 +102,6 @@ function PolicyTrackSegment({
   );
 }
 
-/**
- * Seamless, outline-free narrow vertical "OUR POLICIES" track designed to live
- * cleanly inside the right edge of the unified Overview panel.
- */
 export function PolicyFilmReel({
   onSelectPolicy,
   onOpenSettings,
@@ -136,19 +132,19 @@ export function PolicyFilmReel({
 
   return (
     <section
-      aria-label="Our Policies Live Stream"
+      aria-label="Our Policies"
       className={`flex flex-col overflow-hidden ${
         fillHeight ? "h-full min-h-0" : ""
       }`}
     >
-      {/* Borderless Minimal Header */}
+      {/* Clean Borderless Header */}
       <div className="flex shrink-0 items-center justify-between gap-2 px-3.5 pt-4 pb-2.5">
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-indigo-500" />
-          <h2 className="font-display text-xs font-extrabold tracking-[0.12em] text-[#14192e] uppercase">
+          <h2 className="font-display text-xs font-extrabold tracking-wide text-[#14192e] uppercase">
             Our Policies
           </h2>
-          <span className="rounded-full bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[9px] font-bold text-indigo-700">
+          <span className="rounded-full bg-indigo-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-indigo-700">
             {policies.length}
           </span>
         </div>
@@ -158,7 +154,7 @@ export function PolicyFilmReel({
           onClick={() => setPaused((p) => !p)}
           aria-pressed={paused}
           aria-label={paused ? "Resume policies stream" : "Pause policies stream"}
-          className="inline-flex items-center gap-1 rounded-full bg-indigo-950/5 px-2.5 py-1 font-mono text-[9px] font-bold tracking-wider text-[#3e4a6d] uppercase transition-colors hover:bg-indigo-100 hover:text-indigo-700"
+          className="inline-flex items-center gap-1 rounded-full bg-indigo-950/5 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#3e4a6d] transition-colors hover:bg-indigo-100 hover:text-indigo-700"
         >
           {paused ? (
             <>
@@ -180,7 +176,6 @@ export function PolicyFilmReel({
           fillHeight ? "min-h-0 flex-1" : "h-[540px]"
         }`}
       >
-        {/* Soft pearl fade masks top & bottom so cards float smoothly in/out */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 z-10 h-10 bg-gradient-to-b from-[#f6f8ff] via-[#f6f8ff]/80 to-transparent"
@@ -209,21 +204,21 @@ export function PolicyFilmReel({
         </div>
       </div>
 
-      {/* Subtle Footer Link */}
-      <div className="flex shrink-0 items-center justify-between px-3.5 py-2.5 font-mono text-[9px] text-slate-400">
-        <span>HOVER TO PAUSE</span>
+      {/* Clean Footer */}
+      <div className="flex shrink-0 items-center justify-between px-3.5 py-2.5 font-mono text-[10px] text-slate-400">
+        <span>Hover to pause</span>
         {onOpenSettings ? (
           <button
             type="button"
             onClick={onOpenSettings}
-            className="font-bold text-indigo-600 hover:underline"
+            className="font-semibold text-indigo-600 hover:underline"
           >
             Edit Policies →
           </button>
         ) : (
           <Link
             href="/settings"
-            className="font-bold text-indigo-600 hover:underline"
+            className="font-semibold text-indigo-600 hover:underline"
           >
             Edit Policies →
           </Link>

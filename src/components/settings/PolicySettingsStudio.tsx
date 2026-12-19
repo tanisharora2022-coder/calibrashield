@@ -154,7 +154,7 @@ export function PolicySettingsStudio({
     setIsPolicyTextBlurred(true);
     setSubTab("editor");
     setSaveBanner(
-      `Added "${newPolicy.topicLabel}" in Frontend Preview. Edit fields below and save.`
+      `Added "${newPolicy.topicLabel}" to your workspace. Edit fields below and save.`
     );
   };
 
@@ -218,7 +218,7 @@ export function PolicySettingsStudio({
     saveFrontendPolicies(next);
     notifyPolicyChange();
     setSaveBanner(
-      `Saved "${cleanName}" in Frontend Preview only. Live now in Our Policies & AI Assistant.`
+      `Saved "${cleanName}" to this browser workspace. Active now in Our Policies & AI Assistant.`
     );
   };
 
@@ -341,16 +341,16 @@ export function PolicySettingsStudio({
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-indigo-950/6 bg-white/55 px-5 py-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[9px] font-bold tracking-[0.16em] text-indigo-600 uppercase">
-                03 · B2B Policy Studio
+              <span className="font-mono text-[10px] font-semibold tracking-wider text-indigo-600 uppercase">
+                03 · Policy Management
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 font-mono text-[9px] font-bold text-amber-800 uppercase">
+              <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 font-mono text-[9px] font-semibold text-indigo-700 uppercase">
                 <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
-                Local Preview
+                Workspace Draft
               </span>
             </div>
-            <h1 className="font-display mt-0.5 text-base font-extrabold tracking-tight text-[#14192e] uppercase sm:text-lg">
-              Policies, Owner Key &amp; Embed
+            <h1 className="font-display mt-0.5 text-base font-extrabold text-[#14192e] sm:text-lg">
+              Policies, Backend Sync &amp; Embed
             </h1>
           </div>
 
@@ -514,12 +514,12 @@ export function PolicySettingsStudio({
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-3">
                   <div>
-                    <h2 className="font-display text-base font-extrabold tracking-wide text-[#14192e] uppercase">
-                      Frontend Policy Editor
+                    <h2 className="font-display text-base font-bold text-[#14192e]">
+                      Policy Editor
                     </h2>
-                    <p className="text-[11px] text-[#5c6788]">
-                      Saves locally in browser preview only — backend stays
-                      protected.
+                    <p className="text-xs text-[#5c6788]">
+                      Edits apply immediately in this browser workspace; backend
+                      rules remain protected until authorized.
                     </p>
                   </div>
                   {selectedPolicy?.isCustom && (
@@ -730,16 +730,15 @@ export function PolicySettingsStudio({
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-indigo-100 pt-3">
                   <span className="text-[11px] text-[#5c6788]">
-                    Browser{" "}
-                    <code className="font-mono text-indigo-700">localStorage</code>{" "}
-                    preview only.
+                    Stored locally in this browser; backend sync requires the
+                    Owner Key.
                   </span>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-2 rounded-full bg-[#14192e] px-5 py-2 text-xs font-extrabold tracking-wider text-white uppercase shadow-xs hover:bg-indigo-700"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#14192e] px-5 py-2 text-xs font-bold tracking-wide text-white shadow-xs hover:bg-indigo-700"
                   >
                     <Save className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Save Frontend Changes</span>
+                    <span>Save Policy</span>
                   </button>
                 </div>
               </form>
@@ -770,9 +769,9 @@ export function PolicySettingsStudio({
                 </div>
 
                 <p className="mt-4 text-xs leading-relaxed text-[#4a5578]">
-                  B2B frontend edits stay isolated to your browser preview. To
-                  write your updated policy catalog to the live CalibraShield
-                  backend server, enter the owner&apos;s secret{" "}
+                  Workspace edits remain local to this browser until published.
+                  To persist your updated policy catalog to the production
+                  CalibraShield backend, enter the owner&apos;s{" "}
                   <code className="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-indigo-700">
                     ADMIN_POLICY_KEY
                   </code>

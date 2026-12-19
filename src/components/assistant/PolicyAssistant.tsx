@@ -9,10 +9,7 @@ import {
   AlertTriangle,
   Bot,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   Clock,
-  Database,
   FileSearch,
   FileText,
   HelpCircle,
@@ -44,17 +41,12 @@ import {
   POLICY_STORAGE_KEY,
   type ManagedPolicy,
 } from "@/lib/client/policyStore";
-import {
-  SCENARIO_REGISTRY,
-  type ScenarioDefinition,
-} from "@/lib/fixtures/scenarios";
 import type {
   EvaluateOutput,
   EvaluateRequest,
   ProofAnalysisResult,
   ProofAttachment,
   ProofAuthenticityStatus,
-  TransactionRecord,
 } from "@/lib/schemas";
 
 const ALLOWED_MIME_TYPES = new Set([
@@ -99,7 +91,7 @@ const AUTH_META: Record<
     icon: ShieldAlert,
   },
   suspected_tampered_or_patched: {
-    label: "Suspected Patched / Edited",
+    label: "Suspected Tampered / Self-Authored",
     badgeClass: "border-rose-200 bg-rose-50 text-rose-800",
     icon: AlertTriangle,
   },
@@ -110,11 +102,7 @@ const AUTH_META: Record<
   },
 };
 
-function getMatchingScenariosForPolicy(policyId: string): ScenarioDefinition[] {
-  return SCENARIO_REGISTRY.filter((s) => s.policy_packet.id === policyId);
-}
-
-function LightProofForensicsCard({
+function ProofForensicsCard({
   analysis,
 }: {
   analysis: ProofAnalysisResult;
@@ -159,10 +147,10 @@ function LightProofForensicsCard({
     <div className="animate-card-pop pearl-card rounded-2xl border border-indigo-200/70 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-3">
         <div>
-          <p className="font-mono text-[10px] font-bold tracking-wider text-indigo-700 uppercase">
-            Proof Forensics · Pixel, Math &amp; AI-Patch Check
+          <p className="font-mono text-[10px] font-semibold tracking-wider text-indigo-700 uppercase">
+            Document Forensics · Pixel, Math &amp; Origin Check
           </p>
-          <p className="mt-0.5 text-[11px] text-[#5c6788]">
+          <p className="mt-0.5 text-xs text-[#5c6788]">
             {analysis.filename} · {analysis.document_type.replace("_", " ")} ·
             confidence: {analysis.authenticity_confidence}
           </p>
@@ -184,7 +172,6 @@ function LightProofForensicsCard({
           <p>{analysis.extracted_summary}</p>
         </div>
 
-        {/* Numerical Structural & Deterministic Verification Strip */}
         {analysis.forensic_metrics && (
           <div className="grid grid-cols-2 gap-2 rounded-xl border border-indigo-100 bg-indigo-50/50 p-2.5 font-mono text-[10px] sm:grid-cols-3 lg:grid-cols-6">
             <div>
@@ -192,28 +179,28 @@ function LightProofForensicsCard({
               <span
                 className={
                   analysis.forensic_metrics.header_valid
-                    ? "font-bold text-emerald-700"
-                    : "font-bold text-rose-700"
+                    ? "font-semibold text-emerald-700"
+                    : "font-semibold text-rose-700"
                 }
               >
                 {analysis.forensic_metrics.header_valid ? "Valid" : "Mismatch"}
               </span>
             </div>
             <div>
-              <span className="block text-slate-500 uppercase">EXIF/Meta</span>
-              <span className="font-bold text-[#14192e]">
+              <span className="block text-slate-500 uppercase">Metadata</span>
+              <span className="font-semibold text-[#14192e]">
                 {analysis.forensic_metrics.exif_present ? "Present" : "Stripped"}
               </span>
             </div>
             <div>
               <span className="block text-slate-500 uppercase">JPEG DQT</span>
-              <span className="font-bold text-[#14192e]">
+              <span className="font-semibold text-[#14192e]">
                 {analysis.forensic_metrics.dqt_table_count}
               </span>
             </div>
             <div>
               <span className="block text-slate-500 uppercase">Entropy Var</span>
-              <span className="font-bold text-[#14192e]">
+              <span className="font-semibold text-[#14192e]">
                 {analysis.forensic_metrics.entropy_variance.toFixed(2)}
               </span>
             </div>
@@ -222,9 +209,9 @@ function LightProofForensicsCard({
               <span
                 className={
                   analysis.forensic_metrics.math_verified === "mismatch"
-                    ? "font-bold text-rose-700"
+                    ? "font-semibold text-rose-700"
                     : analysis.forensic_metrics.math_verified === "passed"
-                      ? "font-bold text-emerald-700"
+                      ? "font-semibold text-emerald-700"
                       : "text-slate-500"
                 }
               >
@@ -236,9 +223,9 @@ function LightProofForensicsCard({
               <span
                 className={
                   analysis.forensic_metrics.date_verified === "future_date"
-                    ? "font-bold text-rose-700"
+                    ? "font-semibold text-rose-700"
                     : analysis.forensic_metrics.date_verified === "passed"
-                      ? "font-bold text-emerald-700"
+                      ? "font-semibold text-emerald-700"
                       : "text-slate-500"
                 }
               >
@@ -249,10 +236,10 @@ function LightProofForensicsCard({
         )}
 
         {extractedList.length > 0 && (
-          <dl className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200/80 bg-white p-3 sm:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-2.5 rounded-xl border border-slate-200/80 bg-white p-3 sm:grid-cols-4">
             {extractedList.map(([label, val]) => (
               <div key={label}>
-                <dt className="font-mono text-[10px] tracking-wider text-slate-400 uppercase">
+                <dt className="font-mono text-[10px] tracking-wide text-slate-400 uppercase">
                   {label}
                 </dt>
                 <dd className="mt-0.5 truncate font-mono text-xs font-semibold text-[#14192e]">
@@ -263,10 +250,9 @@ function LightProofForensicsCard({
           </dl>
         )}
 
-        {/* Grounded Verbatim Citations */}
         {analysis.citations && analysis.citations.length > 0 && (
           <div>
-            <p className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-wider text-indigo-700 uppercase">
+            <p className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-wider text-indigo-700 uppercase">
               <Quote className="h-3 w-3" aria-hidden="true" />
               <span>Grounded Document Citations</span>
             </p>
@@ -293,7 +279,7 @@ function LightProofForensicsCard({
 
         {analysis.forensic_signals.length > 0 && (
           <div>
-            <p className="mb-1.5 font-mono text-[10px] font-bold tracking-wider text-slate-500 uppercase">
+            <p className="mb-1.5 font-mono text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
               Forensic Signals
             </p>
             <ul className="space-y-1 text-xs text-[#374263]">
@@ -333,10 +319,6 @@ export function PolicyAssistant({
     getDefaultManagedPolicies()
   );
   const [selectedPolicyId, setSelectedPolicyId] = useState<string | null>(null);
-  const [selectedRecordPresetId, setSelectedRecordPresetId] =
-    useState<string>("none");
-  const [showRecordContext, setShowRecordContext] = useState(false);
-
   const [messageInput, setMessageInput] = useState("");
   const [proofs, setProofs] = useState<UploadedProofItem[]>([]);
   const [retainedProofs, setRetainedProofs] = useState<UploadedProofItem[]>([]);
@@ -380,19 +362,6 @@ export function PolicyAssistant({
     [policies, selectedPolicyId]
   );
 
-  const matchingScenarios = useMemo(() => {
-    if (!selectedPolicy) return [];
-    return getMatchingScenariosForPolicy(selectedPolicy.id);
-  }, [selectedPolicy]);
-
-  const activeTransactionRecords: TransactionRecord[] = useMemo(() => {
-    if (!selectedPolicy || selectedRecordPresetId === "none") return [];
-    const chosenScenario = matchingScenarios.find(
-      (s) => s.id === selectedRecordPresetId
-    );
-    return chosenScenario ? chosenScenario.transaction_records : [];
-  }, [selectedPolicy, selectedRecordPresetId, matchingScenarios]);
-
   useEffect(() => {
     if (turns.length > 0 || isEvaluating) {
       bottomAnchorRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -401,7 +370,6 @@ export function PolicyAssistant({
 
   const handleSelectTopic = (policy: ManagedPolicy) => {
     setSelectedPolicyId(policy.id);
-    setSelectedRecordPresetId("none");
     setTurns([]);
     setMessageInput("");
     setProofs([]);
@@ -411,13 +379,11 @@ export function PolicyAssistant({
 
   const handleResetChat = () => {
     setSelectedPolicyId(null);
-    setSelectedRecordPresetId("none");
     setTurns([]);
     setMessageInput("");
     setProofs([]);
     setRetainedProofs([]);
     setUploadError(null);
-    setShowRecordContext(false);
   };
 
   const availableUploadSlots = Math.max(
@@ -431,7 +397,7 @@ export function PolicyAssistant({
 
     if (availableUploadSlots <= 0) {
       setUploadError(
-        `Maximum ${MAX_FILES} proof files allowed per thread (including retained follow-up proofs).`
+        `Maximum ${MAX_FILES} proof files allowed per thread (including retained follow-up files).`
       );
       return;
     }
@@ -506,7 +472,7 @@ export function PolicyAssistant({
 
     if (combinedProofItems.length === 0) {
       setUploadError(
-        "Proof is required before any verdict can be issued. Please attach a bill, written order, or invoice (PDF, PNG, or JPEG) for AI authenticity & patch verification."
+        "Supporting proof is required before a verdict can be issued. Please attach a bill, written order, or invoice (PDF, PNG, or JPEG)."
       );
       return;
     }
@@ -540,7 +506,7 @@ export function PolicyAssistant({
         content: selectedPolicy.content,
         availability: selectedPolicy.availability,
       },
-      transaction_records: activeTransactionRecords,
+      transaction_records: [],
       customer_message: fullCustomerMessage,
       ...(normalizedAttachments.length === 1
         ? { proof_attachment: normalizedAttachments[0] }
@@ -600,24 +566,24 @@ export function PolicyAssistant({
     <div
       className={
         stageMode
-          ? "mx-auto flex h-full min-h-0 w-full max-w-5xl flex-col gap-2.5"
+          ? "mx-auto flex h-full min-h-0 w-full max-w-5xl flex-col"
           : "mx-auto max-w-5xl px-4 pt-8 pb-12 sm:px-6 lg:px-8"
       }
     >
-      {/* Single Unified Pearl Assistant Panel */}
+      {/* Unified Pearl Assistant Panel */}
       <div
         className={`pearl-stage-panel flex flex-col overflow-hidden rounded-[28px] border border-white/95 ${
           stageMode ? "min-h-0 flex-1" : ""
         }`}
       >
-        {/* Top Slim Header Inside Panel */}
+        {/* Top Bar */}
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-indigo-950/6 bg-white/55 px-5 py-3">
           <div className="min-w-0">
-            <span className="font-mono text-[9px] font-bold tracking-[0.16em] text-indigo-600 uppercase">
-              02 · Proof-First Verification &amp; Multi-Turn Memory
+            <span className="font-mono text-[10px] font-semibold tracking-wider text-indigo-600 uppercase">
+              02 · Proof-First Policy Verification
             </span>
-            <h1 className="font-display truncate text-base font-extrabold tracking-tight text-[#14192e] uppercase sm:text-lg">
-              CalibraShield AI Assistant
+            <h1 className="font-display truncate text-base font-extrabold text-[#14192e] sm:text-lg">
+              AI Policy Assistant
             </h1>
           </div>
           <div className="flex items-center gap-2">
@@ -625,24 +591,24 @@ export function PolicyAssistant({
               <button
                 type="button"
                 onClick={handleResetChat}
-                className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-white px-3 py-1 text-[11px] font-bold text-[#334168] uppercase transition-colors hover:border-indigo-400 hover:text-[#14192e]"
+                className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-white px-3 py-1 text-[11px] font-semibold text-[#334168] transition-colors hover:border-indigo-400 hover:text-[#14192e]"
               >
                 <RotateCcw className="h-3 w-3" aria-hidden="true" />
-                <span>New</span>
+                <span>New Request</span>
               </button>
             )}
             {onOpenSettings ? (
               <button
                 type="button"
                 onClick={onOpenSettings}
-                className="inline-flex items-center gap-1 rounded-full bg-[#14192e] px-3.5 py-1 text-[11px] font-bold text-white uppercase transition-colors hover:bg-indigo-700"
+                className="inline-flex items-center gap-1 rounded-full bg-[#14192e] px-3.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-indigo-700"
               >
                 <span>Policies</span>
               </button>
             ) : (
               <Link
                 href="/settings"
-                className="inline-flex items-center gap-1 rounded-full bg-[#14192e] px-3.5 py-1 text-[11px] font-bold text-white uppercase transition-colors hover:bg-indigo-700"
+                className="inline-flex items-center gap-1 rounded-full bg-[#14192e] px-3.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-indigo-700"
               >
                 <span>Policies</span>
               </Link>
@@ -665,8 +631,9 @@ export function PolicyAssistant({
               <div className="pearl-card inline-block rounded-2xl rounded-tl-sm border border-indigo-100 px-4 py-3 text-sm text-[#14192e]">
                 <p className="font-bold">How can I assist you today?</p>
                 <p className="mt-0.5 text-xs text-[#525f82]">
-                  Choose a policy category below. Every verdict verifies proof
-                  authenticity, receipt math, and policy clauses first.
+                  Choose a policy category below. Every request is verified for
+                  document authenticity, arithmetic accuracy, and policy
+                  compliance before a verdict is issued.
                 </p>
               </div>
 
@@ -684,7 +651,7 @@ export function PolicyAssistant({
                       type="button"
                       onClick={() => handleSelectTopic(policy)}
                       aria-pressed={isSelected}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${
                         isSelected
                           ? "border-[#14192e] bg-[#14192e] text-white shadow-sm"
                           : "border-indigo-200/80 bg-white text-[#25304d] hover:border-indigo-400 hover:bg-indigo-50/70"
@@ -709,7 +676,7 @@ export function PolicyAssistant({
             </div>
           </div>
 
-          {/* Selected Option + Unified Dynamic Follow-Up Prompt */}
+          {/* Selected Option + Dynamic Follow-Up Prompt */}
           {selectedPolicy && (
             <>
               <div className="animate-card-pop flex items-start justify-end gap-3">
@@ -740,11 +707,11 @@ export function PolicyAssistant({
                     </p>
                   </div>
 
-                  {/* Status Pills */}
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#525f82]">
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-800">
+                  {/* Active Policy & Verification Pills */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-800">
                       <ScanSearch className="h-3 w-3" aria-hidden="true" />
-                      Pixel + Math + Patch Check Active
+                      Forensic Proof Check Active
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200/80 bg-white px-2.5 py-0.5 font-mono text-[10px] text-[#334168]">
                       <ShieldCheck
@@ -754,94 +721,12 @@ export function PolicyAssistant({
                       {selectedPolicy.id} (v{selectedPolicy.version})
                     </span>
                     {(selectedPolicy.isCustom || selectedPolicy.modifiedLocally) && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 font-mono text-[10px] font-bold text-violet-700">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-violet-700">
                         <Sparkles className="h-3 w-3" aria-hidden="true" />
-                        Custom Compiler
+                        Custom Rule Active
                       </span>
                     )}
-                    {matchingScenarios.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setShowRecordContext((prev) => !prev)}
-                        className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[10px] font-semibold text-[#4a5578] hover:border-indigo-300 hover:text-[#14192e]"
-                      >
-                        <Database className="h-3 w-3" aria-hidden="true" />
-                        <span>
-                          Optional DB Cross-Check (
-                          {activeTransactionRecords.length > 0
-                            ? `${activeTransactionRecords.length} record`
-                            : "Live Proof Only"}
-                          )
-                        </span>
-                        {showRecordContext ? (
-                          <ChevronUp className="h-3 w-3" aria-hidden="true" />
-                        ) : (
-                          <ChevronDown className="h-3 w-3" aria-hidden="true" />
-                        )}
-                      </button>
-                    )}
                   </div>
-
-                  {showRecordContext && matchingScenarios.length > 0 && (
-                    <div className="rounded-xl border border-indigo-200/70 bg-white/90 p-3 text-xs">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-[#14192e]">
-                          Optional Backend Ledger Cross-Check
-                        </span>
-                        <select
-                          aria-label="Choose optional backend record preset"
-                          value={selectedRecordPresetId}
-                          onChange={(e) =>
-                            setSelectedRecordPresetId(e.target.value)
-                          }
-                          className="rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-xs font-medium text-[#14192e]"
-                        >
-                          <option value="none">
-                            None — Verify Live from Uploaded Proof Only (Default)
-                          </option>
-                          {matchingScenarios.map((sc) => (
-                            <option key={sc.id} value={sc.id}>
-                              Cross-Check vs. {sc.title} ({sc.case_id})
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      {activeTransactionRecords.length === 0 ? (
-                        <p className="mt-1.5 text-[11px] text-[#5c6788]">
-                          No pre-loaded backend records attached. CalibraShield
-                          verifies every fact live from your uploaded proof
-                          file(s) and governing policy.
-                        </p>
-                      ) : (
-                        <ul className="mt-2 space-y-1.5">
-                          {activeTransactionRecords.map((rec) => (
-                            <li
-                              key={rec.id}
-                              className="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2"
-                            >
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="font-mono text-[11px] font-semibold text-indigo-700">
-                                  {rec.id}
-                                </span>
-                                <span
-                                  className={`rounded-full px-2 py-0.5 font-mono text-[10px] uppercase ${
-                                    rec.availability === "available"
-                                      ? "bg-emerald-50 text-emerald-800"
-                                      : "bg-amber-50 text-amber-800"
-                                  }`}
-                                >
-                                  {rec.availability}
-                                </span>
-                              </div>
-                              <p className="mt-1 text-[11px] leading-relaxed text-[#4a5578]">
-                                {rec.content || "(Source offline)"}
-                              </p>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  )}
                 </div>
               </div>
             </>
@@ -863,7 +748,7 @@ export function PolicyAssistant({
                     turn.mergedPriorProofCount > 0) && (
                     <div className="flex flex-wrap gap-1.5 border-t border-white/15 pt-2">
                       {turn.mergedPriorProofCount > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/35 px-2.5 py-0.5 font-mono text-[10px] font-bold text-indigo-100">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/35 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-100">
                           <History className="h-3 w-3" aria-hidden="true" />
                           <span>
                             +{turn.mergedPriorProofCount} Prior Proof Merged
@@ -916,7 +801,7 @@ export function PolicyAssistant({
                       {turn.result.proofAnalyses.length > 0 && (
                         <div className="space-y-2.5">
                           {turn.result.proofAnalyses.map((analysis) => (
-                            <LightProofForensicsCard
+                            <ProofForensicsCard
                               key={analysis.proof_id}
                               analysis={analysis}
                             />
@@ -981,9 +866,51 @@ export function PolicyAssistant({
                             );
                           })()}
 
+                        {/* Tracked Fact Provenance: Verified Facts vs. Unverified Requester Claims */}
+                        {turn.result.data.tracked_facts.length > 0 && (
+                          <div className="mt-3.5 rounded-xl border border-indigo-100 bg-indigo-50/35 p-3">
+                            <p className="mb-2 font-mono text-[10px] font-semibold tracking-wider text-indigo-700 uppercase">
+                              Fact Provenance (Verified vs. Requester Claims)
+                            </p>
+                            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                              {turn.result.data.tracked_facts.map(
+                                (fact, idx) => (
+                                  <div
+                                    key={`${fact.field}-${fact.source_id}-${idx}`}
+                                    className="flex items-center justify-between gap-2 rounded-lg border border-white bg-white/90 px-2.5 py-1.5 text-[11px]"
+                                  >
+                                    <div className="min-w-0">
+                                      <span className="font-mono font-semibold text-[#14192e]">
+                                        {fact.field}
+                                      </span>
+                                      <span className="mx-1 text-slate-400">
+                                        =
+                                      </span>
+                                      <span className="font-mono text-[#374263]">
+                                        {String(fact.value)}
+                                      </span>
+                                    </div>
+                                    <span
+                                      className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[9px] font-semibold uppercase ${
+                                        fact.verified
+                                          ? "bg-emerald-50 text-emerald-700"
+                                          : "bg-amber-50 text-amber-800"
+                                      }`}
+                                    >
+                                      {fact.verified
+                                        ? fact.source_id
+                                        : "Unverified Claim"}
+                                    </span>
+                                  </div>
+                                )
+                              )}
+                            </div>
+                          </div>
+                        )}
+
                         {turn.result.data.missing_fields.length > 0 && (
                           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-[10px] font-bold tracking-wider text-slate-500 uppercase">
+                            <span className="font-mono text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
                               Missing Required Info:
                             </span>
                             {turn.result.data.missing_fields.map((f) => (
@@ -999,7 +926,7 @@ export function PolicyAssistant({
 
                         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-[10px] font-bold tracking-wider text-slate-500 uppercase">
+                            <span className="font-mono text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
                               Verified Evidence:
                             </span>
                             {turn.result.data.evidence_ids.length > 0 ? (
@@ -1033,9 +960,8 @@ export function PolicyAssistant({
                       {turn.result.decisionTrace && (
                         <div className="pearl-card rounded-2xl border border-indigo-100 p-4">
                           <div className="mb-2 flex items-center justify-between gap-2">
-                            <h3 className="font-mono text-[10px] font-bold tracking-wider text-indigo-700 uppercase">
-                              Deterministic Verification Steps (
-                              {turn.policyUsed.id})
+                            <h3 className="font-mono text-[10px] font-semibold tracking-wider text-indigo-700 uppercase">
+                              Policy Verification Steps ({turn.policyUsed.id})
                             </h3>
                             <span className="font-mono text-[10px] text-slate-400">
                               {turn.result.decisionTrace.policy_family}
@@ -1079,14 +1005,14 @@ export function PolicyAssistant({
                         </div>
                       )}
 
-                      {/* Side-by-Side Receipt vs DB Cross-Check */}
+                      {/* Side-by-Side Cross-Check (when backend records are supplied via API) */}
                       {turn.result.decisionTrace?.receipt_cross_check &&
                         turn.result.decisionTrace.receipt_cross_check.checks
                           .length > 0 && (
                           <div className="pearl-card rounded-2xl border border-indigo-100 p-4">
                             <div className="mb-2 flex items-center justify-between gap-2">
-                              <h3 className="font-mono text-[10px] font-bold tracking-wider text-indigo-700 uppercase">
-                                Receipt vs. Database Cross-Check
+                              <h3 className="font-mono text-[10px] font-semibold tracking-wider text-indigo-700 uppercase">
+                                Receipt vs. Record Cross-Check
                               </h3>
                               <StatusPill
                                 label={
@@ -1111,9 +1037,7 @@ export function PolicyAssistant({
                                     <th className="py-1.5 pr-3">
                                       Uploaded Proof
                                     </th>
-                                    <th className="py-1.5 pr-3">
-                                      Backend Record
-                                    </th>
+                                    <th className="py-1.5 pr-3">Record</th>
                                     <th className="py-1.5">Status</th>
                                   </tr>
                                 </thead>
@@ -1153,7 +1077,7 @@ export function PolicyAssistant({
                           </div>
                         )}
 
-                      {/* Simulated Action Receipt */}
+                      {/* Simulated Action Safety Receipt */}
                       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200/80 bg-[#14192e] px-4 py-2.5 text-xs text-slate-200">
                         <div className="flex items-center gap-2">
                           <TerminalSquare
@@ -1167,7 +1091,7 @@ export function PolicyAssistant({
                             — {turn.result.data.simulated_action.description}
                           </span>
                         </div>
-                        <span className="rounded-full border border-sky-300/35 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-sky-200 uppercase">
+                        <span className="rounded-full border border-sky-300/35 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-sky-200 uppercase">
                           SIMULATED · NOT EXECUTED
                         </span>
                       </div>
@@ -1190,13 +1114,11 @@ export function PolicyAssistant({
               </span>
               <div className="pearl-card flex-1 rounded-2xl rounded-tl-sm border border-indigo-200 px-4 py-3 text-xs text-[#1e2640]">
                 <p className="font-bold text-indigo-700">
-                  Verifying uploaded proof &amp; facts against{" "}
-                  {selectedPolicy?.id}...
+                  Verifying document &amp; facts against {selectedPolicy?.id}...
                 </p>
                 <p className="mt-1 text-[#525f82]">
-                  Running pixel/DQT/entropy pre-scan, deterministic receipt math
-                  &amp; date checks, AI-patch inspection, and TypeScript policy
-                  rules.
+                  Running pixel/metadata forensics, Word/PDF origin checks,
+                  receipt arithmetic verification, and deterministic policy rules.
                 </p>
               </div>
             </div>
@@ -1206,7 +1128,7 @@ export function PolicyAssistant({
         </div>
 
         {/* Docked Bottom Composer */}
-        <div className="shrink-0 border-t border-indigo-950/6 bg-white/70 p-3.5 sm:p-4">
+        <div className="shrink-0 border-t border-indigo-950/6 bg-white/75 p-3.5 sm:p-4">
           {!selectedPolicy ? (
             <p className="text-center text-xs text-[#5c6788]">
               Select one of the assistance options above to describe your issue
@@ -1224,7 +1146,7 @@ export function PolicyAssistant({
                       className="h-3.5 w-3.5 shrink-0 text-indigo-600"
                       aria-hidden="true"
                     />
-                    <span className="font-bold">Multi-Turn Memory:</span>
+                    <span className="font-semibold">Thread Proof Memory:</span>
                     <span>
                       Keeping {retainedProofs.length} prior file(s) (
                       {retainedProofs
@@ -1236,7 +1158,7 @@ export function PolicyAssistant({
                   <button
                     type="button"
                     onClick={() => setRetainedProofs([])}
-                    className="rounded-full border border-indigo-300 bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold text-indigo-700 hover:border-rose-400 hover:text-rose-700"
+                    className="rounded-full border border-indigo-300 bg-white px-2.5 py-0.5 font-mono text-[10px] font-semibold text-indigo-700 hover:border-rose-400 hover:text-rose-700"
                   >
                     Clear
                   </button>
@@ -1290,15 +1212,14 @@ export function PolicyAssistant({
                   })}
                 </div>
               ) : retainedProofs.length === 0 ? (
-                <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-1.5 text-[11px] text-amber-900">
+                <div className="flex items-center gap-2 rounded-xl border border-indigo-200/80 bg-indigo-50/60 px-3 py-1.5 text-[11px] text-[#2b3759]">
                   <ScanSearch
-                    className="h-3.5 w-3.5 shrink-0 text-amber-700"
+                    className="h-3.5 w-3.5 shrink-0 text-indigo-600"
                     aria-hidden="true"
                   />
                   <span>
                     <strong>Proof Required:</strong> Attach your bill, written
-                    order, or invoice (PDF, PNG, or JPEG) before checking your
-                    verdict.
+                    order, or invoice (PDF, PNG, or JPEG) for verification.
                   </span>
                 </div>
               ) : null}
@@ -1348,7 +1269,7 @@ export function PolicyAssistant({
                     />
                     <label
                       htmlFor="assistant-proof-upload"
-                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/75 px-3 py-1.5 text-xs font-bold text-indigo-800 transition-colors hover:border-indigo-400 hover:bg-indigo-100/80 ${
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50/75 px-3 py-1.5 text-xs font-semibold text-indigo-800 transition-colors hover:border-indigo-400 hover:bg-indigo-100/80 ${
                         isEvaluating || availableUploadSlots <= 0
                           ? "pointer-events-none opacity-50"
                           : ""
@@ -1368,7 +1289,7 @@ export function PolicyAssistant({
                       !messageInput.trim() ||
                       totalProofsReady === 0
                     }
-                    className="inline-flex items-center gap-2 rounded-full bg-[#14192e] px-5 py-1.5 text-xs font-extrabold tracking-wider text-white uppercase shadow-xs transition-all hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#14192e] px-5 py-1.5 text-xs font-bold tracking-wide text-white shadow-xs transition-all hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <span>
                       {isEvaluating ? "Verifying..." : "Verify & Get Verdict"}
