@@ -18,7 +18,7 @@ export interface EmbedSnippetCardProps {
   policy: ManagedPolicy | null;
 }
 
-const DEFAULT_BASE_URL = "https://verishield.onrender.com";
+const DEFAULT_BASE_URL = "https://verishield-cb3b.onrender.com";
 
 export function EmbedSnippetCard({ policy }: EmbedSnippetCardProps) {
   const [tab, setTab] = useState<IntegrationTab>("widget");

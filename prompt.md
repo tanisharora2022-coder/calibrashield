@@ -3,7 +3,7 @@
 > Chronological record of all user prompts used to architect, build, test, harden, rebrand, and deploy **VeriShield** (formerly CalibraShield).
 >
 > - **Repository:** https://github.com/tanisharora2022-coder/verishield
-> - **Live Deployment:** https://calibrashield.onrender.com
+> - **Live Deployment:** https://verishield-cb3b.onrender.com
 > - **Total Prompts Logged:** 68
 
 ---
