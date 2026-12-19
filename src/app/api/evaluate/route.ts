@@ -67,7 +67,7 @@ export async function POST(request: Request) {
   };
 
   if (result.status === 200 && result.scrubbed_message) {
-    headers["X-CalibraShield-Scrubbed"] = encodeURIComponent(
+    headers["X-VeriShield-Scrubbed"] = encodeURIComponent(
       result.scrubbed_message.slice(0, 2_000)
     );
   }
@@ -92,7 +92,7 @@ export async function POST(request: Request) {
           }
         : {}),
     }));
-    headers["X-CalibraShield-Proof-Analysis"] = encodeURIComponent(
+    headers["X-VeriShield-Proof-Analysis"] = encodeURIComponent(
       JSON.stringify(compactList)
     );
   }
@@ -107,7 +107,7 @@ export async function POST(request: Request) {
       })),
       stage_timings_ms: result.stage_timings_ms,
     };
-    headers["X-CalibraShield-Trace"] = encodeURIComponent(
+    headers["X-VeriShield-Trace"] = encodeURIComponent(
       JSON.stringify(compactTrace)
     );
   }

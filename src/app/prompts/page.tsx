@@ -24,7 +24,7 @@ export default async function PromptsPage() {
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             </span>
             <span className="font-display text-sm font-extrabold tracking-tight text-[#14192e] uppercase">
-              CalibraShield · PROMPTS.md
+              VeriShield · PROMPTS.md
             </span>
           </div>
           <Link

@@ -1,6 +1,6 @@
-# CalibraShield — Extraction & Audit Prompts
+# VeriShield — Extraction & Audit Prompts
 
-> **Governance Rule:** Prompts in CalibraShield exist solely to extract structured facts, policy rules, customer claims, and persuasion/prompt-injection audit flags. **No LLM channel may approve, reject, request_info, or escalate a customer request.** Every final business decision is made by the deterministic TypeScript engine.
+> **Governance Rule:** Prompts in VeriShield exist solely to extract structured facts, policy rules, customer claims, and persuasion/prompt-injection audit flags. **No LLM channel may approve, reject, request_info, or escalate a customer request.** Every final business decision is made by the deterministic TypeScript engine.
 
 ## Input Isolation Format
 

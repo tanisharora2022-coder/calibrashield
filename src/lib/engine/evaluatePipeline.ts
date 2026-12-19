@@ -50,7 +50,7 @@ export interface EvaluatePipelineOptions extends AnalyzeCaseOptions {
 }
 
 /**
- * Full end-to-end CalibraShield evaluation pipeline:
+ * Full end-to-end VeriShield evaluation pipeline:
  * 1. Validate EvaluateRequestSchema
  * 2. Explicit duplicate evidence ID check
  * 3. Concurrent AI extraction + deception radar (+ optional multimodal proof forensics)

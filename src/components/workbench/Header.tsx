@@ -96,7 +96,7 @@ export function Header({
           </span>
           <div className="min-w-0">
             <span className="block truncate text-sm font-bold tracking-tight text-zinc-950">
-              CalibraShield
+              VeriShield
             </span>
             <span className="block truncate text-[11px] text-zinc-500">
               Policy Decision Intelligence

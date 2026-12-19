@@ -11,7 +11,7 @@ export default function EmbedAssistantPage() {
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           </span>
           <span className="font-display text-sm font-extrabold tracking-tight text-[#14192e]">
-            CALIBRASHIELD
+            VERISHIELD
           </span>
         </div>
         <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider text-indigo-700 uppercase">
@@ -23,7 +23,7 @@ export default function EmbedAssistantPage() {
         <Suspense
           fallback={
             <div className="px-4 py-12 text-center font-mono text-xs text-[#5c6788]">
-              Loading CalibraShield Embedded Widget...
+              Loading VeriShield Embedded Widget...
             </div>
           }
         >

@@ -79,7 +79,7 @@ function openInBrowser(url) {
 
 async function main() {
   console.log("==================================================");
-  console.log("  CalibraShield — Local Test Server Launcher");
+  console.log("  VeriShield — Local Test Server Launcher");
   console.log("==================================================");
 
   const buildIdPath = path.join(projectRoot, ".next", "BUILD_ID");
@@ -90,7 +90,7 @@ async function main() {
 
   const port = await findAvailablePort(START_PORT);
   const url = `http://${HOST}:${port}`;
-  console.log(`Starting CalibraShield on ${url} ...`);
+  console.log(`Starting VeriShield on ${url} ...`);
 
   const nextBin = path.join(projectRoot, "node_modules", "next", "dist", "bin", "next");
   const server = spawn(process.execPath, [nextBin, "start", "-H", HOST, "-p", String(port)], {
@@ -110,7 +110,7 @@ async function main() {
 
   const healthy = await waitForHealth(url);
   if (healthy) {
-    console.log(`\n✓ CalibraShield is live and healthy at ${url}`);
+    console.log(`\n✓ VeriShield is live and healthy at ${url}`);
     console.log("  Press Ctrl+C or close this window to stop the server.\n");
     if (!NO_OPEN) {
       openInBrowser(url);
@@ -125,6 +125,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("Failed to launch CalibraShield:", err.message);
+  console.error("Failed to launch VeriShield:", err.message);
   process.exit(1);
 });

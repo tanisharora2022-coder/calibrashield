@@ -371,10 +371,10 @@ export function PolicyAssistant({
       if (!e.key || e.key === POLICY_STORAGE_KEY) syncPolicies();
     };
     window.addEventListener("storage", onStorage);
-    window.addEventListener("calibrashield:policies-updated", syncPolicies);
+    window.addEventListener("verishield:policies-updated", syncPolicies);
     return () => {
       window.removeEventListener("storage", onStorage);
-      window.removeEventListener("calibrashield:policies-updated", syncPolicies);
+      window.removeEventListener("verishield:policies-updated", syncPolicies);
     };
   }, [initialTopicParam]);
 

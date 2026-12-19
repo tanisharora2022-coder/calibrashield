@@ -219,7 +219,7 @@ export function DecisionPanel({
                   Check your{" "}
                   <code className="font-mono font-semibold">GEMINI_API_KEY</code>{" "}
                   in <code className="font-mono font-semibold">.env.local</code>.
-                  CalibraShield escalated safely without guessing.
+                  VeriShield escalated safely without guessing.
                 </p>
               </div>
             </div>

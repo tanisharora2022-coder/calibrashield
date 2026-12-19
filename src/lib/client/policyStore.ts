@@ -1,7 +1,7 @@
 import type { EnterprisePolicyMetadata } from "@/lib/fixtures/policyCatalog";
 import { ENTERPRISE_POLICY_CATALOG } from "@/lib/fixtures/policyCatalog";
 
-export const POLICY_STORAGE_KEY = "calibrashield_b2b_policies_v1";
+export const POLICY_STORAGE_KEY = "verishield_b2b_policies_v1";
 
 export interface ManagedPolicy {
   id: string;

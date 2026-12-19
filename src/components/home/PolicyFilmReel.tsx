@@ -122,11 +122,11 @@ export function PolicyFilmReel({
       if (!e.key || e.key === POLICY_STORAGE_KEY) hydrate();
     };
     window.addEventListener("storage", onStorage);
-    window.addEventListener("calibrashield:policies-updated", hydrate);
+    window.addEventListener("verishield:policies-updated", hydrate);
 
     return () => {
       window.removeEventListener("storage", onStorage);
-      window.removeEventListener("calibrashield:policies-updated", hydrate);
+      window.removeEventListener("verishield:policies-updated", hydrate);
     };
   }, []);
 

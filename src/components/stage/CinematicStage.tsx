@@ -161,13 +161,13 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
     };
 
     window.addEventListener("storage", onStorage);
-    window.addEventListener("calibrashield:policies-updated", syncPoliciesMeta);
+    window.addEventListener("verishield:policies-updated", syncPoliciesMeta);
     window.addEventListener("popstate", onPopState);
     return () => {
       active = false;
       window.removeEventListener("storage", onStorage);
       window.removeEventListener(
-        "calibrashield:policies-updated",
+        "verishield:policies-updated",
         syncPoliciesMeta
       );
       window.removeEventListener("popstate", onPopState);
@@ -242,7 +242,7 @@ export function CinematicStage({ initialTab }: CinematicStageProps) {
             </span>
             <div className="leading-tight">
               <span className="font-display block text-base font-extrabold text-[#14192e] sm:text-lg">
-                CalibraShield
+                VeriShield
               </span>
               <span className="hidden font-mono text-[10px] tracking-[0.12em] text-[#5c6788] uppercase sm:block">
                 Policy Decision Engine

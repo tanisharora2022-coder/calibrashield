@@ -1,6 +1,6 @@
 (function () {
-  if (typeof window === "undefined" || window.__CALIBRASHIELD_MOUNTED__) return;
-  window.__CALIBRASHIELD_MOUNTED__ = true;
+  if (typeof window === "undefined" || window.__VERISHIELD_MOUNTED__) return;
+  window.__VERISHIELD_MOUNTED__ = true;
 
   var script = document.currentScript;
 
@@ -39,7 +39,7 @@
   );
   var label = (
     (script && script.getAttribute("data-label")) ||
-    "Verify with CalibraShield"
+    "Verify with VeriShield"
   ).slice(0, 64);
 
   var embedUrl =
@@ -77,12 +77,12 @@
   var closeBtn = document.createElement("button");
   closeBtn.type = "button";
   closeBtn.textContent = "✕";
-  closeBtn.setAttribute("aria-label", "Close CalibraShield verifier");
+  closeBtn.setAttribute("aria-label", "Close VeriShield verifier");
   closeBtn.style.cssText =
     "position:absolute;top:10px;right:12px;z-index:10;width:30px;height:30px;border-radius:9999px;border:1px solid rgba(20,25,46,0.16);background:#ffffff;color:#14192e;font-size:13px;cursor:pointer;";
 
   var iframe = document.createElement("iframe");
-  iframe.title = "CalibraShield Policy Verifier";
+  iframe.title = "VeriShield Policy Verifier";
   iframe.setAttribute(
     "sandbox",
     "allow-scripts allow-same-origin allow-forms allow-popups"

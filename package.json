@@ -1,5 +1,5 @@
 {
-  "name": "calibrashield",
+  "name": "verishield",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -8,6 +8,14 @@
     "start": "next start",
     "launch": "node scripts/launch-server.mjs",
     "test:benchmark": "tsx tests/benchmark.ts",
+    "test:internet": "tsx tests/internetReceipt.test.ts",
+    "test:permutations": "tsx tests/permutations24.test.ts",
+    "test:comprehensive": "tsx tests/comprehensive20.test.ts",
+    "test:adversarial": "tsx tests/adversarial25.test.ts",
+    "test:proof": "tsx tests/proof.test.ts",
+    "test:engine": "tsx tests/policyEngine.test.ts",
+    "test:api": "tsx tests/api.test.ts",
+    "test:all": "tsx tests/internetReceipt.test.ts && tsx tests/permutations24.test.ts && tsx tests/comprehensive20.test.ts && tsx tests/adversarial25.test.ts && tsx tests/proof.test.ts && tsx tests/policyEngine.test.ts && tsx tests/api.test.ts && tsx tests/benchmark.ts",
     "lint": "eslint"
   },
   "dependencies": {

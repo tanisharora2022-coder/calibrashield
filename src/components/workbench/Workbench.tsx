@@ -470,7 +470,7 @@ export function Workbench() {
               </h1>
             </div>
             <p className="max-w-md text-xs leading-relaxed text-purple-100/85">
-              Upload a receipt or photo proof—CalibraShield reads its details,
+              Upload a receipt or photo proof—VeriShield reads its details,
               checks for AI-generation or patched edits, and lets deterministic
               TypeScript rules decide.
             </p>

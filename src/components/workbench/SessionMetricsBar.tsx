@@ -33,7 +33,7 @@ export function SessionMetricsBar({ metrics }: SessionMetricsBarProps) {
         </span>
         <a
           href="/benchmark-report.json"
-          download="calibrashield-benchmark-report.json"
+          download="verishield-benchmark-report.json"
           className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-[11px] font-medium text-zinc-700 transition-colors hover:border-purple-300 hover:text-zinc-950"
         >
           <Download className="h-3 w-3" aria-hidden="true" />

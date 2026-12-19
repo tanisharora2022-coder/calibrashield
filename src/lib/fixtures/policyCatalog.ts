@@ -11,7 +11,7 @@ export interface EnterprisePolicyMetadata {
 }
 
 /**
- * 32 global MNCs & enterprises benchmarked to ground CalibraShield's
+ * 32 global MNCs & enterprises benchmarked to ground VeriShield's
  * real-world policy wording, approval gates, and audit controls.
  */
 export const BENCHMARKED_MNCS = [

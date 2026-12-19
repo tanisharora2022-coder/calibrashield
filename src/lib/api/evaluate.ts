@@ -138,7 +138,7 @@ export async function evaluateCaseApi(
       };
     }
 
-    const rawHeader = response.headers.get("X-CalibraShield-Scrubbed");
+    const rawHeader = response.headers.get("X-VeriShield-Scrubbed");
     let scrubbedMessage: string | null = null;
     if (rawHeader) {
       try {
@@ -149,7 +149,7 @@ export async function evaluateCaseApi(
     }
 
     const rawProofHeader = response.headers.get(
-      "X-CalibraShield-Proof-Analysis"
+      "X-VeriShield-Proof-Analysis"
     );
     let proofAnalyses: ProofAnalysisResult[] = [];
     if (rawProofHeader) {
@@ -173,7 +173,7 @@ export async function evaluateCaseApi(
       }
     }
 
-    const rawTraceHeader = response.headers.get("X-CalibraShield-Trace");
+    const rawTraceHeader = response.headers.get("X-VeriShield-Trace");
     let decisionTrace: DecisionTracePayload | null = null;
     if (rawTraceHeader) {
       try {

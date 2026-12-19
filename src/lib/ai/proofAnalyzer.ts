@@ -414,7 +414,7 @@ const RawVisionProofSchema = z
   })
   .strict();
 
-const PROOF_FORENSICS_SYSTEM_INSTRUCTION = `You are CalibraShield's Multimodal Receipt, Invoice & Proof Forensic Analyzer.
+const PROOF_FORENSICS_SYSTEM_INSTRUCTION = `You are VeriShield's Multimodal Receipt, Invoice & Proof Forensic Analyzer.
 Your sole responsibility is to:
 1. Extract factual details genuinely visible in the uploaded proof (bill, receipt, invoice, written order, damage photo, or approval letter), including subtotal, tax, total, line items, and verbatim grounded citations with document regions.
 2. Perform a thorough multi-check forensic inspection for AI generation, digital patching/splicing, or tampering.

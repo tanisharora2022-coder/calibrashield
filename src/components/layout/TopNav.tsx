@@ -55,12 +55,12 @@ export function TopNav() {
       if (!e.key || e.key === POLICY_STORAGE_KEY) syncLocalFlag();
     };
     window.addEventListener("storage", onStorage);
-    window.addEventListener("calibrashield:policies-updated", syncLocalFlag);
+    window.addEventListener("verishield:policies-updated", syncLocalFlag);
 
     return () => {
       active = false;
       window.removeEventListener("storage", onStorage);
-      window.removeEventListener("calibrashield:policies-updated", syncLocalFlag);
+      window.removeEventListener("verishield:policies-updated", syncLocalFlag);
     };
   }, []);
 

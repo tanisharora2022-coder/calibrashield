@@ -6,7 +6,7 @@ export async function GET() {
   return NextResponse.json(
     {
       status: "ok",
-      service: "CalibraShield",
+      service: "VeriShield",
       version: SERVICE_VERSION,
     },
     {

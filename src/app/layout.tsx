@@ -31,7 +31,7 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "CalibraShield — Policy Decision Intelligence",
+  title: "VeriShield — Policy Decision Intelligence",
   description:
     "Proof-first AI policy decision engine: forensic document inspection, deterministic receipt verification, custom B2B policy rules, and auditable verdicts.",
 };

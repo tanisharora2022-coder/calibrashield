@@ -18,7 +18,7 @@ export interface EmbedSnippetCardProps {
   policy: ManagedPolicy | null;
 }
 
-const DEFAULT_BASE_URL = "https://calibrashield.onrender.com";
+const DEFAULT_BASE_URL = "https://verishield.onrender.com";
 
 export function EmbedSnippetCard({ policy }: EmbedSnippetCardProps) {
   const [tab, setTab] = useState<IntegrationTab>("widget");
@@ -39,7 +39,7 @@ export function EmbedSnippetCard({ policy }: EmbedSnippetCardProps) {
     .replace(/\r?\n/g, " ")
     .slice(0, 180);
 
-  const widgetSnippet = `<!-- CalibraShield Drop-In B2B Policy Verifier (${topicLabel}) -->
+  const widgetSnippet = `<!-- VeriShield Drop-In B2B Policy Verifier (${topicLabel}) -->
 <script src="${origin}/embed.js"
   data-policy="${policyId}"
   data-label="Verify ${topicLabel} Claim"
@@ -47,7 +47,7 @@ export function EmbedSnippetCard({ policy }: EmbedSnippetCardProps) {
 
   const iframeSnippet = `<iframe
   src="${origin}/embed?topic=${encodeURIComponent(policyId)}"
-  title="CalibraShield ${topicLabel} Policy Verifier"
+  title="VeriShield ${topicLabel} Policy Verifier"
   style="width:100%;height:760px;border:0;border-radius:20px;overflow:hidden;"
   loading="lazy"></iframe>`;
 

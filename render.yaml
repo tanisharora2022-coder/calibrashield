@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: calibrashield
+    name: verishield
     runtime: node
     plan: free
     buildCommand: npm install && npm run build
@@ -14,4 +14,6 @@ services:
       - key: GEMINI_API_KEY
         sync: false
       - key: GROQ_API_KEY
+        sync: false
+      - key: ADMIN_POLICY_KEY
         sync: false

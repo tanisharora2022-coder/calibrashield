@@ -15,7 +15,7 @@ export interface LivingAiOrbProps {
 export function LivingAiOrb({
   onClick,
   size = "lg",
-  label = "Launch CalibraShield AI Assistant",
+  label = "Launch VeriShield AI Assistant",
 }: LivingAiOrbProps) {
   const orbRef = useRef<HTMLButtonElement | null>(null);
   const [look, setLook] = useState({ x: 0, y: 0 });

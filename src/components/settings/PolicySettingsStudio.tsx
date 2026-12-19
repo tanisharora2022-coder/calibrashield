@@ -114,7 +114,7 @@ export function PolicySettingsStudio({
 
   const notifyPolicyChange = () => {
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("calibrashield:policies-updated"));
+      window.dispatchEvent(new Event("verishield:policies-updated"));
     }
   };
 
@@ -296,7 +296,7 @@ export function PolicySettingsStudio({
           ok: true,
           message:
             body.message ??
-            "Published policies to CalibraShield backend successfully.",
+            "Published policies to VeriShield backend successfully.",
         });
         setOwnerKey("");
         setSyncMeta({
@@ -771,7 +771,7 @@ export function PolicySettingsStudio({
                 <p className="mt-4 text-xs leading-relaxed text-[#4a5578]">
                   Workspace edits remain local to this browser until published.
                   To persist your updated policy catalog to the production
-                  CalibraShield backend, enter the owner&apos;s{" "}
+                  VeriShield backend, enter the owner&apos;s{" "}
                   <code className="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-indigo-700">
                     ADMIN_POLICY_KEY
                   </code>

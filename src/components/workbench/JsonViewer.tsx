@@ -36,7 +36,7 @@ export function WorkbenchJsonViewer({
         </p>
         <p className="mt-1 max-w-sm text-xs text-zinc-500">
           {hasError
-            ? "The last evaluation request failed. CalibraShield never substitutes sample output on error."
+            ? "The last evaluation request failed. VeriShield never substitutes sample output on error."
             : "Run Evaluate Case to inspect the validated EvaluateOutput JSON returned by /api/evaluate."}
         </p>
       </div>

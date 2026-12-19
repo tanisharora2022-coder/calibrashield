@@ -22,7 +22,7 @@ async function testHealthEndpoint() {
   assert.equal(response.status, 200);
   const body = (await response.json()) as Record<string, unknown>;
   assert.equal(body.status, "ok");
-  assert.equal(body.service, "CalibraShield");
+  assert.equal(body.service, "VeriShield");
   assert.equal(typeof body.version, "string");
   assert.equal(Object.keys(body).length, 3);
 }

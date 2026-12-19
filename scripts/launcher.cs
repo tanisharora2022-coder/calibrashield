@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 
-class CalibraShieldLauncher
+class VeriShieldLauncher
 {
     static int Main(string[] args)
     {
@@ -13,7 +13,7 @@ class CalibraShieldLauncher
 
             if (!File.Exists(scriptPath))
             {
-                Console.Error.WriteLine("Could not find scripts\\launch-server.mjs next to CalibraShield.exe.");
+                Console.Error.WriteLine("Could not find scripts\\launch-server.mjs next to VeriShield.exe.");
                 Console.WriteLine("Press any key to exit...");
                 Console.ReadKey(true);
                 return 1;
@@ -41,7 +41,7 @@ class CalibraShieldLauncher
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine("Error launching CalibraShield: " + ex.Message);
+            Console.Error.WriteLine("Error launching VeriShield: " + ex.Message);
             Console.WriteLine("Ensure Node.js is installed and on your PATH.");
             Console.WriteLine("Press any key to exit...");
             Console.ReadKey(true);

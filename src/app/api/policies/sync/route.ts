@@ -167,7 +167,7 @@ export async function POST(request: Request) {
       ok: true,
       synced_count: backendAuthorizedPolicies.length,
       last_synced_at: lastSyncedAt,
-      message: `Authorized! Published ${backendAuthorizedPolicies.length} policies to the CalibraShield backend.`,
+      message: `Authorized! Published ${backendAuthorizedPolicies.length} policies to the VeriShield backend.`,
     },
     { status: 200, headers: HEADERS }
   );
