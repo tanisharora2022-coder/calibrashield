@@ -17,6 +17,7 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
+import { EmbedSnippetCard } from "@/components/settings/EmbedSnippetCard";
 import {
   getDefaultManagedPolicies,
   loadFrontendPolicies,
@@ -546,8 +547,8 @@ export function PolicySettingsStudio() {
           </section>
         </aside>
 
-        {/* RIGHT COLUMN: Frontend Policy Editor Form (Governing Policy Packet Text Blurred by Default) */}
-        <section className="lg:col-span-8">
+        {/* RIGHT COLUMN: Frontend Policy Editor + Drop-In B2B Embed & Webhook Snippet */}
+        <section className="space-y-6 lg:col-span-8">
           <form
             onSubmit={handleSaveFrontend}
             className="studio-card rounded-3xl border border-white/10 p-6"
@@ -788,6 +789,8 @@ export function PolicySettingsStudio() {
               </button>
             </div>
           </form>
+
+          <EmbedSnippetCard policy={selectedPolicy} />
         </section>
       </div>
     </div>
