@@ -13,7 +13,10 @@ import {
 import { SectionCard } from "@/components/ui/SectionCard";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { PairedCaseToggle } from "@/components/workbench/PairedCaseToggle";
-import { ProofUploader } from "@/components/workbench/ProofUploader";
+import {
+  ProofUploader,
+  type UploadedProofItem,
+} from "@/components/workbench/ProofUploader";
 import { RawJsonEditor } from "@/components/workbench/RawJsonEditor";
 import { ScenarioSelector } from "@/components/workbench/ScenarioSelector";
 import {
@@ -23,7 +26,7 @@ import {
   type ComparisonGroupId,
   type ScenarioDefinition,
 } from "@/lib/fixtures/scenarios";
-import type { EvaluateRequest, ProofAttachment } from "@/lib/schemas";
+import type { EvaluateRequest } from "@/lib/schemas";
 
 export interface InputPanelProps {
   advancedMode: boolean;
@@ -34,7 +37,7 @@ export interface InputPanelProps {
   activeRequest: EvaluateRequest | null;
   rawJsonText: string;
   rawJsonError: string | null;
-  proofPreviewUrl: string | null;
+  uploadedProofs: readonly UploadedProofItem[];
   isEvaluating: boolean;
   highlightedEvidenceIds: readonly string[];
   lastHighlightedId: string | null;
@@ -42,8 +45,8 @@ export interface InputPanelProps {
   onSelectGroup: (groupId: ComparisonGroupId | null) => void;
   onSelectVariant: (scenario: ScenarioDefinition) => void;
   onCustomerMessageChange: (nextMessage: string) => void;
-  onAttachProof: (proof: ProofAttachment, previewUrl: string) => void;
-  onRemoveProof: () => void;
+  onAddProofs: (items: UploadedProofItem[]) => void;
+  onRemoveProof: (proofId: string) => void;
   onRawJsonChange: (nextRawJson: string) => void;
   onRestoreFixture: () => void;
   onEvaluate: () => void;
@@ -60,7 +63,7 @@ export function InputPanel({
   activeRequest,
   rawJsonText,
   rawJsonError,
-  proofPreviewUrl,
+  uploadedProofs,
   isEvaluating,
   highlightedEvidenceIds,
   lastHighlightedId,
@@ -68,7 +71,7 @@ export function InputPanel({
   onSelectGroup,
   onSelectVariant,
   onCustomerMessageChange,
-  onAttachProof,
+  onAddProofs,
   onRemoveProof,
   onRawJsonChange,
   onRestoreFixture,
@@ -282,11 +285,10 @@ export function InputPanel({
                 </div>
 
                 <ProofUploader
-                  proof={activeRequest.proof_attachment ?? null}
-                  previewUrl={proofPreviewUrl}
+                  proofs={uploadedProofs}
                   disabled={isEvaluating}
-                  onAttach={onAttachProof}
-                  onRemove={onRemoveProof}
+                  onAddProofs={onAddProofs}
+                  onRemoveProof={onRemoveProof}
                 />
               </div>
             </SectionCard>

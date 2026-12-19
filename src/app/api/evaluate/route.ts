@@ -26,16 +26,16 @@ export async function POST(request: Request) {
       result.scrubbed_message.slice(0, 2_500)
     );
   }
-  if (result.status === 200 && result.proof_analysis) {
-    const compactProof = {
-      ...result.proof_analysis,
-      extracted_summary: result.proof_analysis.extracted_summary.slice(0, 500),
-      forensic_signals: result.proof_analysis.forensic_signals
-        .slice(0, 5)
-        .map((s) => s.slice(0, 160)),
-    };
+  if (result.status === 200 && result.proof_analyses && result.proof_analyses.length > 0) {
+    const compactList = result.proof_analyses.slice(0, 3).map((pa) => ({
+      ...pa,
+      extracted_summary: pa.extracted_summary.slice(0, 280),
+      forensic_signals: pa.forensic_signals
+        .slice(0, 3)
+        .map((s) => s.slice(0, 120)),
+    }));
     headers["X-CalibraShield-Proof-Analysis"] = encodeURIComponent(
-      JSON.stringify(compactProof)
+      JSON.stringify(compactList)
     );
   }
   if (result.status === 200 && result.decision_trace) {

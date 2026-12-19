@@ -1,6 +1,6 @@
 import {
   analyzeCase,
-  analyzeProofImage,
+  analyzeProofAttachments,
   type AnalyzeCaseOptions,
   type ProofAnalysisResult,
   type ProofVisionAdapter,
@@ -27,6 +27,7 @@ export type EvaluatePipelineResponse =
       body: EvaluateOutput;
       scrubbed_message?: string;
       proof_analysis?: ProofAnalysisResult;
+      proof_analyses?: ProofAnalysisResult[];
       decision_trace?: DecisionTrace;
       stage_timings_ms?: StageTimingsMs;
     }
@@ -77,10 +78,14 @@ export async function executeEvaluatePipeline(
   }
 
   const requestData = parsed.data;
+  const allProofs = [
+    ...(requestData.proof_attachment ? [requestData.proof_attachment] : []),
+    ...(requestData.proof_attachments ?? []),
+  ];
   const duplicates = detectDuplicateIds([
     requestData.policy_packet.id,
     ...requestData.transaction_records.map((r) => r.id),
-    ...(requestData.proof_attachment ? [requestData.proof_attachment.id] : []),
+    ...allProofs.map((p) => p.id),
   ]);
   if (duplicates.length > 0) {
     return {
@@ -94,25 +99,25 @@ export async function executeEvaluatePipeline(
 
   try {
     const startExtraction = performance.now();
-    const [analysis, proofOutcome] = await Promise.all([
+    const [analysis, proofAnalyses] = await Promise.all([
       analyzeCase(requestData, aiOptions),
-      requestData.proof_attachment
-        ? analyzeProofImage(requestData.proof_attachment, {
+      allProofs.length > 0
+        ? analyzeProofAttachments(allProofs, {
             adapter: aiOptions?.proofAdapter,
             timeoutMs: aiOptions?.timeoutMs,
           })
-        : Promise.resolve(null),
+        : Promise.resolve([] as ProofAnalysisResult[]),
     ]);
     const extractionMs = Math.round(performance.now() - startExtraction);
 
-    const proofAnalysis =
-      proofOutcome && proofOutcome.ok ? proofOutcome.data : undefined;
+    const proofAnalysis = proofAnalyses[0];
 
     const startPolicy = performance.now();
     const calibrated = routeCalibrationWithTrace({
       request: requestData,
       analysis,
       proofAnalysis,
+      proofAnalyses,
     });
     const validatedOutput = EvaluateOutputSchema.parse(calibrated.output);
     const policyMs = Math.round(performance.now() - startPolicy);
@@ -125,6 +130,7 @@ export async function executeEvaluatePipeline(
         ? { scrubbed_message: analysis.extraction.scrubbed_message }
         : {}),
       ...(proofAnalysis ? { proof_analysis: proofAnalysis } : {}),
+      ...(proofAnalyses.length > 0 ? { proof_analyses: proofAnalyses } : {}),
       ...(calibrated.decision_trace
         ? { decision_trace: calibrated.decision_trace }
         : {}),

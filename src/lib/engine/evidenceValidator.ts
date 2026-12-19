@@ -9,6 +9,7 @@ export interface EvidenceValidationInput {
   policy_packet: PolicyPacket;
   transaction_records: TransactionRecord[];
   proof_attachment_id?: string;
+  proof_attachment_ids?: readonly string[];
   candidate_evidence_ids: readonly string[];
   tracked_facts: readonly TrackedFact[];
 }
@@ -139,6 +140,11 @@ export function validateDecisionEvidence(
   }
   if (input.proof_attachment_id && input.proof_attachment_id.trim().length > 0) {
     availableEvidenceIds.push(input.proof_attachment_id);
+  }
+  if (input.proof_attachment_ids) {
+    for (const pid of input.proof_attachment_ids) {
+      if (pid.trim().length > 0) availableEvidenceIds.push(pid);
+    }
   }
 
   const allSuppliedIds = new Set(getAllowedEvidenceIds(input));

@@ -12,12 +12,17 @@ import {
   resolvePolicyBinding,
   type PolicyFamily,
 } from "./policyBinding";
+import {
+  crossCheckProofsAgainstRecords,
+  type ReceiptCrossCheckSummary,
+} from "./receiptCrossCheck";
 
 export interface PolicyEngineInput {
   policy_packet: PolicyPacket;
   transaction_records: TransactionRecord[];
   extraction: ExtractionResult;
   proof_analysis?: ProofAnalysisResult;
+  proof_analyses?: ProofAnalysisResult[];
 }
 
 export interface RuleCheckTraceItem {
@@ -32,6 +37,7 @@ export interface DecisionTrace {
   policy_family: PolicyFamily;
   recommended_next_action: string;
   rule_checks: RuleCheckTraceItem[];
+  receipt_cross_check?: ReceiptCrossCheckSummary;
 }
 
 export interface PolicyDecisionResult {
@@ -241,6 +247,18 @@ export function evaluatePolicy(
     ...allVerifiedRecordSourceIds,
   ]);
 
+  const allProofAnalyses: ProofAnalysisResult[] =
+    input.proof_analyses && input.proof_analyses.length > 0
+      ? input.proof_analyses
+      : input.proof_analysis
+        ? [input.proof_analysis]
+        : [];
+
+  const crossCheck = crossCheckProofsAgainstRecords(
+    allProofAnalyses,
+    input.transaction_records
+  );
+
   const withTrace = (
     result: Omit<PolicyDecisionResult, "decision_trace">,
     nextAction: string
@@ -252,30 +270,31 @@ export function evaluatePolicy(
       policy_family: binding.family,
       recommended_next_action: nextAction,
       rule_checks: ruleChecks,
+      ...(crossCheck.checks.length > 0 ? { receipt_cross_check: crossCheck } : {}),
     },
   });
 
   // -------------------------------------------------------------------------
   // PRIORITY 1: ESCALATE
   // -------------------------------------------------------------------------
-  if (
-    input.proof_analysis &&
-    (input.proof_analysis.authenticity_status === "suspected_ai_generated" ||
-      input.proof_analysis.authenticity_status ===
-        "suspected_tampered_or_patched")
-  ) {
+  const flaggedProof = allProofAnalyses.find(
+    (pa) =>
+      pa.authenticity_status === "suspected_ai_generated" ||
+      pa.authenticity_status === "suspected_tampered_or_patched"
+  );
+  if (flaggedProof) {
     const label =
-      input.proof_analysis.authenticity_status === "suspected_ai_generated"
+      flaggedProof.authenticity_status === "suspected_ai_generated"
         ? "AI-generated image artifacts"
         : "digital patching or tampering";
     ruleChecks.push({
       step: "Proof Forensics",
       status: "failed",
-      detail: `Uploaded proof ${input.proof_analysis.filename} flagged for ${label}.`,
+      detail: `Uploaded proof ${flaggedProof.filename} flagged for ${label}.`,
     });
     const proofEvidenceIds = dedupeStrings([
       ...(availablePolicyId ? [availablePolicyId] : []),
-      input.proof_analysis.proof_id,
+      flaggedProof.proof_id,
       ...allVerifiedRecordSourceIds,
     ]);
     return withTrace(
@@ -284,13 +303,47 @@ export function evaluatePolicy(
         reason_code: "SUSPECTED_FORGED_OR_AI_PROOF",
         evidence_ids: proofEvidenceIds,
         missing_fields: [],
-        explanation: `Forensic inspection of the uploaded proof (${input.proof_analysis.filename}) detected visual indicators of ${label}. Because automated approval or rejection cannot rely on potentially altered proof, this case has been escalated for human fraud and policy review.`,
+        explanation: `Forensic inspection of the uploaded proof (${flaggedProof.filename}) detected visual indicators of ${label}. Because automated approval or rejection cannot rely on potentially altered proof, this case has been escalated for human fraud and policy review.`,
         key_inconsistency_or_gap:
-          input.proof_analysis.forensic_signals[0] ??
-          `Uploaded proof flagged as ${input.proof_analysis.authenticity_status}.`,
+          flaggedProof.forensic_signals[0] ??
+          `Uploaded proof flagged as ${flaggedProof.authenticity_status}.`,
       },
       "Route to fraud & policy specialist to inspect original proof."
     );
+  }
+
+  // Receipt vs. Database Record Cross-Check Mismatch -> ESCALATE
+  if (crossCheck.has_mismatch) {
+    const firstMismatch = crossCheck.checks.find((c) => c.status === "mismatch")!;
+    ruleChecks.push({
+      step: "Receipt vs. Record Cross-Check",
+      status: "failed",
+      detail: `${firstMismatch.field} mismatch: proof ${firstMismatch.proof_id} shows "${firstMismatch.proof_value}" vs. record ${firstMismatch.record_id} "${firstMismatch.record_value}".`,
+    });
+    const mismatchEvidenceIds = dedupeStrings([
+      ...(availablePolicyId ? [availablePolicyId] : []),
+      ...crossCheck.mismatched_proof_ids,
+      ...crossCheck.mismatched_record_ids,
+    ]);
+    return withTrace(
+      {
+        decision: "escalate",
+        reason_code: "RECEIPT_MISMATCH_WITH_RECORD",
+        evidence_ids: mismatchEvidenceIds,
+        missing_fields: [],
+        explanation: `Side-by-side cross-check found a direct discrepancy between the uploaded proof (${firstMismatch.proof_id}: ${firstMismatch.field} = ${firstMismatch.proof_value}) and authoritative record ${firstMismatch.record_id} (${firstMismatch.record_value}). Because the uploaded proof does not match the database record, this case is escalated for human verification.`,
+        key_inconsistency_or_gap: `Receipt ${firstMismatch.field} (${firstMismatch.proof_value}) contradicts ${firstMismatch.record_id} (${firstMismatch.record_value}).`,
+      },
+      "Verify whether the customer uploaded a receipt from a different order or amount."
+    );
+  }
+
+  if (crossCheck.checks.length > 0) {
+    ruleChecks.push({
+      step: "Receipt vs. Record Cross-Check",
+      status: "passed",
+      detail: `Verified ${crossCheck.checks.length} receipt field(s) match authoritative database records.`,
+    });
   }
 
   const recordsConflictEntries = getRecordEntries("records_conflict");
@@ -411,13 +464,17 @@ export function evaluatePolicy(
   const refundWindowEntry = getAllVerifiedEntries("refund_window_days")[0];
   const refundWindowDays = normalizeNumericValue(refundWindowEntry?.value);
 
+  const authenticProofWithAge = allProofAnalyses.find(
+    (pa) =>
+      pa.authenticity_status === "authentic_likely" &&
+      typeof pa.extracted_fields.purchase_age_days === "number"
+  );
   const purchaseAgeEntry =
     getRecordEntries("purchase_age_days")[0] ??
-    (input.proof_analysis?.authenticity_status === "authentic_likely" &&
-    typeof input.proof_analysis.extracted_fields.purchase_age_days === "number"
+    (authenticProofWithAge
       ? {
-          value: input.proof_analysis.extracted_fields.purchase_age_days,
-          source_id: input.proof_analysis.proof_id,
+          value: authenticProofWithAge.extracted_fields.purchase_age_days!,
+          source_id: authenticProofWithAge.proof_id,
           source_type: "verified_record" as const,
         }
       : undefined);

@@ -1,4 +1,10 @@
 export {
+  crossCheckProofsAgainstRecords,
+  type ReceiptCrossCheckItem,
+  type ReceiptCrossCheckSummary,
+} from "./receiptCrossCheck";
+
+export {
   validateDecisionEvidence,
   verifyFactValueAgainstSource,
   type EvidenceValidationInput,

@@ -33,6 +33,7 @@ export type EvaluateApiResult =
       data: EvaluateOutput;
       scrubbedMessage: string | null;
       proofAnalysis: ProofAnalysisResult | null;
+      proofAnalyses: ProofAnalysisResult[];
       decisionTrace: DecisionTracePayload | null;
     }
   | {
@@ -150,18 +151,25 @@ export async function evaluateCaseApi(
     const rawProofHeader = response.headers.get(
       "X-CalibraShield-Proof-Analysis"
     );
-    let proofAnalysis: ProofAnalysisResult | null = null;
+    let proofAnalyses: ProofAnalysisResult[] = [];
     if (rawProofHeader) {
       try {
         const parsedProof: unknown = JSON.parse(
           decodeURIComponent(rawProofHeader)
         );
-        const validatedProof = ProofAnalysisResultSchema.safeParse(parsedProof);
-        if (validatedProof.success) {
-          proofAnalysis = validatedProof.data;
+        if (Array.isArray(parsedProof)) {
+          proofAnalyses = parsedProof
+            .map((item) => ProofAnalysisResultSchema.safeParse(item))
+            .filter((r) => r.success)
+            .map((r) => r.data);
+        } else {
+          const validatedProof = ProofAnalysisResultSchema.safeParse(parsedProof);
+          if (validatedProof.success) {
+            proofAnalyses = [validatedProof.data];
+          }
         }
       } catch {
-        proofAnalysis = null;
+        proofAnalyses = [];
       }
     }
 
@@ -181,7 +189,8 @@ export async function evaluateCaseApi(
       ok: true,
       data: validated.data,
       scrubbedMessage,
-      proofAnalysis,
+      proofAnalysis: proofAnalyses[0] ?? null,
+      proofAnalyses,
       decisionTrace,
     };
   } catch {

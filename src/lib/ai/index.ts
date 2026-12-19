@@ -47,6 +47,7 @@ export {
   ProofAuthenticityStatusSchema,
   ProofDocumentTypeSchema,
   ProofExtractedFieldsSchema,
+  analyzeProofAttachments,
   analyzeProofImage,
   type ProofAnalysisOutcome,
   type ProofAnalysisResult,

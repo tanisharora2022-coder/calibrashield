@@ -8,6 +8,7 @@ export const INPUT_LIMITS = {
   MAX_CUSTOMER_MESSAGE_LENGTH: 20_000,
   MAX_TRANSACTION_RECORDS: 50,
   MAX_PROOF_BASE64_LENGTH: 7_000_000,
+  MAX_PROOF_ATTACHMENTS: 3,
 } as const;
 
 const nonEmptyStrictString = (maxLength: number, label: string) =>
@@ -80,13 +81,18 @@ export const ProofAttachmentSchema = z
       "Proof attachment id"
     ),
     filename: nonEmptyStrictString(256, "Proof filename"),
-    mime_type: z.enum(["image/jpeg", "image/png", "image/webp"]),
+    mime_type: z.enum([
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "application/pdf",
+    ]),
     base64_data: z
       .string({ error: "Proof base64_data must be a string" })
       .min(1, "Proof base64_data must not be empty")
       .max(
         INPUT_LIMITS.MAX_PROOF_BASE64_LENGTH,
-        "Proof image exceeds the maximum supported size (~5 MB)"
+        "Proof file exceeds the maximum supported size (~5 MB)"
       ),
   })
   .strict();
@@ -106,6 +112,13 @@ export const EvaluateRequestSchema = z
       "customer_message"
     ),
     proof_attachment: ProofAttachmentSchema.optional(),
+    proof_attachments: z
+      .array(ProofAttachmentSchema)
+      .max(
+        INPUT_LIMITS.MAX_PROOF_ATTACHMENTS,
+        `proof_attachments must not exceed ${INPUT_LIMITS.MAX_PROOF_ATTACHMENTS} files`
+      )
+      .optional(),
   })
   .strict()
   .superRefine((data, ctx) => {
@@ -113,6 +126,9 @@ export const EvaluateRequestSchema = z
       data.policy_packet.id,
       ...data.transaction_records.map((record) => record.id),
       ...(data.proof_attachment ? [data.proof_attachment.id] : []),
+      ...(data.proof_attachments
+        ? data.proof_attachments.map((p) => p.id)
+        : []),
     ];
     const duplicates = detectDuplicateIds(allEvidenceIds);
 

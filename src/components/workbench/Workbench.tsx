@@ -9,6 +9,7 @@ import { Header } from "@/components/workbench/Header";
 import { InputPanel } from "@/components/workbench/InputPanel";
 import { PairedComparisonStrip } from "@/components/workbench/PairedComparisonStrip";
 import type { ProcessingStageStates } from "@/components/workbench/ProcessingSteps";
+import type { UploadedProofItem } from "@/components/workbench/ProofUploader";
 import {
   SessionMetricsBar,
   type SessionMetrics,
@@ -30,7 +31,6 @@ import {
   type EvaluateOutput,
   type EvaluateRequest,
   type ProofAnalysisResult,
-  type ProofAttachment,
 } from "@/lib/schemas";
 
 const IDLE_STAGES: ProcessingStageStates = {
@@ -62,7 +62,7 @@ export function Workbench() {
   const [activeRequest, setActiveRequest] = useState<EvaluateRequest | null>(
     () => toEvaluateRequest(initialScenario)
   );
-  const [proofPreviewUrl, setProofPreviewUrl] = useState<string | null>(null);
+  const [uploadedProofs, setUploadedProofs] = useState<UploadedProofItem[]>([]);
   const [rawJsonText, setRawJsonText] = useState<string>(() =>
     JSON.stringify(toEvaluateRequest(initialScenario), null, 2)
   );
@@ -72,8 +72,7 @@ export function Workbench() {
   const [stages, setStages] = useState<ProcessingStageStates>(IDLE_STAGES);
   const [error, setError] = useState<EvaluationErrorState | null>(null);
   const [decision, setDecision] = useState<EvaluateOutput | null>(null);
-  const [proofAnalysis, setProofAnalysis] =
-    useState<ProofAnalysisResult | null>(null);
+  const [proofAnalyses, setProofAnalyses] = useState<ProofAnalysisResult[]>([]);
   const [decisionTrace, setDecisionTrace] =
     useState<DecisionTracePayload | null>(null);
   const [evaluatedRawMessage, setEvaluatedRawMessage] = useState<string | null>(
@@ -106,7 +105,7 @@ export function Workbench() {
   const resetDecisionAndHighlights = () => {
     setError(null);
     setDecision(null);
-    setProofAnalysis(null);
+    setProofAnalyses([]);
     setDecisionTrace(null);
     setScrubbedMessage(null);
     setEvaluatedRawMessage(null);
@@ -131,7 +130,7 @@ export function Workbench() {
     setIsEvaluating(false);
     resetDecisionAndHighlights();
     setRawJsonError(null);
-    setProofPreviewUrl(null);
+    setUploadedProofs([]);
     setActiveGroupId(groupId);
 
     if (groupId === null) {
@@ -153,10 +152,12 @@ export function Workbench() {
     resetDecisionAndHighlights();
     setRawJsonError(null);
 
-    const existingProof = activeRequest?.proof_attachment;
+    const existingProofs = activeRequest?.proof_attachments;
     const nextRequest: EvaluateRequest = {
       ...toEvaluateRequest(variant),
-      ...(existingProof ? { proof_attachment: existingProof } : {}),
+      ...(existingProofs && existingProofs.length > 0
+        ? { proof_attachments: existingProofs }
+        : {}),
     };
     setActiveGroupId(variant.comparison_group);
     setActiveScenario(variant);
@@ -172,21 +173,30 @@ export function Workbench() {
     setRawJsonError(null);
   };
 
-  const handleAttachProof = (proof: ProofAttachment, previewUrl: string) => {
+  const handleAddProofs = (items: UploadedProofItem[]) => {
     if (!activeRequest) return;
-    setProofPreviewUrl(previewUrl);
+    const combined = [...uploadedProofs, ...items].slice(0, 3);
+    setUploadedProofs(combined);
     syncRequest({
       ...activeRequest,
-      proof_attachment: proof,
+      proof_attachments: combined.map((c) => c.attachment),
     });
     setRawJsonError(null);
   };
 
-  const handleRemoveProof = () => {
-    setProofPreviewUrl(null);
+  const handleRemoveProof = (proofId: string) => {
+    const remaining = uploadedProofs.filter(
+      (item) => item.attachment.id !== proofId
+    );
+    setUploadedProofs(remaining);
     if (!activeRequest) return;
     const rest = { ...activeRequest };
     delete rest.proof_attachment;
+    if (remaining.length > 0) {
+      rest.proof_attachments = remaining.map((r) => r.attachment);
+    } else {
+      delete rest.proof_attachments;
+    }
     syncRequest(rest);
   };
 
@@ -221,7 +231,7 @@ export function Workbench() {
 
   const handleRestoreFixture = () => {
     if (!activeScenario) return;
-    setProofPreviewUrl(null);
+    setUploadedProofs([]);
     syncRequest(toEvaluateRequest(activeScenario));
     setRawJsonError(null);
     setError(null);
@@ -240,6 +250,9 @@ export function Workbench() {
       ...activeRequest.transaction_records.map((r) => r.id),
       ...(activeRequest.proof_attachment
         ? [activeRequest.proof_attachment.id]
+        : []),
+      ...(activeRequest.proof_attachments
+        ? activeRequest.proof_attachments.map((p) => p.id)
         : []),
     ]);
 
@@ -301,7 +314,7 @@ export function Workbench() {
     setIsEvaluating(true);
     setError(null);
     setDecision(null);
-    setProofAnalysis(null);
+    setProofAnalyses([]);
     setDecisionTrace(null);
     setScrubbedMessage(null);
     setHighlightedEvidenceIds([]);
@@ -371,7 +384,7 @@ export function Workbench() {
       schemaVerification: "completed",
     });
     setScrubbedMessage(result.scrubbedMessage);
-    setProofAnalysis(result.proofAnalysis);
+    setProofAnalyses(result.proofAnalyses);
     setDecisionTrace(result.decisionTrace);
     setDecision(result.data);
 
@@ -464,7 +477,7 @@ export function Workbench() {
               activeRequest={activeRequest}
               rawJsonText={rawJsonText}
               rawJsonError={rawJsonError}
-              proofPreviewUrl={proofPreviewUrl}
+              uploadedProofs={uploadedProofs}
               isEvaluating={isEvaluating}
               highlightedEvidenceIds={highlightedEvidenceIds}
               lastHighlightedId={lastHighlightedId}
@@ -472,7 +485,7 @@ export function Workbench() {
               onSelectGroup={handleSelectGroup}
               onSelectVariant={handleSelectVariant}
               onCustomerMessageChange={handleCustomerMessageChange}
-              onAttachProof={handleAttachProof}
+              onAddProofs={handleAddProofs}
               onRemoveProof={handleRemoveProof}
               onRawJsonChange={handleRawJsonChange}
               onRestoreFixture={handleRestoreFixture}
@@ -489,7 +502,7 @@ export function Workbench() {
               stages={stages}
               error={error}
               decision={decision}
-              proofAnalysis={proofAnalysis}
+              proofAnalyses={proofAnalyses}
               decisionTrace={decisionTrace}
               rawCustomerMessage={
                 evaluatedRawMessage ?? activeRequest?.customer_message ?? null

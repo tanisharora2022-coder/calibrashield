@@ -45,7 +45,7 @@ export interface DecisionPanelProps {
   stages: ProcessingStageStates;
   error: EvaluationErrorState | null;
   decision: EvaluateOutput | null;
-  proofAnalysis: ProofAnalysisResult | null;
+  proofAnalyses: ProofAnalysisResult[];
   decisionTrace: DecisionTracePayload | null;
   rawCustomerMessage: string | null;
   scrubbedMessage: string | null;
@@ -63,7 +63,7 @@ export function DecisionPanel({
   stages,
   error,
   decision,
-  proofAnalysis,
+  proofAnalyses,
   decisionTrace,
   rawCustomerMessage,
   scrubbedMessage,
@@ -322,8 +322,81 @@ export function DecisionPanel({
             </SectionCard>
           )}
 
-          {/* 3. Uploaded Receipt / Proof Forensics Card */}
-          {proofAnalysis && <ProofAnalysisCard analysis={proofAnalysis} />}
+          {/* 3. Side-by-Side Receipt vs. Database Cross-Check */}
+          {decisionTrace?.receipt_cross_check &&
+            decisionTrace.receipt_cross_check.checks.length > 0 && (
+              <SectionCard
+                title="Side-by-Side Receipt Cross-Check"
+                subtitle="Uploaded proof values compared directly against authoritative database records"
+                action={
+                  <StatusPill
+                    label={
+                      decisionTrace.receipt_cross_check.has_mismatch
+                        ? "Mismatch Found"
+                        : "All Fields Match"
+                    }
+                    tone={
+                      decisionTrace.receipt_cross_check.has_mismatch
+                        ? "rose"
+                        : "emerald"
+                    }
+                  />
+                }
+              >
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-zinc-200 text-[11px] uppercase tracking-wider text-zinc-500">
+                        <th className="py-2 pr-3 font-medium">Field</th>
+                        <th className="py-2 pr-3 font-medium">Uploaded Proof</th>
+                        <th className="py-2 pr-3 font-medium">Database Record</th>
+                        <th className="py-2 font-medium">Result</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-100">
+                      {decisionTrace.receipt_cross_check.checks.map(
+                        (chk, idx) => (
+                          <tr
+                            key={`${chk.field}-${chk.proof_id}-${chk.record_id}-${idx}`}
+                          >
+                            <td className="py-2 pr-3 font-mono text-zinc-900">
+                              {chk.field}
+                            </td>
+                            <td className="py-2 pr-3 font-mono text-zinc-700">
+                              {chk.proof_value}{" "}
+                              <span className="text-[10px] text-zinc-400">
+                                ({chk.proof_id})
+                              </span>
+                            </td>
+                            <td className="py-2 pr-3 font-mono text-zinc-700">
+                              {chk.record_value}{" "}
+                              <span className="text-[10px] text-zinc-400">
+                                ({chk.record_id})
+                              </span>
+                            </td>
+                            <td className="py-2">
+                              <StatusPill
+                                label={
+                                  chk.status === "match" ? "Match" : "Mismatch"
+                                }
+                                tone={
+                                  chk.status === "match" ? "emerald" : "rose"
+                                }
+                              />
+                            </td>
+                          </tr>
+                        )
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </SectionCard>
+            )}
+
+          {/* 4. Uploaded Receipt / PDF Proof Forensics Cards */}
+          {proofAnalyses.map((pa) => (
+            <ProofAnalysisCard key={pa.proof_id} analysis={pa} />
+          ))}
 
           {/* 3. Evidence IDs & Missing Fields */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

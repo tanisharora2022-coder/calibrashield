@@ -12,6 +12,7 @@ export interface CalibrationRouterInput {
   request: EvaluateRequest;
   analysis: AnalyzeCaseResult;
   proofAnalysis?: ProofAnalysisResult;
+  proofAnalyses?: ProofAnalysisResult[];
 }
 
 export interface CalibrationRouterResult {
@@ -83,12 +84,14 @@ export function routeCalibrationWithTrace(
     transaction_records: input.request.transaction_records,
     extraction,
     proof_analysis: input.proofAnalysis,
+    proof_analyses: input.proofAnalyses,
   });
 
   const validatedEvidence = validateDecisionEvidence({
     policy_packet: input.request.policy_packet,
     transaction_records: input.request.transaction_records,
     proof_attachment_id: input.request.proof_attachment?.id,
+    proof_attachment_ids: input.request.proof_attachments?.map((p) => p.id),
     candidate_evidence_ids: policyDecision.evidence_ids,
     tracked_facts: extraction.tracked_facts,
   });

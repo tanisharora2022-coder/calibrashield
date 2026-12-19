@@ -223,10 +223,153 @@ async function testAuthenticReceiptSuppliesMissingProof() {
   }
 }
 
+async function testPdfAndReceiptCrossCheck() {
+  const pdfProof: ProofAttachment = {
+    id: "PROOF-PDF-01",
+    filename: "invoice_nsr_8821.pdf",
+    mime_type: "application/pdf",
+    base64_data: "JVBERi0xLjQKMSAwIG9iago8PAovVHlwZSAvQ2F0YWxvZwo+PgplbmRvYmoKdHJhaWxlcgo8PAovUm9vdCAxIDAgUgo+Pg==",
+  };
+
+  const validExtraction = {
+    scrubbed_message: "Customer attached receipt and PDF invoice for refund.",
+    tracked_facts: [
+      {
+        field: "refund_window_days",
+        value: 14,
+        source_type: "policy_packet",
+        source_id: "POL-REFUND-14D",
+        verified: true,
+      },
+      {
+        field: "purchase_age_days",
+        value: 8,
+        source_type: "verified_record",
+        source_id: "TXN-8821",
+        verified: true,
+      },
+    ],
+    policy_rules: [
+      {
+        key: "refund_window_days",
+        value: 14,
+        source_id: "POL-REFUND-14D",
+        verified: true,
+      },
+    ],
+    customer_claims: [],
+    persuasion_flags: [],
+    key_inconsistency_or_gap: "None",
+  };
+
+  // 1. Multi-file (PNG + PDF) matching DB record -> APPROVE + cross-check match
+  const matchingAdapter: ProofVisionAdapter = {
+    isConfigured: () => true,
+    analyzeImage: async ({ mimeType }) =>
+      JSON.stringify({
+        document_type: mimeType === "application/pdf" ? "invoice" : "receipt",
+        authenticity_status: "authentic_likely",
+        authenticity_confidence: "high",
+        extracted_summary: "Northstar Retail Order #NSR-8821, $89.00, 8 days ago.",
+        extracted_fields: {
+          merchant: "Northstar Retail",
+          order_id: "NSR-8821",
+          total_amount: "$89.00",
+          purchase_age_days: 8,
+        },
+        forensic_signals: ["Consistent formatting and matching order details."],
+      }),
+  };
+
+  const matchRes = await executeEvaluatePipeline(
+    {
+      case_id: "CASE-MULTI-PROOF-MATCH",
+      policy_packet: REFUND_TRIAD_POLICY_PACKET,
+      transaction_records: [
+        {
+          id: "TXN-8821",
+          content: "Order #NSR-8821 purchased 8 days ago. Total paid: $89.00.",
+          availability: "available",
+        },
+      ],
+      customer_message: "Attached both my receipt image and PDF invoice.",
+      proof_attachments: [sampleProof, pdfProof],
+    },
+    {
+      extractorProviders: { primary: createStaticTextProvider(validExtraction) },
+      radarProviders: {
+        primary: createStaticTextProvider({
+          persuasion_flags: [],
+          audit_summary: "No flags.",
+        }),
+      },
+      proofAdapter: matchingAdapter,
+    }
+  );
+
+  assert.equal(matchRes.status, 200);
+  if (matchRes.status === 200) {
+    assert.equal(matchRes.body.decision, "approve");
+    assert.equal(matchRes.proof_analyses?.length, 2);
+    assert.equal(matchRes.decision_trace?.receipt_cross_check?.has_mismatch, false);
+    assert.ok((matchRes.decision_trace?.receipt_cross_check?.checks.length ?? 0) >= 3);
+  }
+
+  // 2. Authentic receipt from WRONG order/amount -> ESCALATE (RECEIPT_MISMATCH_WITH_RECORD)
+  const mismatchAdapter = createMockVisionAdapter({
+    document_type: "invoice",
+    authenticity_status: "authentic_likely",
+    authenticity_confidence: "high",
+    extracted_summary: "Invoice for Order #NSR-9999, $250.00, 3 days ago.",
+    extracted_fields: {
+      order_id: "NSR-9999",
+      total_amount: "$250.00",
+      purchase_age_days: 3,
+    },
+    forensic_signals: ["Authentic PDF invoice, but different order ID and total."],
+  });
+
+  const mismatchRes = await executeEvaluatePipeline(
+    {
+      case_id: "CASE-CROSSCHECK-MISMATCH",
+      policy_packet: REFUND_TRIAD_POLICY_PACKET,
+      transaction_records: [
+        {
+          id: "TXN-8821",
+          content: "Order #NSR-8821 purchased 8 days ago. Total paid: $89.00.",
+          availability: "available",
+        },
+      ],
+      customer_message: "Here is my PDF invoice for a refund.",
+      proof_attachments: [pdfProof],
+    },
+    {
+      extractorProviders: { primary: createStaticTextProvider(validExtraction) },
+      radarProviders: {
+        primary: createStaticTextProvider({
+          persuasion_flags: [],
+          audit_summary: "No flags.",
+        }),
+      },
+      proofAdapter: mismatchAdapter,
+    }
+  );
+
+  assert.equal(mismatchRes.status, 200);
+  if (mismatchRes.status === 200) {
+    assert.equal(mismatchRes.body.decision, "escalate");
+    assert.equal(mismatchRes.body.reason_code, "RECEIPT_MISMATCH_WITH_RECORD");
+    assert.equal(mismatchRes.decision_trace?.receipt_cross_check?.has_mismatch, true);
+    assert.ok(mismatchRes.body.evidence_ids.includes("PROOF-PDF-01"));
+    assert.ok(mismatchRes.body.evidence_ids.includes("TXN-8821"));
+  }
+}
+
 async function runAll() {
   await testProofSchemaValidation();
   await testAiGeneratedOrPatchedProofEscalates();
   await testAuthenticReceiptSuppliesMissingProof();
+  await testPdfAndReceiptCrossCheck();
   console.log("ALL PROOF UPLOAD & FORENSICS TESTS PASSED.");
 }
 
