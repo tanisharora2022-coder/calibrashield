@@ -10,7 +10,9 @@
       if (u.protocol === "https:" || u.protocol === "http:") {
         return u.origin;
       }
-    } catch (_) {}
+    } catch {
+      // Fallback to default origin if URL parsing fails
+    }
     return fallback;
   }
 

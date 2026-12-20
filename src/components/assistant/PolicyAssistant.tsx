@@ -30,7 +30,6 @@ import {
 import { DecisionBadge } from "@/components/ui/DecisionBadge";
 import { FlagChip } from "@/components/ui/FlagChip";
 import { StatusPill } from "@/components/ui/StatusPill";
-import type { UploadedProofItem } from "@/components/workbench/ProofUploader";
 import {
   evaluateCaseApi,
   type DecisionTracePayload,
@@ -48,6 +47,11 @@ import type {
   ProofAttachment,
   ProofAuthenticityStatus,
 } from "@/lib/schemas";
+
+interface UploadedProofItem {
+  attachment: ProofAttachment;
+  previewUrl: string;
+}
 
 const ALLOWED_MIME_TYPES = new Set([
   "application/pdf",

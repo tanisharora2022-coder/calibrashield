@@ -1,14 +1,15 @@
-# VeriShield — Complete Chat Prompt Log (`prompt.md`)
+# VeriShield — Engineering & Iterative Prompt Log (`prompt.md`)
 
-> Chronological record of all user prompts used to architect, build, test, harden, rebrand, and deploy **VeriShield** (formerly CalibraShield).
+> Chronological log of substantive engineering, architecture, forensics, testing, security, and UX prompts used to build **VeriShield**.
 >
 > - **Repository:** https://github.com/tanisharora2022-coder/verishield
-> - **Live Deployment:** https://verishield-cb3b.onrender.com
-> - **Total Prompts Logged:** 68
+> - **Architecture & System Prompts:** [PROMPTS.md](./PROMPTS.md)
+> - **Product Walkthrough:** [WALKTHROUGH.md](./WALKTHROUGH.md)
+> - **Substantive Engineering Prompts Logged:** 53
 
 ---
 
-## Prompt 01 _(2026-12-18T16:14:27Z)_
+## Iteration 01 _(2026-12-18T16:14:27Z)_
 
 You are the lead TypeScript architect building CalibraShield, a production-quality AI Policy Decision Engine for a 48-hour hackathon.
 
@@ -297,13 +298,7 @@ on my email as a public repo.
 
 ---
 
-## Prompt 02 _(2026-12-18T16:15:03Z)_
-
-run again
-
----
-
-## Prompt 03 _(2026-12-18T17:39:10Z)_
+## Iteration 02 _(2026-12-18T17:39:10Z)_
 
 Continue building the existing CalibraShield project.
 
@@ -507,7 +502,7 @@ List created files, provider behavior, tests executed, and actual results.
 
 ---
 
-## Prompt 04 _(2026-12-18T17:43:41Z)_
+## Iteration 03 _(2026-12-18T17:43:41Z)_
 
 Continue the existing CalibraShield project.
 
@@ -827,7 +822,7 @@ Provide the three case outputs, evidence IDs, test results and unresolved issues
 
 ---
 
-## Prompt 05 _(2026-12-18T17:48:34Z)_
+## Iteration 04 _(2026-12-18T17:48:34Z)_
 
 Continue the existing CalibraShield project.
 
@@ -1034,7 +1029,7 @@ List UI components created and report actual build and runtime verification.
 
 ---
 
-## Prompt 06 _(2026-12-18T17:55:51Z)_
+## Iteration 05 _(2026-12-18T17:55:51Z)_
 
 Continue the existing CalibraShield project.
 
@@ -1273,54 +1268,46 @@ Report completed interactions, paired-case behavior, and actual test results.
 
 ---
 
-## Prompt 07 _(2026-12-18T18:09:02Z)_
+## Iteration 06 _(2026-12-18T18:09:02Z)_
 
 create its exe
 
 ---
 
-## Prompt 08 _(2026-12-18T18:09:34Z)_
+## Iteration 07 _(2026-12-18T18:09:34Z)_
 
 exe as in js to start and run server for test
 
 ---
 
-## Prompt 09 _(2026-12-18T18:13:03Z)_
+## Iteration 08 _(2026-12-18T18:13:03Z)_
 
 tell me where i have to place my api key 
 and what tasks this can perform
 
 ---
 
-## Prompt 10 _(2026-12-18T18:15:15Z)_
+## Iteration 09 _(2026-12-18T18:15:15Z)_
 
 create it ui like this
 
-> **Attachments:** media_1797617704766_c24bb8e9.jpg
+> **Attached Reference Media:** 1 file(s)
 
 ---
 
-## Prompt 11 _(2026-12-18T18:25:40Z)_
+## Iteration 10 _(2026-12-18T18:25:40Z)_
 
 where to paste api keys
 
 ---
 
-## Prompt 12 _(2026-12-18T18:29:04Z)_
-
-_(Attachment-only prompt)_
-
-> **Attachments:** media_1797618544389_326a9593.jpg
-
----
-
-## Prompt 13 _(2026-12-18T18:34:25Z)_
+## Iteration 11 _(2026-12-18T18:34:25Z)_
 
 now tell all the types of cases it can handle
 
 ---
 
-## Prompt 14 _(2026-12-18T18:37:04Z)_
+## Iteration 12 _(2026-12-18T18:37:04Z)_
 
 now add a feature where user adds the recipt or any proof that our ai reads uses it as a proof while also checking the image is ai generated or form the patch if it can 
 
@@ -1328,7 +1315,7 @@ and make the interface simple for the use
 
 ---
 
-## Prompt 15 _(2026-12-18T18:48:57Z)_
+## Iteration 13 _(2026-12-18T18:48:57Z)_
 
 Add HR holiday/leave support to CalibraShield as a second domain alongside Northstar Retail to prove our policy decision engine generalizes cleanly without hardcoding retail rules.
 
@@ -1344,13 +1331,13 @@ Tasks:
 
 ---
 
-## Prompt 16 _(2026-12-18T18:53:11Z)_
+## Iteration 14 _(2026-12-18T18:53:11Z)_
 
 how are we managing policy for each case
 
 ---
 
-## Prompt 17 _(2026-12-18T18:55:40Z)_
+## Iteration 15 _(2026-12-18T18:55:40Z)_
 
 study atleast data of 30 mnc's and other company's
 there policy and apporval cases 
@@ -1359,131 +1346,76 @@ and then tell now what policies are we using
 
 ---
 
-## Prompt 18 _(2026-12-18T18:59:25Z)_
+## Iteration 16 _(2026-12-18T18:59:25Z)_
 
 i wnant ui like this 
 backgound should be light grey not black and those rest same
 
-> **Attachments:** media_1797620335393_8b9ea43f.jpg
+> **Attached Reference Media:** 1 file(s)
 
 ---
 
-## Prompt 19 _(2026-12-18T19:06:48Z)_
-
-putt it on render soh i can share it 
-tell me how ull do that becz i already have a project on render
-
----
-
-## Prompt 20 _(2026-12-18T19:08:07Z)_
-
-krde bhai render pai
-
----
-
-## Prompt 21 _(2026-12-18T19:09:12Z)_
-
-go on
-
----
-
-## Prompt 22 _(2026-12-18T19:10:56Z)_
-
-2
-
----
-
-## Prompt 23 _(2026-12-18T19:13:49Z)_
-
-done
-
----
-
-## Prompt 24 _(2026-12-18T19:14:24Z)_
-
-np will add collab later js post it on render
-
----
-
-## Prompt 25 _(2026-12-18T19:16:25Z)_
-
-go ahead
-
----
-
-## Prompt 26 _(2026-12-18T19:19:09Z)_
-
-bro api bhi code mai copy krke tu hi lga de , i am feeling lazy
-
----
-
-## Prompt 27 _(2026-12-18T19:44:29Z)_
+## Iteration 17 _(2026-12-18T19:44:29Z)_
 
 leave point no 5 and do rest of them
 
 ---
 
-## Prompt 28 _(2026-12-18T19:55:07Z)_
+## Iteration 18 _(2026-12-18T19:55:07Z)_
 
 do one thing test the website with 25 diffrent applications and diffrent setups also with images of proof keep 14 fake ones and 11 real one 
 keep the test cutt to cutt and find any eroor or vanurebilities in output and then fix them
 
 ---
 
-## Prompt 29 _(2026-12-18T19:57:28Z)_
+## Iteration 19 _(2026-12-18T19:57:28Z)_
 
 bro i meant test it like a user with 25 diffrent applications from browser then find any errrors
 
 ---
 
-## Prompt 30 _(2026-12-18T20:01:10Z)_
+## Iteration 20 _(2026-12-18T20:01:10Z)_
 
 see whats the problem with api
 
 ---
 
-## Prompt 31 _(2026-12-18T20:06:50Z)_
-
-it has deployed
-
----
-
-## Prompt 32 _(2026-12-18T20:07:24Z)_
+## Iteration 21 _(2026-12-18T20:07:24Z)_
 
 now test the web with diffrent application and recipt images and stuff and tell mw hows the output
 
 ---
 
-## Prompt 33 _(2026-12-18T20:12:06Z)_
+## Iteration 22 _(2026-12-18T20:12:06Z)_
 
 now work on ui of web make it simple for the user  to user 
 remove this if they are not of use
 
-> **Attachments:** media_1797624717126_7c2ad3c1.png
+> **Attached Reference Media:** 1 file(s)
 
 ---
 
-## Prompt 34 _(2026-12-19T07:08:19Z)_
+## Iteration 23 _(2026-12-19T07:08:19Z)_
 
 what is use of these abc
 
-> **Attachments:** media_1797664091283_c7119fb3.jpg
+> **Attached Reference Media:** 1 file(s)
 
 ---
 
-## Prompt 35 _(2026-12-19T07:10:56Z)_
+## Iteration 24 _(2026-12-19T07:10:56Z)_
 
 that should not be there is should be fiully autonomuous right ?
 
 ---
 
-## Prompt 36 _(2026-12-19T07:15:32Z)_
+## Iteration 25 _(2026-12-19T07:15:32Z)_
 
 now tell what can we add to it to make it more better or nay feature
 
 ---
 
-## Prompt 37 _(2026-12-19T07:17:22Z)_
+## Iteration 26 _(2026-12-19T07:17:22Z)_
 
 Side-by-Side Receipt Cross-Check (Receipt vs. Database Record)
 PDF / Multi-File Proof Support
@@ -1491,32 +1423,32 @@ push these two
 
 ---
 
-## Prompt 38 _(2026-12-19T07:34:24Z)_
+## Iteration 27 _(2026-12-19T07:34:24Z)_
 
 what is this for make a 300 word senerio how it works and for who 
 like b2b b2c 
 whom to sell who will use it
 
-> **Attachments:** media_1797665624099_64d34054.jpg
+> **Attached Reference Media:** 1 file(s)
 
 ---
 
-## Prompt 39 _(2026-12-19T07:36:30Z)_
+## Iteration 28 _(2026-12-19T07:36:30Z)_
 
 but for these i want saomthing minimal 
 like very easy for the user to use it 1click everything is done
 
-> **Attachments:** media_1797665761969_1ffb9bfa.png
+> **Attached Reference Media:** 1 file(s)
 
 ---
 
-## Prompt 40 _(2026-12-19T07:46:34Z)_
+## Iteration 29 _(2026-12-19T07:46:34Z)_
 
 for refund and warrenty and duplicate charge ask for poorf in image or pdf then check that
 
 ---
 
-## Prompt 41 _(2026-12-19T08:07:20Z)_
+## Iteration 30 _(2026-12-19T08:07:20Z)_
 
 stop everything we are now redesigning the wholw project 
 i need 3 pages 
@@ -1531,11 +1463,11 @@ then aii check it through the policy and gives the final verdict
 i have pasted a image use that as inspo for ui 
 and for the one first page there should be a kinda like moving vertical link schould be there inspired from film that are used in old carmra in them aur our policy will move countineously and in the setings there should be a option by which the b2b user can also add or change there policy's which will only chnge in frontend for backend they need a key which ill be havinf and this should be in there
 
-> **Attachments:** media_1797667430362_560128dc.jpg
+> **Attached Reference Media:** 1 file(s)
 
 ---
 
-## Prompt 42 _(2026-12-19T08:23:31Z)_
+## Iteration 31 _(2026-12-19T08:23:31Z)_
 
 is area ko blur krde 
 
@@ -1549,11 +1481,11 @@ also check whether image is ai generated or not from its patch and other checks
 
 and nothing should be harded for the verdict ai should verify facts check everythig and then give the verdict
 
-> **Attachments:** media_1797668364999_3657aa97.jpg, media_1797668473541_5d0d731f.png
+> **Attached Reference Media:** 2 file(s)
 
 ---
 
-## Prompt 43 _(2026-12-19T08:24:44Z)_
+## Iteration 32 _(2026-12-19T08:24:44Z)_
 
 is area ko blur krde 
 
@@ -1569,45 +1501,33 @@ and nothing should be harded for the verdict ai should verify facts check everyt
 
 and background not look this whiiteish grey make everything soo good it keeps the user embeded in the web
 
-> **Attachments:** media_1797668638049_4dd4635d.jpg, media_1797668642104_cc94e4c6.png
+> **Attached Reference Media:** 2 file(s)
 
 ---
 
-## Prompt 44 _(2026-12-19T08:31:07Z)_
-
-do not use browser walkthrough for this time
-
----
-
-## Prompt 45 _(2026-12-19T08:43:55Z)_
+## Iteration 33 _(2026-12-19T08:43:55Z)_
 
 what can we do to make its ai better
 
 ---
 
-## Prompt 46 _(2026-12-19T08:49:19Z)_
+## Iteration 34 _(2026-12-19T08:49:19Z)_
 
 just remove 4 and push rest 
 also remove 35mm reel written over the reel just write our plolicies
 and use this as ui design inspo
 
-> **Attachments:** media_1797670142327_58906cf9.jpg
+> **Attached Reference Media:** 1 file(s)
 
 ---
 
-## Prompt 47 _(2026-12-19T08:58:35Z)_
+## Iteration 35 _(2026-12-19T08:58:35Z)_
 
 now have a reserch on these kinda webs and tell me how can i make mine diffrent from others study atleast 50 webs
 
 ---
 
-## Prompt 48 _(2026-12-19T09:02:02Z)_
-
-push the 3rd one
-
----
-
-## Prompt 49 _(2026-12-19T09:16:20Z)_
+## Iteration 36 _(2026-12-19T09:16:20Z)_
 
 i want my ui to be combination of these but 
 not ni a scrolling manner every tab should open with a crazy animation 
@@ -1615,19 +1535,19 @@ not ni a scrolling manner every tab should open with a crazy animation
 make it and then push to git then render 
 and work for both phone and pc
 
-> **Attachments:** media_1797671715676_273993a8.mp4, media_1797671715675_961e86c5.mp4
+> **Attached Reference Media:** 2 file(s)
 
 ---
 
-## Prompt 50 _(2026-12-19T09:28:08Z)_
+## Iteration 37 _(2026-12-19T09:28:08Z)_
 
 make them both a single panel and remove ht ouling of the reel , and make the moving policity track a little narroe just so that it looks good use a light colourr theme and add ore animations and web should be able run on even on a old pc and should look more appealing
 
-> **Attachments:** media_1797672409687_6c1151d5.jpg
+> **Attached Reference Media:** 1 file(s)
 
 ---
 
-## Prompt 51 _(2026-12-19T12:33:39Z)_
+## Iteration 38 _(2026-12-19T12:33:39Z)_
 
 tell me how it diffrenciates betwenn a documents that just word file written by me 
 making a fake scheme 
@@ -1635,52 +1555,46 @@ and a genuine issues one
 
 ---
 
-## Prompt 52 _(2026-12-19T12:40:05Z)_
-
-yeah add it
-
----
-
-## Prompt 53 _(2026-12-19T15:10:40Z)_
+## Iteration 39 _(2026-12-19T15:10:40Z)_
 
 is there any thing else we can do in it , this was out problem statment
 
-> **Attachments:** media_1797693030632_31ab0aab.jpg
+> **Attached Reference Media:** 1 file(s)
 
 ---
 
-## Prompt 54 _(2026-12-19T15:12:24Z)_
+## Iteration 40 _(2026-12-19T15:12:24Z)_
 
 custom JSON payload what is this
 
 ---
 
-## Prompt 55 _(2026-12-19T15:13:22Z)_
+## Iteration 41 _(2026-12-19T15:13:22Z)_
 
 but they will only be putting on there problems here
 
 ---
 
-## Prompt 56 _(2026-12-19T17:53:53Z)_
+## Iteration 42 _(2026-12-19T17:53:53Z)_
 
 now inspect it , remove anything related to the demo and stuff there just make it clean and polish it checck font everything , also give a small walk through for it and tell me when its done
 
 ---
 
-## Prompt 57 _(2026-12-19T18:01:38Z)_
+## Iteration 43 _(2026-12-19T18:01:38Z)_
 
 abh ek baar hr aur saare foramts ko 20 diffrent outputs se check krek 
 web ki security bhi krde
 
 ---
 
-## Prompt 58 _(2026-12-19T18:17:12Z)_
+## Iteration 44 _(2026-12-19T18:17:12Z)_
 
 try some diffrent permutations combination of diffrent snerios and photos and pfds and then tell me
 
 ---
 
-## Prompt 59 _(2026-12-19T18:43:41Z)_
+## Iteration 45 _(2026-12-19T18:43:41Z)_
 
 Tap the orb or open the AI Assistant. Every bill, invoice, or written order undergoes pixel, math & AI-patch forensics before pure TypeScript rules decide.
 
@@ -1690,44 +1604,20 @@ and use somthing cool
 
 ---
 
-## Prompt 60 _(2026-12-19T18:52:51Z)_
+## Iteration 46 _(2026-12-19T18:52:51Z)_
 
 how does it handle any recipt just pasted from internet
 
 ---
 
-## Prompt 61 _(2026-12-19T19:04:17Z)_
-
-yeah add these
-
----
-
-## Prompt 62 _(2026-12-19T19:13:53Z)_
-
-deploy krde ise
-
----
-
-## Prompt 63 _(2026-12-19T19:22:34Z)_
+## Iteration 47 _(2026-12-19T19:22:34Z)_
 
 create is repo with read me walk through 
 and evrything needed
 
 ---
 
-## Prompt 64 _(2026-12-19T19:22:58Z)_
-
-give me some name suggestions for the project
-
----
-
-## Prompt 65 _(2026-12-19T19:23:39Z)_
-
-first give me name suggestion fir this project
-
----
-
-## Prompt 66 _(2026-12-19T19:24:26Z)_
+## Iteration 48 _(2026-12-19T19:24:26Z)_
 
 VeriShield change its name to this everywhere
 and create create is repo with read me walk through 
@@ -1735,14 +1625,35 @@ and evrything needed
 
 ---
 
-## Prompt 67 _(2026-12-19T19:30:42Z)_
+## Iteration 49 _(2026-12-19T19:40:11Z)_
 
-create a prompt.md and putt it on my desktop
+remove clibrasheild from url instead use verishield
 
 ---
 
-## Prompt 68 _(2026-12-19T19:34:56Z)_
+## Iteration 50 _(2026-12-19T19:44:10Z)_
 
-i meant prompt.md of our chat
+you do it run all the test agian then perform all the nessesary change in git 
+check evrything else go on
+
+---
+
+## Iteration 51 _(2026-12-19T19:53:06Z)_
+
+https://www.klymb.ai/hackathons/klymb-vibe-code
+rhis the platform organizing this hackathon now 
+study atleast 100 of these kinda webs and  this one too how they judge there winners and everything available and against our project and tell me how likly are we to win with this
+
+---
+
+## Iteration 52 _(2026-12-20T06:49:47Z)_
+
+do everything except 2nd one
+
+---
+
+## Iteration 53 _(2026-12-20T07:08:58Z)_
+
+do which eever u like check all the documents and evrything nothing should look unproffesional in repo
 
 ---

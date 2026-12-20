@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   Check,
@@ -20,16 +20,16 @@ export interface EmbedSnippetCardProps {
 
 const DEFAULT_BASE_URL = "https://verishield-cb3b.onrender.com";
 
+const emptySubscribe = () => () => {};
+
 export function EmbedSnippetCard({ policy }: EmbedSnippetCardProps) {
   const [tab, setTab] = useState<IntegrationTab>("widget");
-  const [origin, setOrigin] = useState(DEFAULT_BASE_URL);
+  const origin = useSyncExternalStore(
+    emptySubscribe,
+    () => window.location.origin || DEFAULT_BASE_URL,
+    () => DEFAULT_BASE_URL
+  );
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== "undefined" && window.location.origin) {
-      setOrigin(window.location.origin);
-    }
-  }, []);
 
   const policyId = policy?.id ?? "NSR-POL-REFUND-14D";
   const topicLabel = policy?.topicLabel ?? "Refund";

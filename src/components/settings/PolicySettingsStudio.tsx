@@ -90,24 +90,30 @@ export function PolicySettingsStudio({
   };
 
   useEffect(() => {
-    const loaded = loadFrontendPolicies();
-    setPolicies(loaded);
-    if (loaded.length > 0) {
-      setSelectedId(loaded[0].id);
-      hydrateDraft(loaded[0]);
-    }
+    let active = true;
+    const init = async () => {
+      await Promise.resolve();
+      if (!active) return;
+      const loaded = loadFrontendPolicies();
+      setPolicies(loaded);
+      if (loaded.length > 0) {
+        setSelectedId(loaded[0].id);
+        hydrateDraft(loaded[0]);
+      }
 
-    const fetchSyncStatus = async () => {
       try {
         const res = await fetch("/api/policies/sync", { cache: "no-store" });
-        if (!res.ok) return;
+        if (!res.ok || !active) return;
         const data = (await res.json()) as BackendSyncMeta;
-        setSyncMeta(data);
+        if (active) setSyncMeta(data);
       } catch {
         // Non-fatal
       }
     };
-    void fetchSyncStatus();
+    void init();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const selectedPolicy = policies.find((p) => p.id === selectedId) ?? null;
