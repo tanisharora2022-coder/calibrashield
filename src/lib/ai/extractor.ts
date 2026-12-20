@@ -148,6 +148,7 @@ ${SUPPORTED_NORMALIZED_FIELDS.map((field) => `- ${field}`).join("\n")}
 - written_approval_status ("confirmed_approval" | "no_approval" | "unavailable" | "unknown")
 - available_balance (number: verified remaining quota/leave/credit balance from authoritative records)
 - requested_units (number: requested days/units/amount from authoritative records or request)
+- For unseen domains (insurance, travel, KYC, credit, SaaS, access), extract clear snake_case rules such as max_<metric>, min_<metric>, <condition>_required (boolean), required_<field>, and waiver_status; when a final policy supersedes a draft or an official correction supersedes an earlier record, prefer the authoritative final/corrected value.
 
 ALLOWED persuasion_flags VALUES:
 - authority_spoofing

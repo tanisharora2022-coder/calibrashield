@@ -1,4 +1,17 @@
 export {
+  evaluateGenericUnseenDomain,
+  extractGenericKeyValueFacts,
+  type GenericEvaluationOutcome,
+} from "./genericRuleEvaluator";
+
+export {
+  filterSupersededEntries,
+  resolveEffectivePolicyContent,
+  resolveRecordPrecedence,
+  type AuthoritativeRecordPrecedence,
+} from "./recordPrecedence";
+
+export {
   compileCustomPolicyRules,
   type CompiledCustomPolicyRules,
 } from "./policyCompiler";

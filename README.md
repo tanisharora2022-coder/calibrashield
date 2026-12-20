@@ -77,7 +77,7 @@ VeriShield ships with **5 real-world enterprise policy domains** (benchmarked ac
 3. **Limited Hardware Warranty (`NSR-POL-WARRANTY-90D`)** — 90-day coverage requiring authorized service inspection.
 4. **Duplicate Charge Reconciliation (`NSR-POL-BILLING-DUP`)** — Payment ledger verification before refunding duplicate settlements.
 5. **Cross-Ledger Conflict Escalation (`NSR-POL-RECON-01`)** — Automatic escalation whenever authoritative POS and Billing ledgers contradict each other.
-6. **Custom B2B Policies** — Any custom window limit, claim cap (`$`), or mandatory proof rule added in Settings is compiled deterministically at runtime.
+6. **Custom B2B & Unseen-Domain Engine** — Supports **draft vs. final policy** and **official correction record** precedence, plus a pure deterministic rule evaluator for arbitrary unseen domains (insurance, travel/airline, KYC/credit tiers, SaaS access, waivers) with `min_*`, `max_*`, `*_required`, and `required_*` constraints.
 
 ---
 
@@ -196,6 +196,9 @@ Additional audit metadata headers returned on `200`:
 - `X-VeriShield-Proof-Analysis`
 - `X-VeriShield-Trace`
 
+### `POST /api/deception`
+Klymb Problem 2 (*Deception Challenge*) compatible endpoint that accepts either VeriShield's native `EvaluateRequestSchema` or flexible aliases (`caseId`/`id`, `policy`, `records`/`documents`, `message`/`question`, `available: false`) and returns the exact strict `EvaluateOutputSchema`.
+
 ### `POST /api/policies/sync`
 Publishes updated B2B policy rules to the backend when authorized with `x-admin-policy-key` matching `ADMIN_POLICY_KEY` (protected by SHA-256 `timingSafeEqual` + 5-attempt/5-min brute-force lockout).
 
@@ -213,6 +216,7 @@ npm run test:all
 | Test Suite | Command | Coverage & Score |
 |---|---|---|
 | **Paired-Case Benchmark** | `npm run test:benchmark` | **20/20 (100%)** · `0` false approvals · `0` false denials |
+| **Fresh Live Cases & Precedence** | `npm run test:fresh` | **11/11 PASS** (draft vs. final policy, official corrections, unseen insurance/KYC/airline domains, `/api/deception` adapter) |
 | **Anti-Internet-Receipt Suite** | `npm run test:internet` | **10/10 PASS** (wrong merchant, Shutterstock/Getty/John Doe, claim mismatch, SHA-256 reuse) |
 | **Scenario × Photo × PDF Matrix** | `npm run test:permutations` | **24/24 PASS** (PNG/JPEG/WebP/PDF, multi-file, magic-byte spoofing, custom B2B) |
 | **Multi-Domain & Web Security** | `npm run test:comprehensive` | **20/20 PASS** (HR Leave, Retail, Warranty, Billing, CSP/413/429/Embed Sandbox) |
@@ -271,12 +275,11 @@ verishield/
 
 ---
 
-## Deployment (Render)
+## Deployment (Render & Vercel)
 
-VeriShield includes a ready-to-use [`render.yaml`](./render.yaml) blueprint:
-1. Create a **Web Service** on Render connected to this repository.
-2. Set Build Command `npm install --include=dev && npm run build`, Start Command `npm run start`, Health Check `/api/health`.
-3. Configure environment variables (`GEMINI_API_KEY`, optional `GROQ_API_KEY`, `AI_PROVIDER=gemini`, optional `ADMIN_POLICY_KEY`).
+VeriShield includes a ready-to-use [`render.yaml`](./render.yaml) blueprint and [`vercel.json`](./vercel.json):
+1. **Render:** Connect this repository with Build Command `npm install && npm run build` (build-time Tailwind/TypeScript packages are included in `dependencies` so `NODE_ENV=production` builds cleanly), Start Command `npm run start`, Health Check `/api/health`.
+2. **Vercel (recommended for <1s cold starts on automated judging):** Import `https://github.com/tanisharora2022-coder/verishield` on Vercel and set `GEMINI_API_KEY`, optional `GROQ_API_KEY`, and `AI_PROVIDER=gemini`.
 
 ---
 

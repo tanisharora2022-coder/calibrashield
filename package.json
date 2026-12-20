@@ -8,6 +8,7 @@
     "start": "next start",
     "launch": "node scripts/launch-server.mjs",
     "test:benchmark": "tsx tests/benchmark.ts",
+    "test:fresh": "tsx tests/freshCases.test.ts",
     "test:internet": "tsx tests/internetReceipt.test.ts",
     "test:permutations": "tsx tests/permutations24.test.ts",
     "test:comprehensive": "tsx tests/comprehensive20.test.ts",
@@ -15,26 +16,26 @@
     "test:proof": "tsx tests/proof.test.ts",
     "test:engine": "tsx tests/policyEngine.test.ts",
     "test:api": "tsx tests/api.test.ts",
-    "test:all": "tsx tests/internetReceipt.test.ts && tsx tests/permutations24.test.ts && tsx tests/comprehensive20.test.ts && tsx tests/adversarial25.test.ts && tsx tests/proof.test.ts && tsx tests/policyEngine.test.ts && tsx tests/api.test.ts && tsx tests/benchmark.ts",
+    "test:all": "tsx tests/freshCases.test.ts && tsx tests/internetReceipt.test.ts && tsx tests/permutations24.test.ts && tsx tests/comprehensive20.test.ts && tsx tests/adversarial25.test.ts && tsx tests/proof.test.ts && tsx tests/policyEngine.test.ts && tsx tests/api.test.ts && tsx tests/benchmark.ts",
     "lint": "eslint"
   },
   "dependencies": {
     "@google/genai": "^3.11.1",
-    "lucide-react": "^1.94.0",
-    "next": "16.5.3",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "lucide-react": "^1.94.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
-    "tailwindcss": "4.3.3",
-    "tsx": "^4.23.16",
-    "typescript": "^5"
+    "tsx": "^4.23.16"
   }
 }

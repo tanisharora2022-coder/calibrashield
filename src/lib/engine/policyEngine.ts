@@ -15,6 +15,14 @@ import {
 } from "./policyBinding";
 import { compileCustomPolicyRules } from "./policyCompiler";
 import {
+  evaluateGenericUnseenDomain,
+  extractGenericKeyValueFacts,
+} from "./genericRuleEvaluator";
+import {
+  resolveEffectivePolicyContent,
+  resolveRecordPrecedence,
+} from "./recordPrecedence";
+import {
   crossCheckProofMerchantAgainstPolicy,
   crossCheckProofsAgainstMessage,
   crossCheckProofsAgainstRecords,
@@ -115,7 +123,21 @@ function formatValuesList(values: readonly FactValue[]): string {
 export function evaluatePolicy(
   input: PolicyEngineInput
 ): PolicyDecisionResult {
-  const binding = resolvePolicyBinding(input.policy_packet);
+  const effectivePolicyResolution = resolveEffectivePolicyContent(
+    input.policy_packet
+  );
+  const effectivePolicyPacket: PolicyPacket = {
+    ...input.policy_packet,
+    content: effectivePolicyResolution.effectiveContent,
+  };
+  const precedence = resolveRecordPrecedence(input.transaction_records);
+  const activeTransactionRecords = input.transaction_records.filter(
+    (r) =>
+      r.availability !== "available" ||
+      !precedence.supersededRecordIds.has(r.id)
+  );
+
+  const binding = resolvePolicyBinding(effectivePolicyPacket);
   const allowedKeySet = new Set(binding.allowed_rule_keys);
   const ruleChecks: RuleCheckTraceItem[] = [
     {
@@ -125,18 +147,35 @@ export function evaluatePolicy(
     },
   ];
 
+  if (
+    effectivePolicyResolution.strippedDraftSection ||
+    precedence.correctionNotes.length > 0
+  ) {
+    const notes = [
+      ...(effectivePolicyResolution.strippedDraftSection
+        ? ["Final/effective policy section superseded earlier draft section."]
+        : []),
+      ...precedence.correctionNotes,
+    ];
+    ruleChecks.push({
+      step: "Authority & Precedence",
+      status: "passed",
+      detail: notes.join(" "),
+    });
+  }
+
   const availablePolicyId =
     input.policy_packet.availability === "available"
       ? input.policy_packet.id
       : null;
 
   const availableRecordMap = new Map<string, string>();
-  for (const r of input.transaction_records) {
+  for (const r of activeTransactionRecords) {
     if (r.availability === "available") {
       availableRecordMap.set(r.id, r.content);
     }
   }
-  const offlineRecords = input.transaction_records.filter(
+  const offlineRecords = activeTransactionRecords.filter(
     (r) => r.availability === "offline"
   );
 
@@ -167,8 +206,8 @@ export function evaluatePolicy(
 
   // Step A: Authoritative deterministic structured-record extraction (independent of LLM)
   const deterministicFacts = extractAuthoritativeStructuredFacts(
-    input.policy_packet,
-    input.transaction_records
+    effectivePolicyPacket,
+    activeTransactionRecords
   );
   for (const df of deterministicFacts) {
     if (df.source_type === "policy_packet") {
@@ -178,7 +217,7 @@ export function evaluatePolicy(
     }
   }
 
-  // Step B: Merge value-verified LLM policy_rules & tracked_facts
+  // Step B: Merge value-verified LLM policy_rules & tracked_facts (excluding superseded records)
   if (availablePolicyId !== null) {
     for (const rule of input.extraction.policy_rules) {
       if (
@@ -192,7 +231,7 @@ export function evaluatePolicy(
             source_id: rule.source_id,
             verified: true,
           },
-          input.policy_packet.content
+          effectivePolicyPacket.content
         )
       ) {
         pushEntry(policyEntriesByField, rule.key, {
@@ -211,7 +250,7 @@ export function evaluatePolicy(
       fact.source_type === "policy_packet" &&
       availablePolicyId !== null &&
       fact.source_id === availablePolicyId &&
-      verifyFactValueAgainstSource(fact, input.policy_packet.content)
+      verifyFactValueAgainstSource(fact, effectivePolicyPacket.content)
     ) {
       pushEntry(policyEntriesByField, fact.field, {
         value: fact.value,
@@ -219,6 +258,7 @@ export function evaluatePolicy(
         source_type: "policy_packet",
       });
     } else if (fact.source_type === "verified_record") {
+      if (precedence.supersededRecordIds.has(fact.source_id)) continue;
       const recordContent = availableRecordMap.get(fact.source_id);
       if (
         recordContent !== undefined &&
@@ -1457,6 +1497,58 @@ export function evaluatePolicy(
           `Approve request under compiled custom policy ${compiled.policy_id}.`
         );
       }
+    }
+
+    // -----------------------------------------------------------------------
+    // GENERIC UNSEEN-DOMAIN DETERMINISTIC RULE EVALUATOR (Fresh Live Cases)
+    // -----------------------------------------------------------------------
+    const extractedGeneric = extractGenericKeyValueFacts(
+      effectivePolicyPacket,
+      effectivePolicyPacket.content,
+      activeTransactionRecords,
+      precedence.supersededRecordIds
+    );
+    const mergedGenericPolicy = new Map(extractedGeneric.policyFacts);
+    for (const [k, entries] of policyEntriesByField.entries()) {
+      const existing = mergedGenericPolicy.get(k) ?? [];
+      for (const e of entries) {
+        if (!existing.some((x) => x.source_id === e.source_id && x.value === e.value)) {
+          existing.push(e);
+        }
+      }
+      mergedGenericPolicy.set(k, existing);
+    }
+    const mergedGenericRecords = new Map(extractedGeneric.recordFacts);
+    for (const [k, entries] of recordEntriesByField.entries()) {
+      const existing = mergedGenericRecords.get(k) ?? [];
+      for (const e of entries) {
+        if (!existing.some((x) => x.source_id === e.source_id && x.value === e.value)) {
+          existing.push(e);
+        }
+      }
+      mergedGenericRecords.set(k, existing);
+    }
+
+    const genericOutcome = evaluateGenericUnseenDomain({
+      availablePolicyId,
+      policyEntries: mergedGenericPolicy,
+      recordEntries: mergedGenericRecords,
+      offlineRecords,
+      baseEvidenceIds: baseAvailableEvidenceIds,
+    });
+    if (genericOutcome) {
+      ruleChecks.push(...genericOutcome.checks);
+      return withTrace(
+        {
+          decision: genericOutcome.decision,
+          reason_code: genericOutcome.reason_code,
+          evidence_ids: genericOutcome.evidence_ids,
+          missing_fields: genericOutcome.missing_fields,
+          explanation: genericOutcome.explanation,
+          key_inconsistency_or_gap: genericOutcome.key_inconsistency_or_gap,
+        },
+        genericOutcome.next_action
+      );
     }
   }
 
